@@ -76,51 +76,41 @@ text_sensor:
     entity_id: ${ev_entity_name}
     on_value:
       then:
-        - lvgl.label.update:
-            id: lbl_ev_title
-            text: !lambda |-
-              if (x.empty() || x == "unknown" || x == "unavailable") return std::string("Нет событий");
-              return x;
+        - script.execute:
+            id: ui_ev_title
+            value: !lambda "return x;"
   - platform: homeassistant          # ФТ-2: время начала ближайшего события
     id: ev_time
     entity_id: ${ev_entity_time}
     on_value:
       then:
-        - lvgl.label.update:
-            id: lbl_ev_time
-            text: !lambda |-
-              if (x.empty() || x == "unknown" || x == "unavailable") return std::string("Начало: --:--");
-              return "Начало: " + x;
+        - script.execute:
+            id: ui_ev_time
+            value: !lambda "return x;"
   - platform: homeassistant          # ФТ-2: описание ближайшего события
     id: ev_desc
     entity_id: ${ev_entity_desc}
     on_value:
       then:
-        - lvgl.label.update:
-            id: lbl_ev_desc
-            text: !lambda |-
-              if (x == "unknown" || x == "unavailable") return std::string("");
-              return x;
+        - script.execute:
+            id: ui_ev_desc
+            value: !lambda "return x;"
   - platform: homeassistant          # ФТ-4: расписание календаря микрофона
     id: sch_microphone
     entity_id: ${sch_entity_microphone}
     on_value:
       then:
-        - lvgl.label.update:
-            id: lbl_schedule
-            text: !lambda |-
-              if (x.empty() || x == "unknown" || x == "unavailable") return std::string("Событий нет");
-              return x;
+        - script.execute:
+            id: ui_schedule_microphone
+            value: !lambda "return x;"
   - platform: homeassistant          # ФТ-5: расписание диктора (вкладка «Диктор»)
     id: sch_dictor
     entity_id: ${sch_entity_dictor}
     on_value:
       then:
-        - lvgl.label.update:
-            id: lbl_dictor_schedule
-            text: !lambda |-
-              if (x.empty() || x == "unknown" || x == "unavailable") return std::string("Событий нет");
-              return x;
+        - script.execute:
+            id: ui_schedule_dictor
+            value: !lambda "return x;"
 
 binary_sensor:
   - platform: status

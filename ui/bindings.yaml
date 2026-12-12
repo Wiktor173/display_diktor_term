@@ -1,0 +1,52 @@
+# Обновление виджетов из данных Home Assistant.
+# Слой device/ публикует значения; форматирование и виджеты — только здесь.
+script:
+  - id: ui_ev_title
+    parameters:
+      value: string
+    then:
+      - lvgl.label.update:
+          id: lbl_ev_title
+          text: !lambda |-
+            if (value.empty() || value == "unknown" || value == "unavailable") return std::string("Нет событий");
+            return value;
+
+  - id: ui_ev_time
+    parameters:
+      value: string
+    then:
+      - lvgl.label.update:
+          id: lbl_ev_time
+          text: !lambda |-
+            if (value.empty() || value == "unknown" || value == "unavailable") return std::string("Начало: --:--");
+            return "Начало: " + value;
+
+  - id: ui_ev_desc
+    parameters:
+      value: string
+    then:
+      - lvgl.label.update:
+          id: lbl_ev_desc
+          text: !lambda |-
+            if (value == "unknown" || value == "unavailable") return std::string("");
+            return value;
+
+  - id: ui_schedule_microphone
+    parameters:
+      value: string
+    then:
+      - lvgl.label.update:
+          id: lbl_schedule
+          text: !lambda |-
+            if (value.empty() || value == "unknown" || value == "unavailable") return std::string("Событий нет");
+            return value;
+
+  - id: ui_schedule_dictor
+    parameters:
+      value: string
+    then:
+      - lvgl.label.update:
+          id: lbl_dictor_schedule
+          text: !lambda |-
+            if (value.empty() || value == "unknown" || value == "unavailable") return std::string("Событий нет");
+            return value;

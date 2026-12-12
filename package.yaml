@@ -21,6 +21,7 @@ packages:
   ui_tabbar: !include ui/tabbar.yaml
   ui_banner: !include ui/banner.yaml
   ui_tabs: !include ui/tabs.yaml
+  ui_bindings: !include ui/bindings.yaml
 
   # Логика обновления
   logic_clock: !include logic/clock.yaml
