@@ -1,10 +1,11 @@
 # Время: синхронизация с Home Assistant (+ запись в RTC)
 
 time:
-  - platform: homeassistant   # ФТ-14: источник 1 — HA
+  - platform: homeassistant   # источник 1 — время из Home Assistant
     id: ha_time
     timezone: ${timezone}
-    on_time_sync:             # ФТ-15: запись времени HA в RTC + сброс VLF/VDET
+    on_time_sync:             # HA отдало время — сразу копируем его в RTC,
+                              # чтобы после перезагрузки без HA время было верным
       then:
         - rx8025t.write_time:
             id: rtc_chip

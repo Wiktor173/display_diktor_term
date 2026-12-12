@@ -46,66 +46,11 @@ lvgl:
               height: 57
               src: logo_aeroterms
 
-          # ---------------- левая колонка (8 строк, шаг 60) ----------------
-          - label:
-              id: lbl_diag_heap
-              x: 24
-              y: 96
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "Свободная RAM: --"
-          - label:
-              id: lbl_diag_minheap
-              x: 24
-              y: 156
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "Мин. свободная RAM: --"
-          - label:
-              id: lbl_diag_frag
-              x: 24
-              y: 216
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "Фрагментация кучи: -- %"
-          - label:
-              id: lbl_diag_loop
-              x: 24
-              y: 276
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "Loop time: -- мс"
-          - label:
-              id: lbl_diag_psram
-              x: 24
-              y: 336
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "Свободная PSRAM: --"
+          # ---------------- левая колонка (4 строки, шаг 60) ----------------
           - label:
               id: lbl_diag_reset
               x: 24
-              y: 396
+              y: 96
               width: 600
               height: 60
               text_font: font_28
@@ -116,7 +61,7 @@ lvgl:
           - label:
               id: lbl_diag_ip
               x: 24
-              y: 456
+              y: 156
               width: 600
               height: 60
               text_font: font_28
@@ -127,7 +72,7 @@ lvgl:
           - label:
               id: lbl_diag_status
               x: 24
-              y: 516
+              y: 216
               width: 600
               height: 60
               text_font: font_28
@@ -135,6 +80,17 @@ lvgl:
               text_align: left
               long_mode: wrap
               text: "Статус: --"
+          - label:
+              id: lbl_diag_version
+              x: 24
+              y: 276
+              width: 600
+              height: 60
+              text_font: font_28
+              styles: [style_text, style_diag_line]
+              text_align: left
+              long_mode: wrap
+              text: "Версия: ${version}"
 
           # ---------------- правая колонка (8 строк, шаг 60) ----------------
           - label:

@@ -4,9 +4,9 @@ media_player:
   - platform: speaker
     id: media_out
     name: "Announcer"
-    volume_initial: 0.5      # АТ-3: громкость 50 % при включении
+    volume_initial: 0.5      # 50 % при включении
     volume_max: 0.702        # −6 дБ: верхний край тише вдвое (0xBF = 0 дБ, выше — усиление/клиппинг)
-    on_volume:               # ФТ-9/ФТ-10: перцептивная кривая; верх ограничен −6 дБ (вдвое тише по амплитуде)
+    on_volume:               # перцептивная кривая: тихие шаги точнее, верх ограничен −6 дБ
       - lambda: |-
           const float db = x <= 0.0001f ? -96.0f : -48.0f * (1.0f - x) - 6.0f * x;
           float reg = (95.5f + db) / 95.5f;   // доля шкалы ES8311 (0x00…0xBF)
@@ -14,9 +14,9 @@ media_player:
           id(dac_out).set_volume(0.75f * reg); // 0,75 = 0xBF = 0 дБ
     announcement_pipeline:
       speaker: speaker_out
-    files:                   # АТ-2: все файлы 1,35 с, 16 кГц / моно / 16 бит
+    files:                   # все файлы 1,35 с, 16 кГц / моно / 16 бит
       - id: file_soon
-        file: sounds/event_soon.wav       # ФТ-6: бип за 60 с
+        file: sounds/event_soon.wav       # бип за минуту до события
       - id: file_melody1
         file: sounds/event_bells.wav      # мелодия 1 (колокольчики)
       - id: file_melody2

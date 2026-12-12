@@ -122,7 +122,7 @@ lvgl:
                     x: 280
                     y: 20
                     width: 700
-                    height: 44        # ИТ-8: не менее 40 px; минимум 30 % (ФТ-9)
+                    height: 44        # не менее 40 px — попадание пальцем; шкала от 30 %
                     min_value: 30
                     max_value: 100
                     value: 100
@@ -590,7 +590,7 @@ lvgl:
                     x: 234
                     y: 84
                     width: 290
-                    height: 44        # ИТ-8: не менее 40 px
+                    height: 44        # не менее 40 px — удобно попасть пальцем
                     min_value: 0
                     max_value: 100
                     value: 50
@@ -692,7 +692,7 @@ lvgl:
                     x: 24
                     y: 308
                     width: 600
-                    height: 96        # ИТ-8
+                    height: 96        # 96 px — как кнопка вкладки, нажимать легко
                     styles: style_surface
                     radius: 12
                     border_width: 2
@@ -740,7 +740,7 @@ lvgl:
                     x: 866
                     y: 84
                     width: 290
-                    height: 44        # ИТ-8: не менее 40 px
+                    height: 44        # не менее 40 px — удобно попасть пальцем
                     min_value: 0
                     max_value: 100
                     value: 50
@@ -842,7 +842,7 @@ lvgl:
                     x: 656
                     y: 308
                     width: 600
-                    height: 96        # ИТ-8
+                    height: 96        # 96 px — как кнопка вкладки, нажимать легко
                     styles: style_surface
                     radius: 12
                     border_width: 2

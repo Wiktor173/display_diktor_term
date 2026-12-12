@@ -89,7 +89,7 @@ lvgl:
                     width: 596
                     height: 52
                     text_font: font_36
-                    styles: style_accent   # ИТ-3
+                    styles: style_accent   # статус HA — акцентным цветом
                     text_align: center
                     long_mode: wrap
                     text: "Начало: --:--"

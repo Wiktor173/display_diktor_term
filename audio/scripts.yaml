@@ -4,11 +4,14 @@ script:
   # Воспроизведение без программного гашения/фейдов: громкость задаёт только media_player
   # (on_volume → ES8311). Плавные фейды и «окно тишины» убраны — они и давали щелчки.
   # Бип за минуту: громкость приходит параметром — у календарей свои ползунки.
-  - id: play_soon                # ФТ-6: бип за 60 с до события
+  - id: play_soon                # бип за минуту до события (громкость — параметром)
     mode: restart
     parameters:
       volume: float
     then:
+      - script.execute:               # событие будит экран из режима ожидания
+          id: wake_screen
+          seconds: 10
       - media_player.volume_set:
           id: media_out
           volume: !lambda 'return volume;'
@@ -32,15 +35,18 @@ script:
           volume: !lambda 'return id(set_soon_volume_dictor).state / 100.0f;'
 
   # Общая мелодия: выбор приходит параметром (какой календарь зовёт).
-  - id: play_melody               # ФТ-7: мелодия начала события
+  - id: play_melody               # мелодия начала события (вариант — параметром)
     mode: restart
     parameters:
       option: string
     then:
       - if:
           condition:
-            lambda: "return id(ui_ready);"   # НТ-6: защита от проигрывания при инициализации
+            lambda: "return id(ui_ready);"   # до готовности LVGL играть нельзя — упадёт
           then:
+            - script.execute:               # событие будит экран из режима ожидания
+                id: wake_screen
+                seconds: 10
             - if:
                 condition:
                   lambda: 'return option == "Мелодия 2";'
@@ -64,7 +70,7 @@ script:
                             media_file: file_melody1
                             announcement: true
 
-  - id: play_selected_melody     # ФТ-7/ФТ-10: мелодия микрофона (и прослушивание)
+  - id: play_selected_melody     # мелодия микрофона; та же кнопка «Прослушать» в настройках
     mode: restart
     then:
       - media_player.volume_set:
@@ -74,7 +80,7 @@ script:
           id: play_melody
           option: !lambda 'return id(set_melody).current_option();'
 
-  - id: play_dictor_melody       # ФТ-7: мелодия начала для календаря «Диктор»
+  - id: play_dictor_melody       # мелодия начала для календаря «Диктор»
     mode: restart
     then:
       - media_player.volume_set:
@@ -85,5 +91,5 @@ script:
           option: !lambda 'return id(set_dictor_melody).current_option();'
 
 # -----------------------------------------------------------------------------
-# Настройки (ФТ-9..ФТ-11): см. device/settings.yaml — громкости, яркость, мелодии
+# Настройки: см. device/settings.yaml — громкости, яркость, мелодии
 # -----------------------------------------------------------------------------

@@ -9,16 +9,16 @@ esphome:
     name: "Microphone.P4-Kalendar"
     version: "${version}"
   on_boot:
-    - priority: 700.0        # АТ-5: включить усилитель NS4150B (PA_CTRL=GPIO20, R86 10K держит его выключенным)
+    - priority: 700.0        # включить усилитель NS4150B (PA_CTRL=GPIO20, R86 10K держит его выключенным)
       then:
         - output.turn_on: pa_ctrl
-    - priority: -100.0       # ФТ-15: время из RTC после старта (HA ещё нет)
+    - priority: -100.0       # время из RTC после старта — HA ещё не подключена
       then:
         - rx8025t.read_time:
             id: rtc_chip
-        - media_player.unmute:      # АТ-4: гарантия снятого мьюта
+        - media_player.unmute:      # снять мьют принудительно — состояние в NVS бывает stale
             id: media_out
-        - media_player.volume_set:  # АТ-3/ФТ-11: громкость по сохранённому ползунку (по умолчанию 50 %)
+        - media_player.volume_set:  # громкость по сохранённому ползунку (по умолчанию 50 %)
             id: media_out
             volume: !lambda "return id(set_volume_mic).state / 100.0f;"
         - lvgl.label.update:        # синхронизация подписей со восстановленными значениями ползунков
@@ -27,26 +27,26 @@ esphome:
         - lvgl.label.update:
             id: lbl_vol_dictor_val
             text: !lambda "return to_string((int) id(set_volume_dictor).state);"
-    - priority: -150.0       # АТ-4: плавный ramp громкости DAC — смена громкости на ходу без щелчка
+    - priority: -150.0       # плавный ramp громкости DAC — смена громкости на ходу без щелчка
       then:
         - lambda: |-
             const uint8_t buf[2] = {0x37, 0x28};   // 7:4 — 8LRCK (≈0,5 дБ/мс), 3:0 — как в setup ES8311
             id(i2c_bus).write(0x18, buf, 2);       // ESPHome 2026.11: write_prefixed заменён на write
 
-logger:                      # ОТ-6: уровень WARN
+logger:                      # WARN: в обычной работе лог не забивается, но ошибки видны
   level: WARN
   hardware_uart: USB_SERIAL_JTAG   # логи в USB-порт платы (UART-пины недоступны)
 
-debug:                       # источник причины сброса (ФТ-16)
+debug:                       # причина сброса в HA и на «Диагностике»
 
 # -----------------------------------------------------------------------------
 
-api:                         # ОТ-5: API с шифрованием
+api:                         # API с шифрованием (ключ в secrets.yaml)
   encryption:
     key: !secret api_encryption_key
   reboot_timeout: 15min        # тихий ребут при потере связи с HA
   max_connections: 5           # ограничение одновременных клиентов API
-  actions:                   # §6.1: действия, вызываемые из HA
+  actions:                   # действия, которые HA вызывает как esphome.p4_kalendar_*
     # В HA имя сервиса = esphome.<имя_устройства>_<action>, поэтому action
     # задаётся БЕЗ префикса p4_kalendar: esphome.p4_kalendar_say_event_soon.
     - action: say_event_soon
@@ -68,7 +68,7 @@ api:                         # ОТ-5: API с шифрованием
         - script.execute:
             id: show_banner
             message: !lambda 'return message;'
-  # ФТ-13: реагируем только на клиента Home Assistant ("Home Assistant <версия>").
+  # Реагируем только на клиента Home Assistant ("Home Assistant <версия>").
   # Иначе любой сторонний API-клиент (например, `esphome logs`) рисует ложное предупреждение.
   on_client_connected:
     then:
@@ -80,9 +80,6 @@ api:                         # ОТ-5: API с шифрованием
                 id: lbl_ha_status
                 text: "Home Assistant: подключено"
                 styles: style_accent
-            - lvgl.widget.update:
-                id: ha_warn_box
-                hidden: true
   on_client_disconnected:
     then:
       - if:
@@ -93,11 +90,8 @@ api:                         # ОТ-5: API с шифрованием
                 id: lbl_ha_status
                 text: "Home Assistant: нет связи"
                 styles: style_text
-            - lvgl.widget.update:
-                id: ha_warn_box
-                hidden: false
 
-ota:                         # ОТ-5: OTA с шифрованием, ключ наследуется от api.encryption
+ota:                         # OTA с шифрованием, ключ наследуется от api.encryption
   - platform: esphome
     on_begin:                 # разбудить экран перед обновлением — прогресс виден
       then:

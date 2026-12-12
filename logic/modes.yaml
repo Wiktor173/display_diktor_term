@@ -84,6 +84,29 @@ script:
                 text_color: 0xFFFFFF
             - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
 
+  # Пробуждение экрана событием (оповещение о событии, баннер):
+  # выйти из режима ожидания и не уходить в него ещё `seconds` секунд.
+  - id: wake_screen
+    mode: restart
+    parameters:
+      seconds: int
+    then:
+      - lambda: |-
+          // не сокращаем уже открытое окно (баннер 30 с + короткий бип 10 с)
+          const uint32_t until = millis() + (uint32_t) seconds * 1000u;
+          if (until > id(event_awake_until)) id(event_awake_until) = until;
+          // сбросить счётчик бездействия LVGL — сразу работают и авто-возврат, и касания
+          if (lv_display_t *d = lv_display_get_default()) lv_display_trigger_activity(d);
+      - if:
+          condition:
+            lambda: 'return id(standby_active);'
+          then:
+            - lambda: 'id(standby_active) = false;'
+            - light.turn_on:
+                id: panel_backlight
+                brightness: !lambda 'return id(awake_brightness);'
+                transition_length: 0s
+
 interval:
   - interval: 1s
     then:
@@ -131,10 +154,14 @@ interval:
             if (in_night) desired = id(set_night_brightness).state / 100.0f;
           }
 
-          if (id(set_standby_mode).state &&
-              idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000)) {
-            desired = id(set_standby_brightness).state / 100.0f;
-          }
+          id(awake_brightness) = desired;   // норма до применения затемнения ожидания
+
+          // в ожидание не уходим, пока событие держит экран разбуждённым (wake_screen)
+          const bool standby = id(set_standby_mode).state &&
+              idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000) &&
+              millis() >= id(event_awake_until);
+          if (standby) desired = id(set_standby_brightness).state / 100.0f;
+          id(standby_active) = standby;
 
           static float applied = -1.0f;
           if (fabsf(desired - applied) > 0.001f) {

@@ -6,4 +6,4 @@ lvgl:
   buffer_size: 25%
   displays: tft
   default_font: font_28
-  bg_color: $color_bg          # ИТ-2
+  bg_color: $color_bg          # фон берём из палитры, а не из темы LVGL

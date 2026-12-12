@@ -15,3 +15,18 @@ globals:
     type: float
     initial_value: '1.0'
     restore_value: no
+  # До какого момента (millis) экран держится разбуждённым после события (logic/modes.yaml)
+  - id: event_awake_until
+    type: uint32_t
+    initial_value: '0'
+    restore_value: no
+  # Яркость вне ожидания — чтобы выйти из ожидания сразу, не ждать тика логики
+  - id: awake_brightness
+    type: float
+    initial_value: '1.0'
+    restore_value: no
+  # Сейчас действует затемнение режима ожидания
+  - id: standby_active
+    type: bool
+    initial_value: "false"
+    restore_value: no

@@ -14,7 +14,7 @@ interval:
           static const char *DAYS[] = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};
           const int dow = (now.day_of_week + 6) % 7;  // Пн = 0
           char buf[80];
-          // ФТ-1: ЧЧ:ММ и «Дд, ДД.ММ.ГГГГ»
+          // часы и дата: «12:34» и «Чт, 12.12.2026»
           snprintf(buf, sizeof(buf), "%02d:%02d", now.hour, now.minute);
           lv_label_set_text(id(lbl_time), buf);
           // маленькие часы на вкладках без главных часов
@@ -23,7 +23,7 @@ interval:
           lv_label_set_text(id(lbl_time_diag), buf);
           snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
           lv_label_set_text(id(lbl_date), buf);
-          // ФТ-3: отсчёт в минутах с округлением вверх / «идёт» / «--:--»
+          // обратный отсчёт: минуты с округлением вверх; «--:--», если события нет
           std::string st = id(ev_start).state;
           std::string cnt = "--:--";
           if (!st.empty() && st != "unavailable" && st != "unknown") {
@@ -33,7 +33,7 @@ interval:
               if (c < '0' || c > '9') { numeric = false; break; }
             }
             if (numeric) {
-              ev_ts = (time_t) strtoll(st.c_str(), nullptr, 10);  // unix-время старта (ХТ-2)
+              ev_ts = (time_t) strtoll(st.c_str(), nullptr, 10);  // unix-время старта события из HA
             } else {
               int y, mo, d, h, mi, s = 0;
               if (sscanf(st.c_str(), "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &h, &mi, &s) >= 5) {
@@ -54,7 +54,7 @@ interval:
             }
           }
           lv_label_set_text(id(lbl_countdown), cnt.c_str());
-          // ФТ-12: Wi-Fi в дБм
+          // уровень Wi-Fi в дБм (обновляется сенсором раз в 30 с)
           if (!isnan(id(wifi_rssi).state)) {
             snprintf(buf, sizeof(buf), "Wi-Fi: %d дБм", (int) id(wifi_rssi).state);
             lv_label_set_text(id(lbl_wifi), buf);

@@ -4,31 +4,6 @@ interval:
   - interval: 5s
     then:
       - lvgl.label.update:
-          id: lbl_diag_heap
-          text: !lambda |-
-            if (isnan(id(diag_free_heap).state)) return std::string("Свободная RAM: --");
-            return "Свободная RAM: " + std::to_string((int) id(diag_free_heap).state) + " Б";
-      - lvgl.label.update:
-          id: lbl_diag_minheap
-          text: !lambda |-
-            if (isnan(id(diag_min_heap).state)) return std::string("Мин. свободная RAM: --");
-            return "Мин. свободная RAM: " + std::to_string((int) id(diag_min_heap).state) + " Б";
-      - lvgl.label.update:
-          id: lbl_diag_frag
-          text: !lambda |-
-            if (isnan(id(diag_frag).state)) return std::string("Фрагментация кучи: -- %");
-            return "Фрагментация кучи: " + std::to_string((int) id(diag_frag).state) + " %";
-      - lvgl.label.update:
-          id: lbl_diag_loop
-          text: !lambda |-
-            if (isnan(id(diag_loop).state)) return std::string("Loop time: -- мс");
-            return "Loop time: " + std::to_string((int) id(diag_loop).state) + " мс";
-      - lvgl.label.update:
-          id: lbl_diag_psram
-          text: !lambda |-
-            if (isnan(id(diag_psram).state)) return std::string("Свободная PSRAM: --");
-            return "Свободная PSRAM: " + std::to_string((int) id(diag_psram).state) + " Б";
-      - lvgl.label.update:
           id: lbl_diag_reset
           text: !lambda |-
             return "Причина сброса: " + id(ti_reset).state;
