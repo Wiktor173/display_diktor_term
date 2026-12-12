@@ -185,6 +185,17 @@ lvgl:
               long_mode: wrap
               text: "Батарея: --"
           - label:
+              id: lbl_diag_esphome
+              x: 656
+              y: 614
+              width: 600
+              height: 56
+              text_font: font_28
+              styles: style_text
+              text_align: left
+              long_mode: wrap
+              text: "ESPHome: --"
+          - label:
               id: lbl_diag_status
               x: 656
               y: 540

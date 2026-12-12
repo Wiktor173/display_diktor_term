@@ -64,6 +64,9 @@ interval:
           id: lbl_diag_status
           text: !lambda |-
             return std::string("Статус: ") + (id(bs_status).state ? "онлайн" : "оффлайн");
+      - lvgl.label.update:
+          id: lbl_diag_esphome
+          text: !lambda 'return "ESPHome: " + id(ti_esphome_ver).state;'
 
 # Телеметрия здоровья для HA (утечки памяти и стека), раз в минуту
 sensor:

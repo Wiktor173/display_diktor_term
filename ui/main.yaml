@@ -26,9 +26,9 @@ lvgl:
               text: "--:--"
           - label:
               id: lbl_date
-              x: 24
+              x: 240
               y: 166
-              width: 560
+              width: 344
               height: 60
               text_font: font_36
               styles: style_text

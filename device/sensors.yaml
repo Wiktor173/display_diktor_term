@@ -72,6 +72,11 @@ text_sensor:
     reset_reason:
       name: "Reset Reason"
       id: ti_reset
+  - platform: version           # версия ESPHome — выводится на вкладке «Диагностика»
+    name: "ESPHome Version"
+    id: ti_esphome_ver
+    hide_timestamp: true
+    internal: true
   - platform: homeassistant          # ХТ-2/ФТ-3: unix-время старта события (строка из HA)
     id: ev_start
     entity_id: ${ev_entity_start}
