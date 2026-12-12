@@ -41,6 +41,15 @@ select:
       then:
         - script.execute: play_selected_melody
 
+  - platform: lvgl
+    id: set_dictor_melody
+    name: "Dictor Melody"
+    widget: dd_dictor_melody
+    restore_value: true
+    on_value:
+      then:
+        - script.execute: play_dictor_melody
+
 # -----------------------------------------------------------------------------
 # Сенсоры
 # -----------------------------------------------------------------------------

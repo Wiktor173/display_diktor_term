@@ -49,6 +49,9 @@ api:                         # ОТ-5: API с шифрованием
     - action: say_event_start
       then:
         - script.execute: play_selected_melody
+    - action: say_dictor_start
+      then:
+        - script.execute: play_dictor_melody
     - action: show_banner
       variables:
         message: string

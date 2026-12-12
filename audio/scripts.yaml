@@ -11,8 +11,11 @@ script:
           media_file: file_soon
           announcement: true
 
-  - id: play_selected_melody     # ФТ-7/ФТ-10: мелодия начала или прослушивание
+  # Общая мелодия: выбор приходит параметром (какой календарь зовёт).
+  - id: play_melody               # ФТ-7: мелодия начала события
     mode: restart
+    parameters:
+      option: string
     then:
       - if:
           condition:
@@ -20,7 +23,7 @@ script:
           then:
             - if:
                 condition:
-                  lambda: 'return id(set_melody).current_option() == "Мелодия 2";'
+                  lambda: 'return option == "Мелодия 2";'
                 then:
                   - media_player.speaker.play_on_device_media_file:
                       id: media_out
@@ -29,7 +32,7 @@ script:
                 else:
                   - if:
                       condition:
-                        lambda: 'return id(set_melody).current_option() == "Мелодия 3";'
+                        lambda: 'return option == "Мелодия 3";'
                       then:
                         - media_player.speaker.play_on_device_media_file:
                             id: media_out
@@ -40,6 +43,20 @@ script:
                             id: media_out
                             media_file: file_melody1
                             announcement: true
+
+  - id: play_selected_melody     # ФТ-7/ФТ-10: мелодия микрофона (и прослушивание)
+    mode: restart
+    then:
+      - script.execute:
+          id: play_melody
+          option: !lambda 'return id(set_melody).current_option();'
+
+  - id: play_dictor_melody       # ФТ-7: мелодия начала для календаря «Диктор»
+    mode: restart
+    then:
+      - script.execute:
+          id: play_melody
+          option: !lambda 'return id(set_dictor_melody).current_option();'
 
 # -----------------------------------------------------------------------------
 # Настройки (ФТ-9..ФТ-11): громкость / яркость / мелодия с восстановлением
