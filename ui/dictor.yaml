@@ -47,7 +47,7 @@ lvgl:
               width: 256
               height: 57
               text_font: font_48
-              styles: style_text
+              text_color: $color_logo   # цвет логотипа
               text_align: right
               long_mode: wrap
               text: "--:--"

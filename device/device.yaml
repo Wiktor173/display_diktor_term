@@ -4,6 +4,7 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   name_add_mac_suffix: false
+  min_version: "2026.12.0b3"   # требуемая минимальная версия ESPHome (beta-канал); старее — config не пройдёт
   project:
     name: "Microphone.P4-Kalendar"
     version: "${version}"
@@ -29,8 +30,8 @@ esphome:
     - priority: -150.0       # АТ-4: плавный ramp громкости DAC — смена громкости на ходу без щелчка
       then:
         - lambda: |-
-            const uint8_t reg = 0x37, val = 0x28;   // 7:4 — 8LRCK (≈0,5 дБ/мс), 3:0 — как в setup ES8311
-            id(i2c_bus).write_prefixed(0x18, &reg, 1, &val, 1);
+            const uint8_t buf[2] = {0x37, 0x28};   // 7:4 — 8LRCK (≈0,5 дБ/мс), 3:0 — как в setup ES8311
+            id(i2c_bus).write(0x18, buf, 2);       // ESPHome 2026.11: write_prefixed заменён на write
 
 logger:                      # ОТ-6: уровень WARN
   level: WARN

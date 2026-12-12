@@ -147,6 +147,11 @@ interval:
             int v = atoi(s.c_str());
             return (s.find("мин") != std::string::npos) ? v * 60 : v;
           };
+          // простой экрана: ms без касаний (ESPHome 2026.11 убрал LvglComponent::is_idle)
+          auto idle_over = [](uint32_t ms) {
+            lv_display_t *d = lv_display_get_default();
+            return d != nullptr && lv_display_get_inactive_time(d) >= ms;
+          };
 
           // ---- первое применение сохранённых настроек ----
           static bool inited = false;
@@ -175,7 +180,7 @@ interval:
           }
 
           if (id(set_standby_mode).state &&
-              id(lvgl_ui).is_idle((uint32_t) secs(id(set_standby_delay).current_option()) * 1000)) {
+              idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000)) {
             desired = id(set_standby_brightness).state / 100.0f;
           }
 
@@ -190,6 +195,6 @@ interval:
 
           // ---- авто-возврат на «Главную» ----
           if (id(set_auto_return).state && id(active_tab) != "main" &&
-              id(lvgl_ui).is_idle((uint32_t) secs(id(set_auto_return_delay).current_option()) * 1000)) {
+              idle_over((uint32_t) secs(id(set_auto_return_delay).current_option()) * 1000)) {
             id(show_tab_main).execute();
           }

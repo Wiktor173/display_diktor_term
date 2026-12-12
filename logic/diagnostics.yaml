@@ -67,6 +67,15 @@ interval:
       - lvgl.label.update:
           id: lbl_diag_esphome
           text: !lambda 'return "ESPHome: " + id(ti_esphome_ver).state;'
+      - lvgl.label.update:
+          id: lbl_diag_c6
+          text: !lambda |-
+            const auto &info = id(c6_firmware)->update_info;
+            if (info.current_version.empty()) return std::string("ESP32-C6 firmware: --");
+            std::string v = info.current_version;
+            if (!info.latest_version.empty() && info.latest_version != v)
+              v += " -> " + info.latest_version;   // версия на C6 расходится с вшитой в образ
+            return "ESP32-C6 firmware: " + v;
 
 # Телеметрия здоровья для HA (утечки памяти и стека), раз в минуту
 sensor:

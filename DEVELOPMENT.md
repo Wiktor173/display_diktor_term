@@ -1,0 +1,115 @@
+# Разработка и сборка
+
+Техническая документация прошивки [P4 Kalendar](README.md): структура конфигурации,
+сборка, прошивка сопроцессора и соглашения по коду.
+
+## Структура
+
+```
+p4-kalendar.yaml     входной файл: substitutions, wifi, packages
+package.yaml         список пакетов
+secrets.yaml         wifi/api (не коммитится)
+
+device/
+  board.yaml         плата: ESP32-P4, PSRAM, ESP32-C6, дисплей, тач, ES8311, RTC, АКБ
+  device.yaml        ядро: esphome, logger, debug, api, ota
+  audio.yaml         media_player «Announcer», звуковые файлы
+  sensors.yaml       сенсоры, диагностика, сеть, привязки к HA
+  settings.yaml      громкости и мелодии (микрофон/диктор), яркость
+
+ui/
+  lvgl.yaml          корневые настройки LVGL
+  globals.yaml       глобальные переменные интерфейса
+  main.yaml          вкладка «Главная»
+  settings.yaml      вкладка «Настройки»
+  dictor.yaml        вкладка «Диктор»
+  diag.yaml          вкладка «Диагностика»
+  tabbar.yaml        нижняя полоса вкладок
+  banner.yaml        баннер и предупреждение об отсутствии HA
+  tabs.yaml          переключение вкладок
+  bindings.yaml      обновление виджетов из данных HA
+
+logic/
+  clock.yaml         часы, дата, таймер (1 с)
+  diagnostics.yaml   вкладка диагностики (5 с)
+
+audio/scripts.yaml   скрипты проигрывания звуков
+assets/fonts.yaml    шрифты (кириллица, ₽)
+assets/images.yaml   логотип (белый/чёрный варианты)
+theme/theme.yaml     цвета и общие стили LVGL
+sounds/              wav-файлы оповещений
+archive/             старые конфиги (не участвуют в сборке)
+```
+
+## Сборка и прошивка
+
+```powershell
+esphome config  p4-kalendar.yaml     # проверка конфигурации
+esphome compile p4-kalendar.yaml     # сборка
+esphome upload  p4-kalendar.yaml --device 192.168.3.37   # OTA
+```
+
+Прошивка по USB (порт платы — ESP32-P4 USB-Serial/JTAG):
+
+```powershell
+esphome upload p4-kalendar.yaml --device COM5
+```
+
+Логи идут в USB-порт: `esphome logs p4-kalendar.yaml --device COM5`.
+
+Не запускайте `compile` и `upload` параллельно: оба работают с одним каталогом
+`.esphome/build/` и могут забрать состояние сборки друг друга.
+
+### Требования к инструментам
+
+- ESPHome — не старее `min_version` в `device/device.yaml` (сейчас 2026.12.0b3, beta).
+- ESP-IDF — `framework.version` в `device/board.yaml` зафиксирован на 6.1.1.
+
+Если ESPHome установлен в окружении со встроенным Python (embeddable), который
+игнорирует `PYTHONPATH` (так устроен toolchain в AutoClaw), сборка падает на проверке
+ESP-IDF с `ModuleNotFoundError: idf_tools`. Лечится переменной окружения, указывающей
+на обычный интерпретатор:
+
+```powershell
+setx PYTHONEXEPATH "C:\Program Files\Python313\python.exe"
+```
+
+## Прошивка ESP32-C6
+
+Wi-Fi/Bluetooth панели обслуживает сопроцессор ESP32-C6 по SDIO, его прошивка должна
+совпадать по мажорной версии с библиотекой ESP-Hosted, которую использует ESPHome.
+Иначе в логе появляется `major version mismatch - OTA coprocessor from host`, и Wi-Fi
+не поднимается.
+
+Прошивка C6 встроена в образ (`update: platform: esp32_hosted` в `device/board.yaml`)
+и обновляется по SDIO при загрузке — сеть для этого не нужна. При обновлении ESPHome
+проверяйте соответствие версий в манифесте <https://esphome.github.io/esp-hosted-firmware/manifest/esp32c6.json>
+и обновляйте `url` + `sha256` в `device/board.yaml` (sha256 — от скачанного `.bin`).
+
+Версия, которая сейчас работает на сопроцессоре, видна на вкладке «Диагностика»
+в строке `ESP32-C6 firmware`.
+
+## Действия для Home Assistant
+
+Вызываются из HA как `esphome.p4_kalendar_<действие>`; имена заданы в `api.actions`
+(`device/device.yaml`).
+
+| Действие | Что делает |
+|---|---|
+| `say_event_soon` | бип за минуту до события (громкость микрофона) |
+| `say_dictor_soon` | бип за минуту до события (громкость диктора) |
+| `say_event_start` | мелодия начала события календаря «Микрофон» |
+| `say_dictor_start` | мелодия начала события календаря «Диктор» |
+| `show_banner` | текстовый баннер сверху экрана (скрывается через 25 с) |
+
+Громкость и мелодия задаются на вкладке «Настройки» отдельно для каждого календаря
+и хранятся в NVS. HA-сторона оповещений (календари, автоматизации, приоритеты при
+одновременном старте) лежит в каталоге выше и версионируется отдельно.
+
+## Соглашения
+
+- Секреты — только в `secrets.yaml` (`!secret`), файл в `.gitignore`.
+- Цвета — только в `theme/theme.yaml` (substitutions), повторяющиеся блоки — через `styles`.
+- ID сущностей Home Assistant — в `substitutions` входного файла.
+- Параметры платы — только в `device/board.yaml`; логика не знает о пинах.
+- Версия прошивки — `substitutions.version`, она же уходит в `project.version`.
