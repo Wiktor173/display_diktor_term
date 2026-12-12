@@ -43,6 +43,18 @@ lvgl:
               styles: style_text
               text_align: center
               text: "Настройки"
+          # Маленькие часы (правый верхний угол)
+          - label:
+              id: lbl_time_settings
+              x: 1000
+              y: 20
+              width: 256
+              height: 57
+              text_font: font_48
+              styles: style_text
+              text_align: right
+              long_mode: wrap
+              text: "--:--"
           # -------- Переключатель подвкладок --------
           - button:
               id: btn_sub_screen

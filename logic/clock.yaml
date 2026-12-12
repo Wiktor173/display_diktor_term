@@ -17,6 +17,10 @@ interval:
           // ФТ-1: ЧЧ:ММ и «Дд, ДД.ММ.ГГГГ»
           snprintf(buf, sizeof(buf), "%02d:%02d", now.hour, now.minute);
           lv_label_set_text(id(lbl_time), buf);
+          // маленькие часы на вкладках без главных часов
+          lv_label_set_text(id(lbl_time_settings), buf);
+          lv_label_set_text(id(lbl_time_dictor), buf);
+          lv_label_set_text(id(lbl_time_diag), buf);
           snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
           lv_label_set_text(id(lbl_date), buf);
           // ФТ-3: отсчёт в минутах с округлением вверх / «идёт» / «--:--»

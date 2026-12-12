@@ -39,6 +39,18 @@ lvgl:
               height: 57
               src: logo_black
               hidden: true
+          # Маленькие часы (правый верхний угол)
+          - label:
+              id: lbl_time_dictor
+              x: 1000
+              y: 20
+              width: 256
+              height: 57
+              text_font: font_48
+              styles: style_text
+              text_align: right
+              long_mode: wrap
+              text: "--:--"
           - label:
               id: lbl_dictor_schedule
               x: 40

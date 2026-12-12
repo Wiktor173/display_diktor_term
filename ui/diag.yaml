@@ -14,6 +14,18 @@ lvgl:
         clickable: false
         hidden: true
         widgets:
+          # Маленькие часы (правый верхний угол)
+          - label:
+              id: lbl_time_diag
+              x: 1000
+              y: 16
+              width: 256
+              height: 57
+              text_font: font_48
+              styles: style_text
+              text_align: right
+              long_mode: wrap
+              text: "--:--"
           - label:
               id: lbl_diag_title
               x: 24
