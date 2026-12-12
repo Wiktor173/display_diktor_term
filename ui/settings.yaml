@@ -37,7 +37,7 @@ lvgl:
               y: 20
               width: 1232
               height: 70
-              text_font: font_48
+              text_font: font_36
               styles: style_text
               text_align: center
               text: "Настройки"
@@ -58,7 +58,7 @@ lvgl:
                     y: 0
                     width: 330
                     height: 64
-                    text_font: font_36
+                    text_font: font_28
                     text_align: center
                     long_mode: wrap
                     text: "ЭКРАН"
@@ -81,7 +81,7 @@ lvgl:
                     y: 0
                     width: 330
                     height: 64
-                    text_font: font_36
+                    text_font: font_28
                     text_align: center
                     long_mode: wrap
                     text: "ЗВУК"
@@ -105,7 +105,7 @@ lvgl:
                     y: 8
                     width: 240
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Яркость"
@@ -140,7 +140,7 @@ lvgl:
                     y: 8
                     width: 220
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: right
                     text: "100"
@@ -152,7 +152,7 @@ lvgl:
                     y: 72
                     width: 460
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Тёмная тема"
@@ -173,7 +173,7 @@ lvgl:
                     y: 72
                     width: 440
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Перевернуть экран"
@@ -196,7 +196,7 @@ lvgl:
                     y: 136
                     width: 600
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: left
                     text: "Ночной режим"
@@ -217,7 +217,7 @@ lvgl:
                     y: 204
                     width: 170
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Начало"
@@ -291,7 +291,7 @@ lvgl:
                     y: 204
                     width: 200
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Окончание"
@@ -365,7 +365,7 @@ lvgl:
                     y: 288
                     width: 400
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Яркость ночи"
@@ -396,7 +396,7 @@ lvgl:
                     y: 288
                     width: 200
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: right
                     text: "20"
@@ -408,7 +408,7 @@ lvgl:
                     y: 348
                     width: 600
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: left
                     text: "Режим ожидания"
@@ -429,7 +429,7 @@ lvgl:
                     y: 404
                     width: 200
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Задержка"
@@ -445,7 +445,7 @@ lvgl:
                       - "10 минут"
                       - "30 минут"
                     selected_index: 1
-                    text_font: font_36
+                    text_font: font_28
                     styles:
                       - style_surface
                       - style_text
@@ -457,7 +457,7 @@ lvgl:
                     y: 404
                     width: 340
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Яркость ожидания"
@@ -488,7 +488,7 @@ lvgl:
                     y: 404
                     width: 80
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: right
                     text: "10"
@@ -500,7 +500,7 @@ lvgl:
                     y: 464
                     width: 500
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Авто-возврат на главную"
@@ -521,7 +521,7 @@ lvgl:
                     y: 464
                     width: 260
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Задержка"
@@ -537,7 +537,7 @@ lvgl:
                       - "5 минут"
                       - "15 минут"
                     selected_index: 1
-                    text_font: font_36
+                    text_font: font_28
                     styles:
                       - style_surface
                       - style_text
@@ -561,7 +561,7 @@ lvgl:
                     y: 8
                     width: 600
                     height: 50
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: center
                     text: "Микрофон"
@@ -571,7 +571,7 @@ lvgl:
                     y: 72
                     width: 200
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Громкость"
@@ -605,7 +605,7 @@ lvgl:
                     y: 72
                     width: 90
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: right
                     text: "50"
@@ -615,7 +615,7 @@ lvgl:
                     y: 148
                     width: 200
                     height: 64
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Мелодия"
@@ -630,7 +630,7 @@ lvgl:
                       - "Мелодия 2"
                       - "Мелодия 3"
                     selected_index: 0
-                    text_font: font_36
+                    text_font: font_28
                     styles:
                       - style_surface
                       - style_text
@@ -642,7 +642,7 @@ lvgl:
                     y: 232
                     width: 300
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Предсигнал"
@@ -673,7 +673,7 @@ lvgl:
                     y: 232
                     width: 90
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: right
                     text: "50"
@@ -694,7 +694,7 @@ lvgl:
                           y: 0
                           width: 600
                           height: 96
-                          text_font: font_36
+                          text_font: font_28
                           styles: style_text
                           text_align: center
                           long_mode: wrap
@@ -710,7 +710,7 @@ lvgl:
                     y: 8
                     width: 600
                     height: 50
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: center
                     text: "Диктор"
@@ -720,7 +720,7 @@ lvgl:
                     y: 72
                     width: 200
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Громкость"
@@ -754,7 +754,7 @@ lvgl:
                     y: 72
                     width: 90
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: right
                     text: "50"
@@ -764,7 +764,7 @@ lvgl:
                     y: 148
                     width: 200
                     height: 64
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Мелодия"
@@ -779,7 +779,7 @@ lvgl:
                       - "Мелодия 2"
                       - "Мелодия 3"
                     selected_index: 2
-                    text_font: font_36
+                    text_font: font_28
                     styles:
                       - style_surface
                       - style_text
@@ -791,7 +791,7 @@ lvgl:
                     y: 232
                     width: 300
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_text
                     text_align: left
                     text: "Предсигнал"
@@ -822,7 +822,7 @@ lvgl:
                     y: 232
                     width: 90
                     height: 52
-                    text_font: font_36
+                    text_font: font_28
                     styles: style_accent
                     text_align: right
                     text: "50"
@@ -843,7 +843,7 @@ lvgl:
                           y: 0
                           width: 600
                           height: 96
-                          text_font: font_36
+                          text_font: font_28
                           styles: style_text
                           text_align: center
                           long_mode: wrap
