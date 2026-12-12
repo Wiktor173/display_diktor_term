@@ -62,6 +62,10 @@ script:
     parameters:
       message: string
     then:
+      - homeassistant.event:    # событие для автоматизаций HA
+          event: esphome.p4kalendar_banner
+          data:
+            message: !lambda 'return message;'
       - if:
           condition:
             lambda: "return id(ui_ready);"
@@ -72,10 +76,29 @@ script:
             - lvgl.widget.update:
                 id: banner_box
                 hidden: false
+            - script.execute: blink_backlight   # мигание подсветкой привлекает внимание
             - delay: 25s
             - lvgl.widget.update:
                 id: banner_box
                 hidden: true
+
+  - id: blink_backlight        # четыре «дыхания» подсветкой (как ALERT_BLINKS)
+    mode: single
+    then:
+      - lambda: 'id(blink_saved_bri) = id(panel_backlight).current_values.get_brightness();'
+      - repeat:
+          count: 4
+          then:
+            - light.turn_on:
+                id: panel_backlight
+                brightness: !lambda 'return id(blink_saved_bri) * 0.25f;'
+                transition_length: 100ms
+            - delay: 200ms
+            - light.turn_on:
+                id: panel_backlight
+                brightness: !lambda 'return id(blink_saved_bri);'
+                transition_length: 100ms
+            - delay: 200ms
 
   # Воспроизведение без программного гашения/фейдов: громкость задаёт только media_player
   # (on_volume → ES8311). Плавные фейды и «окно тишины» убраны — они и давали щелчки.

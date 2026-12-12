@@ -10,3 +10,8 @@ globals:
     type: std::string
     initial_value: '"main"'
     restore_value: no
+  # Яркость до мигания подсветки баннера (ui/banner.yaml)
+  - id: blink_saved_bri
+    type: float
+    initial_value: '1.0'
+    restore_value: no

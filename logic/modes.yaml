@@ -68,6 +68,7 @@ script:
             - lvgl.widget.update:
                 id: img_logo_diag_dark
                 hidden: false
+            - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
 
   # Тёмная тема (текущая палитра)
   - id: theme_dark
@@ -129,6 +130,7 @@ script:
             - lvgl.widget.update:
                 id: img_logo_diag_dark
                 hidden: true
+            - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
 
 interval:
   - interval: 1s

@@ -6,7 +6,11 @@ esp32:
   flash_size: 16MB
   cpu_frequency: 360MHz      # ОТ-2
   framework:
-    type: esp-idf            # ОТ-1: ESP-IDF 5.5.x
+    type: esp-idf            # ОТ-1: ESP-IDF зафиксирован — сборка воспроизводима
+    version: 6.1.1           # 2026.11.3 по умолчанию тянет 5.5.6, установка которой здесь падает
+    advanced:
+      loop_task_stack_size: 16384  # LVGL + медиа требуют больший стек главного цикла
+      enable_ota_rollback: true     # автооткат прошивки при неудачном OTA
 
 psram:                       # 32 МБ hex-PSRAM
   mode: hex
@@ -68,6 +72,8 @@ light:
     name: "Backlight"
     output: backlight_out
     restore_mode: RESTORE_DEFAULT_ON
+    gamma_correct: 2.8             # плавная кривая яркости
+    default_transition_length: 150ms  # короткие переходы вместо 1 с по умолчанию
 
 touchscreen:
   - platform: gsl3670

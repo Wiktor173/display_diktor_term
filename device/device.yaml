@@ -43,6 +43,8 @@ debug:                       # источник причины сброса (Ф�
 api:                         # ОТ-5: API с шифрованием
   encryption:
     key: !secret api_encryption_key
+  reboot_timeout: 15min        # тихий ребут при потере связи с HA
+  max_connections: 5           # ограничение одновременных клиентов API
   actions:                   # §6.1: действия, вызываемые из HA
     # В HA имя сервиса = esphome.<имя_устройства>_<action>, поэтому action
     # задаётся БЕЗ префикса p4_kalendar: esphome.p4_kalendar_say_event_soon.
@@ -96,5 +98,11 @@ api:                         # ОТ-5: API с шифрованием
 
 ota:                         # ОТ-5: OTA с шифрованием, ключ наследуется от api.encryption
   - platform: esphome
+    on_begin:                 # разбудить экран перед обновлением — прогресс виден
+      then:
+        - light.turn_on:
+            id: panel_backlight
+            brightness: 100%
+            transition_length: 0s
     encryption:
 

@@ -5,7 +5,7 @@ font:                         # ИТ-5/ИТ-6: кириллица и ₽ (U+20BD
     id: font_28
     size: 28
     bpp: 2
-    glyphs:
+    glyphs: &gly
       - "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
       - " .,:;!?%+-/()[]#&@'\"|<>=_*^~"
       - "°±§"
@@ -17,38 +17,18 @@ font:                         # ИТ-5/ИТ-6: кириллица и ₽ (U+20BD
     id: font_36
     size: 36
     bpp: 2
-    glyphs:
-      - "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-      - " .,:;!?%+-/()[]#&@'\"|<>=_*^~"
-      - "°±§"
-      - "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
-      - "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
-      - "…–—«»“”"
-      - "₽№"
+    glyphs: *gly
   - file: "gfonts://Roboto"
     id: font_48
     size: 48
     bpp: 4
-    glyphs:
-      - "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-      - " .,:;!?%+-/()[]#&@'\"|<>=_*^~"
-      - "°±§"
-      - "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
-      - "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
-      - "…–—«»“”"
-      - "₽№"
+    glyphs: *gly
   - file: "gfonts://Roboto"
-    id: font_96
+    id: font_96_digits
     size: 96
     bpp: 4
     glyphs:
-      - "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-      - " .,:;!?%+-/()[]#&@'\"|<>=_*^~"
-      - "°±§"
-      - "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
-      - "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
-      - "…–—«»“”"
-      - "₽№"
+      - "0123456789:.-"
 
 # -----------------------------------------------------------------------------
 # Интерфейс LVGL.

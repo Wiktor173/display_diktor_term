@@ -11,6 +11,7 @@ lvgl:
         height: 704
         styles: style_screen
         scrollable: false
+        clickable: false
         hidden: true
         widgets:
           - label:

@@ -27,6 +27,14 @@ wifi:                        # ОТ-4: креды из secrets.yaml; НТ-3: fas
   password: !secret wifi_password
   fast_connect: true
   power_save_mode: none
+  reboot_timeout: 15min      # тихий ребут при потере Wi-Fi
+  ap:                        # резервная точка доступа, если Wi-Fi недоступен
+    ssid: "p4-kalendar-fallback"
+    password: !secret wifi_password
+    ap_timeout: 90s
+    ap_mode: FALLBACK
+
+captive_portal:              # ввод новых Wi-Fi-кредов через резервную точку доступа
 
 packages:
   base: !include package.yaml

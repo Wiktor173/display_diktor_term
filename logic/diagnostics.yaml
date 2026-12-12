@@ -64,3 +64,38 @@ interval:
           id: lbl_diag_status
           text: !lambda |-
             return std::string("Статус: ") + (id(bs_status).state ? "онлайн" : "оффлайн");
+
+# Телеметрия здоровья для HA (утечки памяти и стека), раз в минуту
+sensor:
+  - platform: template
+    name: "Heap Largest Block"
+    id: heap_largest
+    unit_of_measurement: "B"
+    accuracy_decimals: 0
+    update_interval: 60s
+    disabled_by_default: true
+    lambda: 'return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);'
+  - platform: template
+    name: "Heap Free 8bit"
+    id: heap_free_8bit
+    unit_of_measurement: "B"
+    accuracy_decimals: 0
+    update_interval: 60s
+    disabled_by_default: true
+    lambda: 'return heap_caps_get_free_size(MALLOC_CAP_8BIT);'
+  - platform: template
+    name: "PSRAM Largest Block"
+    id: psram_largest
+    unit_of_measurement: "B"
+    accuracy_decimals: 0
+    update_interval: 60s
+    disabled_by_default: true
+    lambda: 'return heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM);'
+  - platform: template
+    name: "Loop Stack Free"
+    id: loop_stack_free
+    unit_of_measurement: "B"
+    accuracy_decimals: 0
+    update_interval: 60s
+    disabled_by_default: true
+    lambda: 'return (float) uxTaskGetStackHighWaterMark(NULL);'
