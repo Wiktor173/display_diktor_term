@@ -1,17 +1,10 @@
-# Логотип Aeroterms (logo_1.txt): белый вариант — для тёмной темы,
-# чёрный — для светлой. RGB565 + alpha_channel: цвет берётся из исходной
-# картинки и сочетается с прозрачностью (GRAYSCALE — только альфа без цвета,
-# LVGL рисует такую маску чёрным и логотип теряется на тёмной теме).
+# Логотип Aeroterms (logo_1.txt): фирменный бирюзовый #08B6CD (favicon
+# aeroterms.ru) — один вариант для обеих тем. RGB565 + alpha_channel:
+# цвет берётся из исходной картинки и сочетается с прозрачностью.
 
 image:
   - platform: file
-    id: logo_white
-    file: images/aeroterms_logo_white_188.png
-    type: RGB565
-    transparency: alpha_channel
-
-  - platform: file
-    id: logo_black
-    file: images/aeroterms_logo_black_188.png
+    id: logo_aeroterms
+    file: images/aeroterms_logo_188.png
     type: RGB565
     transparency: alpha_channel

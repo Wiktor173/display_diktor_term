@@ -44,15 +44,7 @@ lvgl:
               y: 16
               width: 188
               height: 57
-              src: logo_white
-          - image:
-              id: img_logo_diag_dark
-              x: 24
-              y: 16
-              width: 188
-              height: 57
-              src: logo_black
-              hidden: true
+              src: logo_aeroterms
 
           # ---------------- левая колонка (8 строк, шаг 60) ----------------
           - label:

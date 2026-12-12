@@ -30,15 +30,7 @@ lvgl:
               y: 20
               width: 188
               height: 57
-              src: logo_white
-          - image:
-              id: img_logo_dictor_dark
-              x: 24
-              y: 20
-              width: 188
-              height: 57
-              src: logo_black
-              hidden: true
+              src: logo_aeroterms
           # Маленькие часы (правый верхний угол)
           - label:
               id: lbl_time_dictor
