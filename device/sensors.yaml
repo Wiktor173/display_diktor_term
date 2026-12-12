@@ -18,18 +18,21 @@ sensor:
     name: "Free Heap"
     id: diag_free_heap
     unit_of_measurement: "B"
+    state_class: measurement
     update_interval: 30s
     lambda: "return {(float) heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)};"
   - platform: template
     name: "Min Free Heap"
     id: diag_min_heap
     unit_of_measurement: "B"
+    state_class: measurement
     update_interval: 30s
     lambda: "return {(float) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)};"
   - platform: template
     name: "Heap Fragmentation"
     id: diag_frag
     unit_of_measurement: "%"
+    state_class: measurement
     update_interval: 30s
     lambda: |-
       const uint32_t total = heap_caps_get_total_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
@@ -41,11 +44,13 @@ sensor:
     name: "Loop Time"
     id: diag_loop
     unit_of_measurement: "ms"
+    state_class: measurement
     update_interval: never
   - platform: template
     name: "Free PSRAM"
     id: diag_psram
     unit_of_measurement: "B"
+    state_class: measurement
     update_interval: 30s
     lambda: "return {(float) heap_caps_get_free_size(MALLOC_CAP_SPIRAM)};"
 

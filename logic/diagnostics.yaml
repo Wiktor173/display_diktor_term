@@ -71,6 +71,7 @@ sensor:
     name: "Heap Largest Block"
     id: heap_largest
     unit_of_measurement: "B"
+    state_class: measurement
     accuracy_decimals: 0
     update_interval: 60s
     disabled_by_default: true
@@ -79,6 +80,7 @@ sensor:
     name: "Heap Free 8bit"
     id: heap_free_8bit
     unit_of_measurement: "B"
+    state_class: measurement
     accuracy_decimals: 0
     update_interval: 60s
     disabled_by_default: true
@@ -87,6 +89,7 @@ sensor:
     name: "PSRAM Largest Block"
     id: psram_largest
     unit_of_measurement: "B"
+    state_class: measurement
     accuracy_decimals: 0
     update_interval: 60s
     disabled_by_default: true
@@ -95,6 +98,7 @@ sensor:
     name: "Loop Stack Free"
     id: loop_stack_free
     unit_of_measurement: "B"
+    state_class: measurement
     accuracy_decimals: 0
     update_interval: 60s
     disabled_by_default: true
