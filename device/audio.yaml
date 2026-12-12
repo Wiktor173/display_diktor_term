@@ -1,0 +1,28 @@
+# Аудио: media_player «Announcer», файлы, скрипты звуков
+
+media_player:
+  - platform: speaker
+    id: media_out
+    name: "Announcer"
+    volume_initial: 0.5      # АТ-3: громкость 50 % при включении
+    volume_max: 0.702        # −6 дБ: верхний край тише вдвое (0xBF = 0 дБ, выше — усиление/клиппинг)
+    on_volume:               # ФТ-9/ФТ-10: перцептивная кривая; верх ограничен −6 дБ (вдвое тише по амплитуде)
+      - lambda: |-
+          const float db = x <= 0.0001f ? -96.0f : -48.0f * (1.0f - x) - 6.0f * x;
+          float reg = (95.5f + db) / 95.5f;   // доля шкалы ES8311 (0x00…0xBF)
+          if (reg < 0.0f) reg = 0.0f;
+          id(dac_out).set_volume(0.75f * reg); // 0,75 = 0xBF = 0 дБ
+    announcement_pipeline:
+      speaker: speaker_out
+    files:                   # АТ-2: все файлы 1,35 с, 16 кГц / моно / 16 бит
+      - id: file_soon
+        file: sounds/event_soon.wav       # ФТ-6: бип за 60 с
+      - id: file_melody1
+        file: sounds/event_bells.wav      # мелодия 1 (колокольчики)
+      - id: file_melody2
+        file: sounds/event_classic.wav    # мелодия 2 (класика)
+      - id: file_melody3
+        file: sounds/event_gong.wav       # мелодия 3 (гонг)
+
+# -----------------------------------------------------------------------------
+

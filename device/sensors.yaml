@@ -1,0 +1,156 @@
+# Сенсоры, диагностика, сеть, усилитель, перезагрузка
+
+sensor:
+  - platform: wifi_signal
+    name: "Wi-Fi Signal"
+    id: wifi_rssi
+    update_interval: 30s       # ФТ-12: дБм каждые 30 с
+  - platform: uptime
+    name: "Uptime"
+    id: uptime_s
+    update_interval: 60s
+  - platform: internal_temperature
+    name: "CPU Temperature"
+    id: cpu_temp
+    update_interval: 30s
+  # ---- Диагностика (ФТ-16) ----
+  - platform: template
+    name: "Free Heap"
+    id: diag_free_heap
+    unit_of_measurement: "B"
+    update_interval: 30s
+    lambda: "return {(float) heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)};"
+  - platform: template
+    name: "Min Free Heap"
+    id: diag_min_heap
+    unit_of_measurement: "B"
+    update_interval: 30s
+    lambda: "return {(float) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)};"
+  - platform: template
+    name: "Heap Fragmentation"
+    id: diag_frag
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      const uint32_t total = heap_caps_get_total_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+      const uint32_t free_ = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+      const uint32_t largest = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+      if (total == 0 || free_ == 0) return {};
+      return {(float) (100.0f * (1.0f - (float) largest / (float) free_))};
+  - platform: template
+    name: "Loop Time"
+    id: diag_loop
+    unit_of_measurement: "ms"
+    update_interval: never
+  - platform: template
+    name: "Free PSRAM"
+    id: diag_psram
+    unit_of_measurement: "B"
+    update_interval: 30s
+    lambda: "return {(float) heap_caps_get_free_size(MALLOC_CAP_SPIRAM)};"
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+      id: ti_ip
+    ssid:
+      name: "Wi-Fi SSID"
+      id: ti_ssid
+    bssid:
+      name: "Wi-Fi BSSID"
+      id: ti_bssid
+    mac_address:
+      name: "MAC Address"
+      id: ti_mac
+  - platform: debug
+    reset_reason:
+      name: "Reset Reason"
+      id: ti_reset
+  - platform: homeassistant          # ХТ-2/ФТ-3: unix-время старта события (строка из HA)
+    id: ev_start
+    entity_id: sensor.microphone_event_start
+    internal: true
+  - platform: homeassistant          # ФТ-2: название ближайшего события
+    id: ev_name
+    entity_id: sensor.microphone_event_name
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_ev_title
+            text: !lambda |-
+              if (x.empty() || x == "unknown" || x == "unavailable") return std::string("Нет событий");
+              return x;
+  - platform: homeassistant          # ФТ-2: время начала ближайшего события
+    id: ev_time
+    entity_id: sensor.microphone_event_time
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_ev_time
+            text: !lambda |-
+              if (x.empty() || x == "unknown" || x == "unavailable") return std::string("Начало: --:--");
+              return "Начало: " + x;
+  - platform: homeassistant          # ФТ-2: описание ближайшего события
+    id: ev_desc
+    entity_id: sensor.microphone_event_description
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_ev_desc
+            text: !lambda |-
+              if (x == "unknown" || x == "unavailable") return std::string("");
+              return x;
+  - platform: homeassistant          # ФТ-4: расписание календаря микрофона
+    id: sch_microphone
+    entity_id: sensor.microphone_schedule
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_schedule
+            text: !lambda |-
+              if (x.empty() || x == "unknown" || x == "unavailable") return std::string("Событий нет");
+              return x;
+  - platform: homeassistant          # ФТ-5: расписание диктора (вкладка «Диктор»)
+    id: sch_dictor
+    entity_id: sensor.dictor_schedule
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_dictor_schedule
+            text: !lambda |-
+              if (x.empty() || x == "unknown" || x == "unavailable") return std::string("Событий нет");
+              return x;
+
+binary_sensor:
+  - platform: status
+    name: "Status"
+    id: bs_status
+
+switch:
+  - platform: template
+    name: "Amplifier"
+    id: sw_amp
+    icon: "mdi:volume-high"
+    optimistic: true          # публиковать состояние сразу (иначе HA видит off/missing_state)
+    restore_mode: ALWAYS_ON   # АТ-4: после старта всегда вкл (ALWAYS_OFF мьютит оба конвейера)
+    turn_on_action:
+      - media_player.unmute:
+          id: media_out
+      - logger.log:
+          level: WARN
+          format: "Усилитель: unmute (щелчок NS4150B устраняется только аппаратно, §7.2)"
+    turn_off_action:
+      - media_player.mute:
+          id: media_out
+      - logger.log:
+          level: WARN
+          format: "Усилитель: mute (щелчок NS4150B устраняется только аппаратно, §7.2)"
+  - platform: restart
+    name: "Restart"
+    id: sw_restart
+
+# -----------------------------------------------------------------------------
+# Обновление интерфейса: время, дата, отсчёт (ФТ-1..ФТ-3)
+# -----------------------------------------------------------------------------
+

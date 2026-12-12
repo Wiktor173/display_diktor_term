@@ -1,0 +1,123 @@
+# Плата Guition JC8012P4A1C: ESP32-P4, PSRAM, ESP32-C6, дисплей, тач, аудио, RTC, АКБ
+
+esp32:
+  board: esp32-p4
+  variant: ESP32P4
+  flash_size: 16MB
+  cpu_frequency: 360MHz      # ОТ-2
+  framework:
+    type: esp-idf            # ОТ-1: ESP-IDF 5.5.x
+
+psram:                       # 32 МБ hex-PSRAM
+  mode: hex
+  speed: 100MHZ
+
+esp32_hosted:                # Wi-Fi/Bluetooth-сопроцессор ESP32-C6 (SDIO)
+  variant: ESP32C6           # (active_high удалён: deprecated в ESPHome 2026.11, игнорируется)
+  reset_pin: 54
+  clk_pin: 18
+  cmd_pin: 19
+  d0_pin: 14
+  d1_pin: 15
+  d2_pin: 16
+  d3_pin: 17
+  bus_width: 4
+  sdio_frequency: 40MHz
+
+esp_ldo:                     # Питание сопроцессора ESP32-C6
+  - channel: 3
+    voltage: 2.5V
+
+# -----------------------------------------------------------------------------
+
+i2c:                         # НТ-2: сканирование шины отключено
+  - id: i2c_bus
+    sda: 7
+    scl: 8
+    scan: false
+    frequency: 400kHz
+
+display:
+  - platform: mipi_dsi
+    id: tft
+    model: JC8012P4A1-V2     # SKU 10153002-V2 (запасной вариант: JC8012P4A1)
+
+output:
+  - platform: ledc
+    id: backlight_out
+    pin: 23
+    frequency: 20kHz
+  - platform: gpio
+    id: pa_ctrl                  # АТ-5: PA_CTRL усилителя NS4150B (GPIO20)
+    pin: 20
+
+light:
+  - platform: monochromatic
+    id: panel_backlight
+    name: "Backlight"
+    output: backlight_out
+    restore_mode: RESTORE_DEFAULT_ON
+
+touchscreen:
+  - platform: gsl3670
+    id: tft_touch
+    model: GUITION-JC8012P4A1   # НТ-1: сброс и перезаливка прошивки тача автоматически
+    # transform не задаётся: ориентация интерфейса — только lvgl.rotation (ИТ-1)
+
+# --- Аудио -------------------------------------------------------------------
+
+audio_dac:                   # АТ-1: 16 кГц, 16 бит — едино для кодека и I2S
+  - platform: es8311
+    id: dac_out
+    sample_rate: 16000
+    bits_per_sample: 16bit
+    use_microphone: false
+
+i2s_audio:
+  - id: i2s_out
+    i2s_lrclk_pin: 10
+    i2s_bclk_pin: 12
+    i2s_mclk_pin: 13
+
+speaker:
+  - platform: i2s_audio
+    id: speaker_out
+    dac_type: external
+    i2s_dout_pin: 9
+    sample_rate: 16000
+    channel: mono
+    bits_per_sample: 16bit
+    audio_dac: dac_out
+    keep_alive: true         # не пересоздавать I2S-канал между мелодиями: GPIO/клок-реконфиг = щелчок
+
+# --- Часы реального времени --------------------------------------------------
+
+time:
+  - platform: rx8025t         # ФТ-14: источник 2 — внешний RTC RX8025T
+    id: rtc_chip
+    i2c_id: i2c_bus
+    address: 0x32
+    timezone: ${timezone}
+
+# --- Питание / АКБ -----------------------------------------------------------
+
+sensor:
+  - platform: adc
+    name: "Battery Voltage"
+    id: batt_v
+    pin: GPIO52
+    attenuation: 12dB
+    update_interval: 30s
+    filters:
+      - multiply: 1.68         # делитель R2 68K / R6 100K (×1.68)
+  - platform: template
+    name: "Battery Level"
+    id: batt_lvl
+    unit_of_measurement: "%"
+    update_interval: 30s
+    lambda: |-
+      float v = id(batt_v).state;
+      if (v < 3.0f) return {0.0f};
+      if (v > 4.2f) return {100.0f};
+      return {(v - 3.0f) / 1.2f * 100.0f};
+

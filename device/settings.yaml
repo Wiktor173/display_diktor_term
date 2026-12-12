@@ -1,0 +1,45 @@
+# Пользовательские настройки: громкость, яркость, мелодия
+
+number:
+  - platform: lvgl
+    id: set_volume
+    name: "Set Volume"
+    widget: slider_vol
+    restore_value: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_vol_val
+            text: !lambda "return to_string((int) x);"
+        - media_player.volume_set:
+            id: media_out
+            volume: !lambda "return x / 100.0f;"
+  - platform: lvgl
+    id: set_brightness
+    name: "Set Brightness"
+    widget: slider_bri
+    restore_value: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_bri_val
+            text: !lambda "return to_string((int) x);"
+        - light.turn_on:
+            id: panel_backlight
+            brightness: !lambda "return x / 100.0f;"
+            transition_length: 0s
+
+select:
+  - platform: lvgl
+    id: set_melody
+    name: "Melody"
+    widget: dd_melody
+    restore_value: true
+    on_value:
+      then:
+        - script.execute: play_selected_melody
+
+# -----------------------------------------------------------------------------
+# Сенсоры
+# -----------------------------------------------------------------------------
+

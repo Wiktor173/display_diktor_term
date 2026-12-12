@@ -1,0 +1,8 @@
+# Цветовая схема панели (ИТ-2, ИТ-3)
+# Значения заданы как substitutions; виджеты сейчас используют те же цвета литералами.
+substitutions:
+  color_bg: "0x000000"
+  color_text: "0xFFFFFF"
+  color_accent: "0x2EA8FF"
+  color_card: "0x071A28"
+  color_card_border: "0x1B5F86"

@@ -1,0 +1,91 @@
+# Ядро ESPHome: esphome, logger, debug, api, ota
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: false
+  project:
+    name: "Microphone.P4-Kalendar"
+    version: "${version}"
+  on_boot:
+    - priority: 700.0        # АТ-5: включить усилитель NS4150B (PA_CTRL=GPIO20, R86 10K держит его выключенным)
+      then:
+        - output.turn_on: pa_ctrl
+    - priority: -100.0       # ФТ-15: время из RTC после старта (HA ещё нет)
+      then:
+        - rx8025t.read_time:
+            id: rtc_chip
+        - media_player.unmute:      # АТ-4: гарантия снятого мьюта
+            id: media_out
+        - media_player.volume_set:  # АТ-3/ФТ-11: громкость по сохранённому ползунку (по умолчанию 50 %)
+            id: media_out
+            volume: !lambda "return id(set_volume).state / 100.0f;"
+        - lvgl.label.update:        # синхронизация подписи со восстановленным значением ползунка
+            id: lbl_vol_val
+            text: !lambda "return to_string((int) id(set_volume).state);"
+    - priority: -150.0       # АТ-4: плавный ramp громкости DAC — смена громкости на ходу без щелчка
+      then:
+        - lambda: |-
+            const uint8_t reg = 0x37, val = 0x28;   // 7:4 — 8LRCK (≈0,5 дБ/мс), 3:0 — как в setup ES8311
+            id(i2c_bus).write_prefixed(0x18, &reg, 1, &val, 1);
+
+logger:                      # ОТ-6: уровень WARN
+  level: WARN
+  hardware_uart: USB_SERIAL_JTAG   # логи в USB-порт платы (UART-пины недоступны)
+
+debug:                       # источник причины сброса (ФТ-16)
+
+# -----------------------------------------------------------------------------
+
+api:                         # ОТ-5: API с шифрованием
+  encryption:
+    key: !secret api_encryption_key
+  actions:                   # §6.1: действия, вызываемые из HA
+    # В HA имя сервиса = esphome.<имя_устройства>_<action>, поэтому action
+    # задаётся БЕЗ префикса p4_kalendar: esphome.p4_kalendar_say_event_soon.
+    - action: say_event_soon
+      then:
+        - script.execute: play_soon
+    - action: say_event_start
+      then:
+        - script.execute: play_selected_melody
+    - action: show_banner
+      variables:
+        message: string
+      then:
+        - script.execute:
+            id: show_banner
+            message: !lambda 'return message;'
+  # ФТ-13: реагируем только на клиента Home Assistant ("Home Assistant <версия>").
+  # Иначе любой сторонний API-клиент (например, `esphome logs`) рисует ложное предупреждение.
+  on_client_connected:
+    then:
+      - if:
+          condition:
+            lambda: 'return client_info.find("Home Assistant") != std::string::npos;'
+          then:
+            - lvgl.label.update:
+                id: lbl_ha_status
+                text: "Home Assistant: подключено"
+                text_color: 0x2EA8FF
+            - lvgl.widget.update:
+                id: ha_warn_box
+                hidden: true
+  on_client_disconnected:
+    then:
+      - if:
+          condition:
+            lambda: 'return client_info.find("Home Assistant") != std::string::npos;'
+          then:
+            - lvgl.label.update:
+                id: lbl_ha_status
+                text: "Home Assistant: нет связи"
+                text_color: 0xFFFFFF
+            - lvgl.widget.update:
+                id: ha_warn_box
+                hidden: false
+
+ota:                         # ОТ-5: OTA с шифрованием, ключ наследуется от api.encryption
+  - platform: esphome
+    encryption:
+

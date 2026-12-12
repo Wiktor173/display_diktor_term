@@ -1,0 +1,11 @@
+# Список пакетов устройства
+packages:
+  board: !include device/board.yaml
+  device: !include device/device.yaml
+  audio: !include device/audio.yaml
+  time: !include addon/time.yaml
+  sensors: !include device/sensors.yaml
+  lvgl: !include device/lvgl.yaml
+  settings: !include device/settings.yaml
+  fonts: !include assets/fonts.yaml
+  theme: !include theme/theme.yaml

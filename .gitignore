@@ -1,0 +1,9 @@
+# ESPHome build artifacts
+/.esphome/
+
+# Secrets must never be committed
+/secrets.yaml
+
+# Local archives of old configs and backups
+/archive/
+*.bak
