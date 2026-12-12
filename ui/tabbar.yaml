@@ -1,0 +1,120 @@
+# Нижняя полоса вкладок
+
+lvgl:
+  widgets:
+    # ------------------- Полоса вкладок: 96 px = 12 % (ИТ-4) ----------------
+    - button:
+        id: btn_tab_main
+        x: 0
+        y: 704
+        width: 320
+        height: 96
+        bg_color: 0x071A28
+        bg_opa: 100%
+        radius: 0
+        border_width: 2
+        border_color: 0x2EA8FF   # ИТ-4: рамка 2 px акцентного цвета
+        checked:
+          bg_color: 0x2EA8FF
+          text_color: 0x000000
+        widgets:
+          - label:
+              x: 0
+              y: 0
+              width: 320
+              height: 96
+              text_font: font_36
+              text_color: 0xFFFFFF
+              text_align: center
+              long_mode: wrap
+              text: "ГЛАВНАЯ"
+        on_click:
+          then:
+            - script.execute: show_tab_main
+
+    - button:
+        id: btn_tab_settings
+        x: 320
+        y: 704
+        width: 320
+        height: 96
+        bg_color: 0x071A28
+        bg_opa: 100%
+        radius: 0
+        border_width: 2
+        border_color: 0x2EA8FF
+        checked:
+          bg_color: 0x2EA8FF
+          text_color: 0x000000
+        widgets:
+          - label:
+              x: 0
+              y: 0
+              width: 320
+              height: 96
+              text_font: font_36
+              text_color: 0xFFFFFF
+              text_align: center
+              long_mode: wrap
+              text: "НАСТРОЙКИ"
+        on_click:
+          then:
+            - script.execute: show_tab_settings
+
+    - button:
+        id: btn_tab_dictor
+        x: 640
+        y: 704
+        width: 320
+        height: 96
+        bg_color: 0x071A28
+        bg_opa: 100%
+        radius: 0
+        border_width: 2
+        border_color: 0x2EA8FF
+        checked:
+          bg_color: 0x2EA8FF
+          text_color: 0x000000
+        widgets:
+          - label:
+              x: 0
+              y: 0
+              width: 320
+              height: 96
+              text_font: font_36
+              text_color: 0xFFFFFF
+              text_align: center
+              long_mode: wrap
+              text: "ДИКТОР"
+        on_click:
+          then:
+            - script.execute: show_tab_dictor
+
+    - button:
+        id: btn_tab_diag
+        x: 960
+        y: 704
+        width: 320
+        height: 96
+        bg_color: 0x071A28
+        bg_opa: 100%
+        radius: 0
+        border_width: 2
+        border_color: 0x2EA8FF
+        checked:
+          bg_color: 0x2EA8FF
+          text_color: 0x000000
+        widgets:
+          - label:
+              x: 0
+              y: 0
+              width: 320
+              height: 96
+              text_font: font_36
+              text_color: 0xFFFFFF
+              text_align: center
+              long_mode: wrap
+              text: "ДИАГНОСТИКА"
+        on_click:
+          then:
+            - script.execute: show_tab_diag

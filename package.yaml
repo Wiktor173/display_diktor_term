@@ -1,11 +1,31 @@
 # Список пакетов устройства
 packages:
+  # Аппаратная часть
   board: !include device/board.yaml
   device: !include device/device.yaml
-  audio: !include device/audio.yaml
   time: !include addon/time.yaml
+
+  # Данные и сервисы
   sensors: !include device/sensors.yaml
-  lvgl: !include device/lvgl.yaml
+  audio: !include device/audio.yaml
+  audio_scripts: !include audio/scripts.yaml
   settings: !include device/settings.yaml
+
+  # Интерфейс
+  ui_base: !include ui/lvgl.yaml
+  ui_globals: !include ui/globals.yaml
+  ui_main: !include ui/main.yaml
+  ui_settings: !include ui/settings.yaml
+  ui_dictor: !include ui/dictor.yaml
+  ui_diag: !include ui/diag.yaml
+  ui_tabbar: !include ui/tabbar.yaml
+  ui_banner: !include ui/banner.yaml
+  ui_tabs: !include ui/tabs.yaml
+
+  # Логика обновления
+  logic_clock: !include logic/clock.yaml
+  logic_diagnostics: !include logic/diagnostics.yaml
+
+  # Ресурсы и оформление
   fonts: !include assets/fonts.yaml
   theme: !include theme/theme.yaml

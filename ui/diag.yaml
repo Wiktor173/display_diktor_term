@@ -1,0 +1,183 @@
+# Вкладка «Диагностика»
+
+lvgl:
+  widgets:
+    # ------------------------- Вкладка «ДИАГНОСТИКА» ------------------------
+    - obj:
+        id: cont_diag
+        x: 0
+        y: 0
+        width: 1280
+        height: 704
+        bg_color: 0x000000
+        bg_opa: 0
+        hidden: true
+        widgets:
+          - label:
+              id: lbl_diag_title
+              x: 24
+              y: 16
+              width: 1232
+              height: 56
+              text_font: font_48
+              text_color: 0xFFFFFF
+              text_align: center
+              text: "Диагностика"
+          # левая колонка
+          - label:
+              id: lbl_diag_heap
+              x: 24
+              y: 96
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "Свободная RAM: --"
+          - label:
+              id: lbl_diag_minheap
+              x: 24
+              y: 170
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "Мин. свободная RAM: --"
+          - label:
+              id: lbl_diag_frag
+              x: 24
+              y: 244
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "Фрагментация кучи: -- %"
+          - label:
+              id: lbl_diag_loop
+              x: 24
+              y: 318
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "Loop time: -- мс"
+          - label:
+              id: lbl_diag_psram
+              x: 24
+              y: 392
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "Свободная PSRAM: --"
+          - label:
+              id: lbl_diag_reset
+              x: 24
+              y: 466
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "Причина сброса: --"
+          - label:
+              id: lbl_diag_ip
+              x: 24
+              y: 540
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "IP: --"
+          # правая колонка
+          - label:
+              id: lbl_diag_ssid
+              x: 656
+              y: 96
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "SSID: --"
+          - label:
+              id: lbl_diag_bssid
+              x: 656
+              y: 170
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "BSSID: --"
+          - label:
+              id: lbl_diag_mac
+              x: 656
+              y: 244
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "MAC: --"
+          - label:
+              id: lbl_diag_uptime
+              x: 656
+              y: 318
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "Аптайм: --"
+          - label:
+              id: lbl_diag_temp
+              x: 656
+              y: 392
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "Температура CPU: --"
+          - label:
+              id: lbl_diag_batt
+              x: 656
+              y: 466
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "Батарея: --"
+          - label:
+              id: lbl_diag_status
+              x: 656
+              y: 540
+              width: 600
+              height: 56
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: left
+              long_mode: wrap
+              text: "Статус: --"
+
+    # ------------------- Полоса вкладок: 96 px = 12 % (ИТ-4) ----------------

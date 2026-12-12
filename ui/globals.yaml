@@ -1,0 +1,7 @@
+# Глобальные переменные интерфейса
+
+globals:
+  - id: ui_ready
+    type: bool
+    initial_value: "false"
+    restore_value: no

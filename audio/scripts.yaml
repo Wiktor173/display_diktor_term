@@ -1,0 +1,46 @@
+# Скрипты проигрывания звуков
+
+script:
+  # Воспроизведение без программного гашения/фейдов: громкость задаёт только media_player
+  # (on_volume → ES8311). Плавные фейды и «окно тишины» убраны — они и давали щелчки.
+  - id: play_soon                # ФТ-6: бип за 60 с до события
+    mode: restart
+    then:
+      - media_player.speaker.play_on_device_media_file:
+          id: media_out
+          media_file: file_soon
+          announcement: true
+
+  - id: play_selected_melody     # ФТ-7/ФТ-10: мелодия начала или прослушивание
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: "return id(ui_ready);"   # НТ-6: защита от проигрывания при инициализации
+          then:
+            - if:
+                condition:
+                  lambda: 'return id(set_melody).current_option() == "Мелодия 2";'
+                then:
+                  - media_player.speaker.play_on_device_media_file:
+                      id: media_out
+                      media_file: file_melody2
+                      announcement: true
+                else:
+                  - if:
+                      condition:
+                        lambda: 'return id(set_melody).current_option() == "Мелодия 3";'
+                      then:
+                        - media_player.speaker.play_on_device_media_file:
+                            id: media_out
+                            media_file: file_melody3
+                            announcement: true
+                      else:
+                        - media_player.speaker.play_on_device_media_file:
+                            id: media_out
+                            media_file: file_melody1
+                            announcement: true
+
+# -----------------------------------------------------------------------------
+# Настройки (ФТ-9..ФТ-11): громкость / яркость / мелодия с восстановлением
+# -----------------------------------------------------------------------------

@@ -1,0 +1,58 @@
+# Часы, дата, таймер события (1 раз в секунду)
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (!id(ui_ready)) id(ui_ready) = true;
+          const uint32_t t0 = micros();
+          ESPTime now;
+          bool valid = false;
+          if (id(ha_time).now().is_valid()) { now = id(ha_time).now(); valid = true; }
+          else if (id(rtc_chip).now().is_valid()) { now = id(rtc_chip).now(); valid = true; }
+          if (!valid) return;
+          static const char *DAYS[] = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};
+          const int dow = (now.day_of_week + 6) % 7;  // Пн = 0
+          char buf[80];
+          // ФТ-1: ЧЧ:ММ и «Дд, ДД.ММ.ГГГГ»
+          snprintf(buf, sizeof(buf), "%02d:%02d", now.hour, now.minute);
+          lv_label_set_text(id(lbl_time), buf);
+          snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
+          lv_label_set_text(id(lbl_date), buf);
+          // ФТ-3: отсчёт в минутах с округлением вверх / «идёт» / «--:--»
+          std::string st = id(ev_start).state;
+          std::string cnt = "--:--";
+          if (!st.empty() && st != "unavailable" && st != "unknown") {
+            time_t ev_ts = 0;
+            bool numeric = true;
+            for (char c : st) {
+              if (c < '0' || c > '9') { numeric = false; break; }
+            }
+            if (numeric) {
+              ev_ts = (time_t) strtoll(st.c_str(), nullptr, 10);  // unix-время старта (ХТ-2)
+            } else {
+              int y, mo, d, h, mi, s = 0;
+              if (sscanf(st.c_str(), "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &h, &mi, &s) >= 5) {
+                struct tm evtm = {};
+                evtm.tm_year = y - 1900; evtm.tm_mon = mo - 1; evtm.tm_mday = d;
+                evtm.tm_hour = h; evtm.tm_min = mi; evtm.tm_sec = s;
+                evtm.tm_isdst = -1;
+                ev_ts = mktime(&evtm);
+              }
+            }
+            if (ev_ts > 0) {
+              if (now.timestamp >= ev_ts) {
+                cnt = "идёт";
+              } else {
+                const int mins = (int) ((ev_ts - now.timestamp + 59) / 60);
+                cnt = "через " + std::to_string(mins) + " мин";
+              }
+            }
+          }
+          lv_label_set_text(id(lbl_countdown), cnt.c_str());
+          // ФТ-12: Wi-Fi в дБм
+          if (!isnan(id(wifi_rssi).state)) {
+            snprintf(buf, sizeof(buf), "Wi-Fi: %d дБм", (int) id(wifi_rssi).state);
+            lv_label_set_text(id(lbl_wifi), buf);
+          }
+          id(diag_loop)->publish_state((float) ((micros() - t0) / 1000.0f));

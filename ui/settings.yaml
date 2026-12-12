@@ -1,0 +1,179 @@
+# Вкладка «Настройки»
+
+lvgl:
+  widgets:
+    # ------------------------- Вкладка «НАСТРОЙКИ» --------------------------
+    - obj:
+        id: cont_settings
+        x: 0
+        y: 0
+        width: 1280
+        height: 704
+        bg_color: 0x000000
+        bg_opa: 0
+        hidden: true
+        widgets:
+          - label:
+              id: lbl_set_title
+              x: 24
+              y: 20
+              width: 1232
+              height: 70
+              text_font: font_48
+              text_color: 0xFFFFFF
+              text_align: center
+              text: "Настройки"
+          - label:
+              id: lbl_vol_caption
+              x: 24
+              y: 130
+              width: 300
+              height: 56
+              text_font: font_36
+              text_color: 0xFFFFFF
+              text_align: left
+              text: "Громкость"
+          - slider:
+              id: slider_vol
+              x: 360
+              y: 142
+              width: 620
+              height: 44        # ИТ-8: не менее 40 px
+              min_value: 0
+              max_value: 100
+              value: 50
+              bg_color: 0x071A28
+              bg_opa: 100%
+              radius: 20
+              indicator:
+                bg_color: 0x2EA8FF
+                radius: 20
+              knob:
+                bg_color: 0xFFFFFF
+                radius: 22
+          - label:
+              id: lbl_vol_val
+              x: 1010
+              y: 130
+              width: 220
+              height: 56
+              text_font: font_36
+              text_color: 0x2EA8FF
+              text_align: right
+              text: "50"
+          - label:
+              id: lbl_bri_caption
+              x: 24
+              y: 260
+              width: 300
+              height: 56
+              text_font: font_36
+              text_color: 0xFFFFFF
+              text_align: left
+              text: "Яркость"
+          - slider:
+              id: slider_bri
+              x: 360
+              y: 272
+              width: 620
+              height: 44        # ИТ-8: не менее 40 px; минимум 30 % (ФТ-9)
+              min_value: 30
+              max_value: 100
+              value: 100
+              bg_color: 0x071A28
+              bg_opa: 100%
+              radius: 20
+              indicator:
+                bg_color: 0x2EA8FF
+                radius: 20
+              knob:
+                bg_color: 0xFFFFFF
+                radius: 22
+          - label:
+              id: lbl_bri_val
+              x: 1010
+              y: 260
+              width: 220
+              height: 56
+              text_font: font_36
+              text_color: 0x2EA8FF
+              text_align: right
+              text: "100"
+          - label:
+              id: lbl_melody_caption
+              x: 24
+              y: 390
+              width: 300
+              height: 56
+              text_font: font_36
+              text_color: 0xFFFFFF
+              text_align: left
+              text: "Мелодия"
+          - dropdown:
+              id: dd_melody
+              x: 360
+              y: 390
+              width: 620
+              height: 64
+              options:
+                - "Мелодия 1"
+                - "Мелодия 2"
+                - "Мелодия 3"
+              selected_index: 0
+              text_font: font_36
+              text_color: 0xFFFFFF
+              bg_color: 0x071A28
+              bg_opa: 100%
+              radius: 12
+              border_width: 2
+              border_color: 0x1B5F86
+          - button:
+              id: btn_play_melody
+              x: 360
+              y: 486
+              width: 620
+              height: 96        # ИТ-8
+              bg_color: 0x071A28
+              bg_opa: 100%
+              radius: 12
+              border_width: 2
+              border_color: 0x1B5F86
+              checked:
+                bg_color: 0x2EA8FF
+              widgets:
+                - label:
+                    x: 0
+                    y: 0
+                    width: 620
+                    height: 96
+                    text_font: font_36
+                    text_color: 0xFFFFFF
+                    text_align: center
+                    long_mode: wrap
+                    text: "Прослушать"
+              on_click:
+                then:
+                  - script.execute: play_selected_melody
+          - label:
+              id: lbl_set_hint
+              x: 24
+              y: 590
+              width: 1232
+              height: 44
+              text_font: font_28
+              text_color: 0xFFFFFF
+              text_align: center
+              long_mode: wrap
+              text: "Настройки сохраняются автоматически и применяются сразу."
+          - label:
+              id: lbl_version
+              x: 24
+              y: 640
+              width: 1232
+              height: 50
+              text_font: font_28
+              text_color: 0x2EA8FF
+              text_align: center
+              text: "Панель «Микрофон» v${version}"
+
+    # ------------------------- Вкладка «ДИКТОР» (ФТ-5) ----------------------

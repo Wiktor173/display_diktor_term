@@ -1,0 +1,130 @@
+# Переключение вкладок
+
+script:
+  - id: show_tab_main
+    mode: restart
+    then:
+      - lvgl.widget.update:
+          id: cont_main
+          hidden: false
+      - lvgl.widget.update:
+          id: cont_settings
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_dictor
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_diag
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_tab_main
+          state:
+            checked: true
+      - lvgl.widget.update:
+          id: btn_tab_settings
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_dictor
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_diag
+          state:
+            checked: false
+
+  - id: show_tab_settings
+    mode: restart
+    then:
+      - lvgl.widget.update:
+          id: cont_main
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_settings
+          hidden: false
+      - lvgl.widget.update:
+          id: cont_dictor
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_diag
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_tab_main
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_settings
+          state:
+            checked: true
+      - lvgl.widget.update:
+          id: btn_tab_dictor
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_diag
+          state:
+            checked: false
+
+  - id: show_tab_dictor
+    mode: restart
+    then:
+      - lvgl.widget.update:
+          id: cont_main
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_settings
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_dictor
+          hidden: false
+      - lvgl.widget.update:
+          id: cont_diag
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_tab_main
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_settings
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_dictor
+          state:
+            checked: true
+      - lvgl.widget.update:
+          id: btn_tab_diag
+          state:
+            checked: false
+
+  - id: show_tab_diag
+    mode: restart
+    then:
+      - lvgl.widget.update:
+          id: cont_main
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_settings
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_dictor
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_diag
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_tab_main
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_settings
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_dictor
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_diag
+          state:
+            checked: true
