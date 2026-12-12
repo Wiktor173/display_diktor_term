@@ -3,13 +3,33 @@
 script:
   # Воспроизведение без программного гашения/фейдов: громкость задаёт только media_player
   # (on_volume → ES8311). Плавные фейды и «окно тишины» убраны — они и давали щелчки.
+  # Бип за минуту: громкость приходит параметром — у календарей свои ползунки.
   - id: play_soon                # ФТ-6: бип за 60 с до события
     mode: restart
+    parameters:
+      volume: float
     then:
+      - media_player.volume_set:
+          id: media_out
+          volume: !lambda 'return volume;'
       - media_player.speaker.play_on_device_media_file:
           id: media_out
           media_file: file_soon
           announcement: true
+
+  - id: play_soon_mic            # бип календаря «Микрофон»
+    mode: restart
+    then:
+      - script.execute:
+          id: play_soon
+          volume: !lambda 'return id(set_volume_mic).state / 100.0f;'
+
+  - id: play_soon_dictor         # бип календаря «Диктор»
+    mode: restart
+    then:
+      - script.execute:
+          id: play_soon
+          volume: !lambda 'return id(set_volume_dictor).state / 100.0f;'
 
   # Общая мелодия: выбор приходит параметром (какой календарь зовёт).
   - id: play_melody               # ФТ-7: мелодия начала события
@@ -47,6 +67,9 @@ script:
   - id: play_selected_melody     # ФТ-7/ФТ-10: мелодия микрофона (и прослушивание)
     mode: restart
     then:
+      - media_player.volume_set:
+          id: media_out
+          volume: !lambda 'return id(set_volume_mic).state / 100.0f;'
       - script.execute:
           id: play_melody
           option: !lambda 'return id(set_melody).current_option();'
@@ -54,10 +77,13 @@ script:
   - id: play_dictor_melody       # ФТ-7: мелодия начала для календаря «Диктор»
     mode: restart
     then:
+      - media_player.volume_set:
+          id: media_out
+          volume: !lambda 'return id(set_volume_dictor).state / 100.0f;'
       - script.execute:
           id: play_melody
           option: !lambda 'return id(set_dictor_melody).current_option();'
 
 # -----------------------------------------------------------------------------
-# Настройки (ФТ-9..ФТ-11): громкость / яркость / мелодия с восстановлением
+# Настройки (ФТ-9..ФТ-11): см. device/settings.yaml — громкости, яркость, мелодии
 # -----------------------------------------------------------------------------

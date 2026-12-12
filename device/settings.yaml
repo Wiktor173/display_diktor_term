@@ -1,16 +1,32 @@
-# Пользовательские настройки: громкость, яркость, мелодия
+# Пользовательские настройки: громкости (микрофон/диктор), яркость, мелодии
 
 number:
+  # Громкости свои у каждого календаря: значение применяется скриптами
+  # play_soon_*/play_*_melody перед каждым воспроизведением его звуков.
   - platform: lvgl
-    id: set_volume
-    name: "Set Volume"
-    widget: slider_vol
+    id: set_volume_mic
+    name: "Microphone Volume"
+    widget: slider_vol_mic
     restore_value: true
     trigger: on_release      # состояние и запись в NVS — только по отпусканию ползунка
     on_value:
       then:
         - lvgl.label.update:
-            id: lbl_vol_val
+            id: lbl_vol_mic_val
+            text: !lambda "return to_string((int) x);"
+        - media_player.volume_set:
+            id: media_out
+            volume: !lambda "return x / 100.0f;"
+  - platform: lvgl
+    id: set_volume_dictor
+    name: "Dictor Volume"
+    widget: slider_vol_dictor
+    restore_value: true
+    trigger: on_release      # состояние и запись в NVS — только по отпусканию ползунка
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_vol_dictor_val
             text: !lambda "return to_string((int) x);"
         - media_player.volume_set:
             id: media_out

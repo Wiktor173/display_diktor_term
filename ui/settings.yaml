@@ -22,55 +22,11 @@ lvgl:
               text_color: $color_text
               text_align: center
               text: "Настройки"
-          - label:
-              id: lbl_vol_caption
-              x: 24
-              y: 116
-              width: 300
-              height: 56
-              text_font: font_36
-              text_color: $color_text
-              text_align: left
-              text: "Громкость"
-          - slider:
-              id: slider_vol
-              x: 360
-              y: 128
-              width: 620
-              height: 44        # ИТ-8: не менее 40 px
-              min_value: 0
-              max_value: 100
-              value: 50
-              bg_color: $color_card
-              bg_opa: 100%
-              radius: 20
-              indicator:
-                bg_color: $color_accent
-                radius: 20
-              knob:
-                bg_color: $color_text
-                radius: 22
-              on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
-                - lvgl.label.update:
-                    id: lbl_vol_val
-                    text: !lambda "return to_string((int) x);"
-                - media_player.volume_set:
-                    id: media_out
-                    volume: !lambda "return x / 100.0f;"
-          - label:
-              id: lbl_vol_val
-              x: 1010
-              y: 116
-              width: 220
-              height: 56
-              text_font: font_36
-              text_color: $color_accent
-              text_align: right
-              text: "50"
+          # Яркость — общая для панели.
           - label:
               id: lbl_bri_caption
               x: 24
-              y: 202
+              y: 104
               width: 300
               height: 56
               text_font: font_36
@@ -80,7 +36,7 @@ lvgl:
           - slider:
               id: slider_bri
               x: 360
-              y: 214
+              y: 116
               width: 620
               height: 44        # ИТ-8: не менее 40 px; минимум 30 % (ФТ-9)
               min_value: 30
@@ -106,28 +62,84 @@ lvgl:
           - label:
               id: lbl_bri_val
               x: 1010
-              y: 202
+              y: 104
               width: 220
               height: 56
               text_font: font_36
               text_color: $color_accent
               text_align: right
               text: "100"
+          # -------- Колонка «Микрофон»: громкость, мелодия, прослушивание --------
           - label:
-              id: lbl_melody_caption
+              id: lbl_mic_header
               x: 24
-              y: 288
-              width: 300
+              y: 176
+              width: 600
+              height: 50
+              text_font: font_36
+              text_color: $color_accent
+              text_align: center
+              text: "Микрофон"
+          - label:
+              id: lbl_vol_mic_caption
+              x: 24
+              y: 240
+              width: 200
               height: 56
               text_font: font_36
               text_color: $color_text
               text_align: left
-              text: "Микрофон"
+              text: "Громкость"
+          - slider:
+              id: slider_vol_mic
+              x: 234
+              y: 252
+              width: 290
+              height: 44        # ИТ-8: не менее 40 px
+              min_value: 0
+              max_value: 100
+              value: 50
+              bg_color: $color_card
+              bg_opa: 100%
+              radius: 20
+              indicator:
+                bg_color: $color_accent
+                radius: 20
+              knob:
+                bg_color: $color_text
+                radius: 22
+              on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
+                - lvgl.label.update:
+                    id: lbl_vol_mic_val
+                    text: !lambda "return to_string((int) x);"
+                - media_player.volume_set:
+                    id: media_out
+                    volume: !lambda "return x / 100.0f;"
+          - label:
+              id: lbl_vol_mic_val
+              x: 534
+              y: 240
+              width: 90
+              height: 56
+              text_font: font_36
+              text_color: $color_accent
+              text_align: right
+              text: "50"
+          - label:
+              id: lbl_melody_mic_caption
+              x: 24
+              y: 326
+              width: 200
+              height: 56
+              text_font: font_36
+              text_color: $color_text
+              text_align: left
+              text: "Мелодия"
           - dropdown:
               id: dd_melody
-              x: 360
-              y: 288
-              width: 620
+              x: 234
+              y: 326
+              width: 390
               height: 64
               options:
                 - "Мелодия 1"
@@ -141,21 +153,104 @@ lvgl:
               radius: 12
               border_width: 2
               border_color: $color_card_border
-          - label:
-              id: lbl_dictor_caption
+          - button:
+              id: btn_play_melody
               x: 24
-              y: 374
-              width: 300
+              y: 410
+              width: 600
+              height: 96        # ИТ-8
+              bg_color: $color_card
+              bg_opa: 100%
+              radius: 12
+              border_width: 2
+              border_color: $color_card_border
+              checked:
+                bg_color: $color_accent
+              widgets:
+                - label:
+                    x: 0
+                    y: 0
+                    width: 600
+                    height: 96
+                    text_font: font_36
+                    text_color: $color_text
+                    text_align: center
+                    long_mode: wrap
+                    text: "Прослушать"
+              on_click:
+                then:
+                  - script.execute: play_selected_melody
+          # -------- Колонка «Диктор»: громкость, мелодия, прослушивание --------
+          - label:
+              id: lbl_dictor_header
+              x: 656
+              y: 176
+              width: 600
+              height: 50
+              text_font: font_36
+              text_color: $color_accent
+              text_align: center
+              text: "Диктор"
+          - label:
+              id: lbl_vol_dictor_caption
+              x: 656
+              y: 240
+              width: 200
               height: 56
               text_font: font_36
               text_color: $color_text
               text_align: left
-              text: "Диктор"
+              text: "Громкость"
+          - slider:
+              id: slider_vol_dictor
+              x: 866
+              y: 252
+              width: 290
+              height: 44        # ИТ-8: не менее 40 px
+              min_value: 0
+              max_value: 100
+              value: 50
+              bg_color: $color_card
+              bg_opa: 100%
+              radius: 20
+              indicator:
+                bg_color: $color_accent
+                radius: 20
+              knob:
+                bg_color: $color_text
+                radius: 22
+              on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
+                - lvgl.label.update:
+                    id: lbl_vol_dictor_val
+                    text: !lambda "return to_string((int) x);"
+                - media_player.volume_set:
+                    id: media_out
+                    volume: !lambda "return x / 100.0f;"
+          - label:
+              id: lbl_vol_dictor_val
+              x: 1166
+              y: 240
+              width: 90
+              height: 56
+              text_font: font_36
+              text_color: $color_accent
+              text_align: right
+              text: "50"
+          - label:
+              id: lbl_melody_dictor_caption
+              x: 656
+              y: 326
+              width: 200
+              height: 56
+              text_font: font_36
+              text_color: $color_text
+              text_align: left
+              text: "Мелодия"
           - dropdown:
               id: dd_dictor_melody
-              x: 360
-              y: 374
-              width: 620
+              x: 866
+              y: 326
+              width: 390
               height: 64
               options:
                 - "Мелодия 1"
@@ -170,37 +265,10 @@ lvgl:
               border_width: 2
               border_color: $color_card_border
           - button:
-              id: btn_play_melody
-              x: 360
-              y: 460
-              width: 300
-              height: 96        # ИТ-8
-              bg_color: $color_card
-              bg_opa: 100%
-              radius: 12
-              border_width: 2
-              border_color: $color_card_border
-              checked:
-                bg_color: $color_accent
-              widgets:
-                - label:
-                    x: 0
-                    y: 0
-                    width: 300
-                    height: 96
-                    text_font: font_36
-                    text_color: $color_text
-                    text_align: center
-                    long_mode: wrap
-                    text: "Микрофон"
-              on_click:
-                then:
-                  - script.execute: play_selected_melody
-          - button:
               id: btn_play_dictor
-              x: 680
-              y: 460
-              width: 300
+              x: 656
+              y: 410
+              width: 600
               height: 96        # ИТ-8
               bg_color: $color_card
               bg_opa: 100%
@@ -213,20 +281,20 @@ lvgl:
                 - label:
                     x: 0
                     y: 0
-                    width: 300
+                    width: 600
                     height: 96
                     text_font: font_36
                     text_color: $color_text
                     text_align: center
                     long_mode: wrap
-                    text: "Диктор"
+                    text: "Прослушать"
               on_click:
                 then:
                   - script.execute: play_dictor_melody
           - label:
               id: lbl_set_hint
               x: 24
-              y: 572
+              y: 540
               width: 1232
               height: 44
               text_font: font_28
@@ -237,7 +305,7 @@ lvgl:
           - label:
               id: lbl_version
               x: 24
-              y: 630
+              y: 600
               width: 1232
               height: 50
               text_font: font_28

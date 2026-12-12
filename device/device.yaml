@@ -19,10 +19,13 @@ esphome:
             id: media_out
         - media_player.volume_set:  # АТ-3/ФТ-11: громкость по сохранённому ползунку (по умолчанию 50 %)
             id: media_out
-            volume: !lambda "return id(set_volume).state / 100.0f;"
-        - lvgl.label.update:        # синхронизация подписи со восстановленным значением ползунка
-            id: lbl_vol_val
-            text: !lambda "return to_string((int) id(set_volume).state);"
+            volume: !lambda "return id(set_volume_mic).state / 100.0f;"
+        - lvgl.label.update:        # синхронизация подписей со восстановленными значениями ползунков
+            id: lbl_vol_mic_val
+            text: !lambda "return to_string((int) id(set_volume_mic).state);"
+        - lvgl.label.update:
+            id: lbl_vol_dictor_val
+            text: !lambda "return to_string((int) id(set_volume_dictor).state);"
     - priority: -150.0       # АТ-4: плавный ramp громкости DAC — смена громкости на ходу без щелчка
       then:
         - lambda: |-
@@ -45,7 +48,10 @@ api:                         # ОТ-5: API с шифрованием
     # задаётся БЕЗ префикса p4_kalendar: esphome.p4_kalendar_say_event_soon.
     - action: say_event_soon
       then:
-        - script.execute: play_soon
+        - script.execute: play_soon_mic
+    - action: say_dictor_soon
+      then:
+        - script.execute: play_soon_dictor
     - action: say_event_start
       then:
         - script.execute: play_selected_melody
