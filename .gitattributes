@@ -1,0 +1,9 @@
+# Единые переводы строк в репозитории
+* text=auto
+*.yaml text eol=lf
+*.yml text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+
+# Бинарные ресурсы
+*.wav binary

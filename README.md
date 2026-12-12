@@ -1,0 +1,64 @@
+# Панель «Микрофон» — P4 Kalendar
+
+Прошивка ESPHome для панели **Guition JC8012P4A1C** (ESP32-P4, 10.1", 800×1280, тач GSL3670, кодек ES8311, Wi-Fi через ESP32-C6).
+Реализует ТЗ-П4-КАЛЕНДАРЬ: часы, ближайшее событие и таймер, расписания календарей `calendar.microphone` и `calendar.dictor`, звуковые оповещения и настройки.
+
+## Структура
+
+```
+p4-kalendar.yaml     входной файл: substitutions, wifi, packages
+package.yaml         список пакетов
+secrets.yaml         wifi/api (не коммитится)
+
+device/
+  board.yaml         плата: ESP32-P4, PSRAM, ESP32-C6, дисплей, тач, ES8311, RTC, АКБ
+  device.yaml        ядро: esphome, logger, debug, api, ota
+  audio.yaml         media_player «Announcer», звуковые файлы
+  sensors.yaml       сенсоры, диагностика, сеть, привязки к HA
+  settings.yaml      громкость, яркость, мелодия
+
+ui/
+  lvgl.yaml          корневые настройки LVGL
+  globals.yaml       глобальные переменные интерфейса
+  main.yaml          вкладка «Главная»
+  settings.yaml      вкладка «Настройки»
+  dictor.yaml        вкладка «Диктор»
+  diag.yaml          вкладка «Диагностика»
+  tabbar.yaml        нижняя полоса вкладок
+  banner.yaml        баннер и предупреждение об отсутствии HA
+  tabs.yaml          переключение вкладок
+
+logic/
+  clock.yaml         часы, дата, таймер (1 с)
+  diagnostics.yaml   вкладка диагностики (5 с)
+
+audio/scripts.yaml   скрипты проигрывания звуков
+assets/fonts.yaml    шрифты (кириллица, ₽)
+theme/theme.yaml     цвета и общие стили LVGL
+sounds/              wav-файлы оповещений
+archive/             старые конфиги (не участвуют в сборке)
+```
+
+## Сборка и прошивка
+
+```powershell
+esphome config  p4-kalendar.yaml     # проверка конфигурации
+esphome compile p4-kalendar.yaml     # сборка
+esphome upload  p4-kalendar.yaml --device 192.168.3.37   # OTA
+```
+
+Прошивка по USB (порт платы — ESP32-P4 USB-Serial/JTAG):
+
+```powershell
+esphome upload p4-kalendar.yaml --device COM5
+```
+
+Логи идут в USB-порт: `esphome logs p4-kalendar.yaml --device COM5`.
+
+## Соглашения
+
+- Секреты — только в `secrets.yaml` (`!secret`), файл в `.gitignore`.
+- Цвета — только в `theme/theme.yaml` (substitutions), повторяющиеся блоки — через `styles`.
+- ID сущностей Home Assistant — в `substitutions` входного файла.
+- Параметры платы — только в `device/board.yaml`; логика не знает о пинах.
+- Версия прошивки — `substitutions.version`, она же уходит в `project.version`.

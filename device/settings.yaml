@@ -6,6 +6,7 @@ number:
     name: "Set Volume"
     widget: slider_vol
     restore_value: true
+    trigger: on_release      # состояние и запись в NVS — только по отпусканию ползунка
     on_value:
       then:
         - lvgl.label.update:
@@ -19,6 +20,7 @@ number:
     name: "Set Brightness"
     widget: slider_bri
     restore_value: true
+    trigger: on_release      # состояние и запись в NVS — только по отпусканию ползунка
     on_value:
       then:
         - lvgl.label.update:

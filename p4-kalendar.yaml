@@ -1,7 +1,7 @@
 # =============================================================================
 # Панель «Микрофон» — ТЗ-П4-КАЛЕНДАРЬ v1.0 (23.10.2026)
 # Плата: Guition JC8012P4A1C (ESP32-P4, дисплей 800x1280, тач GSL3670, ES8311)
-# Прошивка: ESPHome 2026.10 / ESP-IDF 5.5.x
+# Прошивка: ESPHome 2026.12 / ESP-IDF 6.1.x
 # Все секреты — только в secrets.yaml (ОТ-4).
 # =============================================================================
 
@@ -10,6 +10,14 @@ substitutions:
   friendly_name: P4 Kalendar
   version: "1.0.6"           # 1.0.6 — новые мелодии 1 (дин-дон) и 3 (арпеджио); 1.0.5 — уровни и ramp громкости
   timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
+
+  # Сущности Home Assistant, из которых панель читает данные
+  ev_entity_start: sensor.microphone_event_start
+  ev_entity_name: sensor.microphone_event_name
+  ev_entity_time: sensor.microphone_event_time
+  ev_entity_desc: sensor.microphone_event_description
+  sch_entity_microphone: sensor.microphone_schedule
+  sch_entity_dictor: sensor.dictor_schedule
 
 # -----------------------------------------------------------------------------
 # Аппаратная конфигурация платы вынесена в отдельный файл.

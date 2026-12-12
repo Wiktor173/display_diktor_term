@@ -69,11 +69,11 @@ text_sensor:
       id: ti_reset
   - platform: homeassistant          # ХТ-2/ФТ-3: unix-время старта события (строка из HA)
     id: ev_start
-    entity_id: sensor.microphone_event_start
+    entity_id: ${ev_entity_start}
     internal: true
   - platform: homeassistant          # ФТ-2: название ближайшего события
     id: ev_name
-    entity_id: sensor.microphone_event_name
+    entity_id: ${ev_entity_name}
     on_value:
       then:
         - lvgl.label.update:
@@ -83,7 +83,7 @@ text_sensor:
               return x;
   - platform: homeassistant          # ФТ-2: время начала ближайшего события
     id: ev_time
-    entity_id: sensor.microphone_event_time
+    entity_id: ${ev_entity_time}
     on_value:
       then:
         - lvgl.label.update:
@@ -93,7 +93,7 @@ text_sensor:
               return "Начало: " + x;
   - platform: homeassistant          # ФТ-2: описание ближайшего события
     id: ev_desc
-    entity_id: sensor.microphone_event_description
+    entity_id: ${ev_entity_desc}
     on_value:
       then:
         - lvgl.label.update:
@@ -103,7 +103,7 @@ text_sensor:
               return x;
   - platform: homeassistant          # ФТ-4: расписание календаря микрофона
     id: sch_microphone
-    entity_id: sensor.microphone_schedule
+    entity_id: ${sch_entity_microphone}
     on_value:
       then:
         - lvgl.label.update:
@@ -113,7 +113,7 @@ text_sensor:
               return x;
   - platform: homeassistant          # ФТ-5: расписание диктора (вкладка «Диктор»)
     id: sch_dictor
-    entity_id: sensor.dictor_schedule
+    entity_id: ${sch_entity_dictor}
     on_value:
       then:
         - lvgl.label.update:

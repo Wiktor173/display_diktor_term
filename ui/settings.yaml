@@ -50,6 +50,13 @@ lvgl:
               knob:
                 bg_color: $color_text
                 radius: 22
+              on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
+                - lvgl.label.update:
+                    id: lbl_vol_val
+                    text: !lambda "return to_string((int) x);"
+                - media_player.volume_set:
+                    id: media_out
+                    volume: !lambda "return x / 100.0f;"
           - label:
               id: lbl_vol_val
               x: 1010
@@ -88,6 +95,14 @@ lvgl:
               knob:
                 bg_color: $color_text
                 radius: 22
+              on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
+                - lvgl.label.update:
+                    id: lbl_bri_val
+                    text: !lambda "return to_string((int) x);"
+                - light.turn_on:
+                    id: panel_backlight
+                    brightness: !lambda "return x / 100.0f;"
+                    transition_length: 0s
           - label:
               id: lbl_bri_val
               x: 1010

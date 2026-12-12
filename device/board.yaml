@@ -105,6 +105,7 @@ sensor:
   - platform: adc
     name: "Battery Voltage"
     id: batt_v
+    internal: true            # панель питается от 5 В USB; в HA не публикуем
     pin: GPIO52
     attenuation: 12dB
     update_interval: 30s
@@ -113,6 +114,7 @@ sensor:
   - platform: template
     name: "Battery Level"
     id: batt_lvl
+    internal: true            # см. выше: используется только на вкладке «Диагностика»
     unit_of_measurement: "%"
     update_interval: 30s
     lambda: |-
