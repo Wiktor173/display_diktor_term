@@ -121,13 +121,14 @@ switch:
     id: set_dark_theme
     name: "Dark Theme"
     widget: sw_dark
+    initial_state: true          # по умолчанию тёмная тема, как в старой прошивке
     restore_state: all
     on_turn_on:
       then:
-        - script.execute: theme_light
+        - script.execute: theme_dark
     on_turn_off:
       then:
-        - script.execute: theme_dark
+        - script.execute: theme_light
   - platform: lvgl
     id: set_screen_flip
     name: "Screen Flip"

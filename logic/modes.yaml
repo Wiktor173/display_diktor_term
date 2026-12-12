@@ -40,6 +40,10 @@ script:
             - lvgl.style.update:
                 id: style_sw_off
                 bg_color: 0xB0BEC5
+            - lvgl.style.update:
+                id: style_tab
+                bg_color: 0xF2F4F6
+                text_color: 0x1A1A1A
             - lvgl.widget.update:
                 id: img_logo_main
                 hidden: true
@@ -97,6 +101,10 @@ script:
             - lvgl.style.update:
                 id: style_sw_off
                 bg_color: 0x37474F
+            - lvgl.style.update:
+                id: style_tab
+                bg_color: 0x071A28
+                text_color: 0xFFFFFF
             - lvgl.widget.update:
                 id: img_logo_main
                 hidden: false
@@ -142,8 +150,8 @@ interval:
           static bool inited = false;
           if (!inited) {
             inited = true;
-            if (id(set_dark_theme).state) id(theme_light).execute();
-            else id(theme_dark).execute();
+            if (id(set_dark_theme).state) id(theme_dark).execute();
+            else id(theme_light).execute();
             id(lvgl_ui).set_rotation(id(set_screen_flip).state ? 270 : 90);
           }
 

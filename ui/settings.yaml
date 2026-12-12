@@ -51,6 +51,7 @@ lvgl:
               styles: style_tab
               checked:
                 bg_color: $color_accent
+                text_color: 0xFFFFFF
               widgets:
                 - label:
                     x: 0
@@ -58,7 +59,6 @@ lvgl:
                     width: 330
                     height: 64
                     text_font: font_36
-                    text_color: $color_text   # белый: кнопка тёмная в обеих темах
                     text_align: center
                     long_mode: wrap
                     text: "ЭКРАН"
@@ -74,6 +74,7 @@ lvgl:
               styles: style_tab
               checked:
                 bg_color: $color_accent
+                text_color: 0xFFFFFF
               widgets:
                 - label:
                     x: 0
@@ -81,7 +82,6 @@ lvgl:
                     width: 330
                     height: 64
                     text_font: font_36
-                    text_color: $color_text
                     text_align: center
                     long_mode: wrap
                     text: "ЗВУК"
@@ -89,765 +89,765 @@ lvgl:
                 then:
                   - script.execute: show_sub_sound
 
-    # ------------------- Подвкладка «ЭКРАН» -------------------------------
-    - obj:
-        id: cont_set_screen
-        x: 0
-        y: 176
-        width: 1280
-        height: 528
-        styles: style_screen
-        widgets:
-          # Яркость (общая для панели)
-          - label:
-              id: lbl_bri_caption
-              x: 24
-              y: 8
-              width: 240
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Яркость"
-          - slider:
-              id: slider_bri
-              x: 280
-              y: 20
-              width: 700
-              height: 44        # ИТ-8: не менее 40 px; минимум 30 % (ФТ-9)
-              min_value: 30
-              max_value: 100
-              value: 100
-              styles: style_surface
-              radius: 20
-              indicator:
-                styles: style_accent_bg
-                radius: 20
-              knob:
-                styles: style_knob
-                radius: 22
-              on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
-                - lvgl.label.update:
+          # ------------------- Подвкладка «ЭКРАН» -------------------------------
+          - obj:
+              id: cont_set_screen
+              x: 0
+              y: 176
+              width: 1280
+              height: 528
+              styles: style_screen
+              widgets:
+                # Яркость (общая для панели)
+                - label:
+                    id: lbl_bri_caption
+                    x: 24
+                    y: 8
+                    width: 240
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Яркость"
+                - slider:
+                    id: slider_bri
+                    x: 280
+                    y: 20
+                    width: 700
+                    height: 44        # ИТ-8: не менее 40 px; минимум 30 % (ФТ-9)
+                    min_value: 30
+                    max_value: 100
+                    value: 100
+                    styles: style_surface
+                    radius: 20
+                    indicator:
+                      styles: style_accent_bg
+                      radius: 20
+                    knob:
+                      styles: style_knob
+                      radius: 22
+                    on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
+                      - lvgl.label.update:
+                          id: lbl_bri_val
+                          text: !lambda "return to_string((int) x);"
+                      - light.turn_on:
+                          id: panel_backlight
+                          brightness: !lambda "return x / 100.0f;"
+                          transition_length: 0s
+                - label:
                     id: lbl_bri_val
-                    text: !lambda "return to_string((int) x);"
-                - light.turn_on:
-                    id: panel_backlight
-                    brightness: !lambda "return x / 100.0f;"
-                    transition_length: 0s
-          - label:
-              id: lbl_bri_val
-              x: 1010
-              y: 8
-              width: 220
-              height: 52
-              text_font: font_36
-              styles: style_accent
-              text_align: right
-              text: "100"
+                    x: 1010
+                    y: 8
+                    width: 220
+                    height: 52
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: right
+                    text: "100"
 
-          # Тёмная тема / поворот
-          - label:
-              id: lbl_dark_caption
-              x: 24
-              y: 72
-              width: 460
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Тёмная тема"
-          - switch:
-              id: sw_dark
-              x: 508
-              y: 76
-              width: 110
-              height: 44
-              styles: style_sw_off
-              indicator:
-                styles: style_accent_bg
-              knob:
-                styles: style_knob
-          - label:
-              id: lbl_rotation_caption
-              x: 656
-              y: 72
-              width: 440
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Перевернуть экран"
-          - switch:
-              id: sw_rotation
-              x: 1110
-              y: 76
-              width: 110
-              height: 44
-              styles: style_sw_off
-              indicator:
-                styles: style_accent_bg
-              knob:
-                styles: style_knob
+                # Тёмная тема / поворот
+                - label:
+                    id: lbl_dark_caption
+                    x: 24
+                    y: 72
+                    width: 460
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Тёмная тема"
+                - switch:
+                    id: sw_dark
+                    x: 508
+                    y: 76
+                    width: 110
+                    height: 44
+                    styles: style_sw_off
+                    indicator:
+                      styles: style_accent_bg
+                    knob:
+                      styles: style_knob
+                - label:
+                    id: lbl_rotation_caption
+                    x: 656
+                    y: 72
+                    width: 440
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Перевернуть экран"
+                - switch:
+                    id: sw_rotation
+                    x: 1110
+                    y: 76
+                    width: 110
+                    height: 44
+                    styles: style_sw_off
+                    indicator:
+                      styles: style_accent_bg
+                    knob:
+                      styles: style_knob
 
-          # Ночной режим
-          - label:
-              id: lbl_night_header
-              x: 24
-              y: 136
-              width: 600
-              height: 52
-              text_font: font_36
-              styles: style_accent
-              text_align: left
-              text: "Ночной режим"
-          - switch:
-              id: sw_night
-              x: 1110
-              y: 140
-              width: 110
-              height: 44
-              styles: style_sw_off
-              indicator:
-                styles: style_accent_bg
-              knob:
-                styles: style_knob
-          - label:
-              id: lbl_night_start_caption
-              x: 24
-              y: 204
-              width: 170
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Начало"
-          - roller:
-              id: roller_night_start
-              x: 204
-              y: 196
-              width: 260
-              height: 80
-              options:
-                - "00:00"
-                - "00:30"
-                - "01:00"
-                - "01:30"
-                - "02:00"
-                - "02:30"
-                - "03:00"
-                - "03:30"
-                - "04:00"
-                - "04:30"
-                - "05:00"
-                - "05:30"
-                - "06:00"
-                - "06:30"
-                - "07:00"
-                - "07:30"
-                - "08:00"
-                - "08:30"
-                - "09:00"
-                - "09:30"
-                - "10:00"
-                - "10:30"
-                - "11:00"
-                - "11:30"
-                - "12:00"
-                - "12:30"
-                - "13:00"
-                - "13:30"
-                - "14:00"
-                - "14:30"
-                - "15:00"
-                - "15:30"
-                - "16:00"
-                - "16:30"
-                - "17:00"
-                - "17:30"
-                - "18:00"
-                - "18:30"
-                - "19:00"
-                - "19:30"
-                - "20:00"
-                - "20:30"
-                - "21:00"
-                - "21:30"
-                - "22:00"
-                - "22:30"
-                - "23:00"
-                - "23:30"
-              selected_index: 44      # 22:00
-              visible_row_count: 2
-              text_font: font_28
-              styles:
-                - style_surface
-                - style_text
-              selected:
-                bg_color: $color_accent
-                text_color: "0xFFFFFF"
-          - label:
-              id: lbl_night_end_caption
-              x: 656
-              y: 204
-              width: 200
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Окончание"
-          - roller:
-              id: roller_night_end
-              x: 860
-              y: 196
-              width: 260
-              height: 80
-              options:
-                - "00:00"
-                - "00:30"
-                - "01:00"
-                - "01:30"
-                - "02:00"
-                - "02:30"
-                - "03:00"
-                - "03:30"
-                - "04:00"
-                - "04:30"
-                - "05:00"
-                - "05:30"
-                - "06:00"
-                - "06:30"
-                - "07:00"
-                - "07:30"
-                - "08:00"
-                - "08:30"
-                - "09:00"
-                - "09:30"
-                - "10:00"
-                - "10:30"
-                - "11:00"
-                - "11:30"
-                - "12:00"
-                - "12:30"
-                - "13:00"
-                - "13:30"
-                - "14:00"
-                - "14:30"
-                - "15:00"
-                - "15:30"
-                - "16:00"
-                - "16:30"
-                - "17:00"
-                - "17:30"
-                - "18:00"
-                - "18:30"
-                - "19:00"
-                - "19:30"
-                - "20:00"
-                - "20:30"
-                - "21:00"
-                - "21:30"
-                - "22:00"
-                - "22:30"
-                - "23:00"
-                - "23:30"
-              selected_index: 14      # 07:00
-              visible_row_count: 2
-              text_font: font_28
-              styles:
-                - style_surface
-                - style_text
-              selected:
-                bg_color: $color_accent
-                text_color: "0xFFFFFF"
-          - label:
-              id: lbl_night_bri_caption
-              x: 24
-              y: 288
-              width: 400
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Яркость ночи"
-          - slider:
-              id: slider_night_bri
-              x: 440
-              y: 300
-              width: 560
-              height: 44
-              min_value: 0
-              max_value: 100
-              value: 20
-              styles: style_surface
-              radius: 20
-              indicator:
-                styles: style_accent_bg
-                radius: 20
-              knob:
-                styles: style_knob
-                radius: 22
-              on_value:
-                - lvgl.label.update:
+                # Ночной режим
+                - label:
+                    id: lbl_night_header
+                    x: 24
+                    y: 136
+                    width: 600
+                    height: 52
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: left
+                    text: "Ночной режим"
+                - switch:
+                    id: sw_night
+                    x: 1110
+                    y: 140
+                    width: 110
+                    height: 44
+                    styles: style_sw_off
+                    indicator:
+                      styles: style_accent_bg
+                    knob:
+                      styles: style_knob
+                - label:
+                    id: lbl_night_start_caption
+                    x: 24
+                    y: 204
+                    width: 170
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Начало"
+                - roller:
+                    id: roller_night_start
+                    x: 204
+                    y: 196
+                    width: 260
+                    height: 80
+                    options:
+                      - "00:00"
+                      - "00:30"
+                      - "01:00"
+                      - "01:30"
+                      - "02:00"
+                      - "02:30"
+                      - "03:00"
+                      - "03:30"
+                      - "04:00"
+                      - "04:30"
+                      - "05:00"
+                      - "05:30"
+                      - "06:00"
+                      - "06:30"
+                      - "07:00"
+                      - "07:30"
+                      - "08:00"
+                      - "08:30"
+                      - "09:00"
+                      - "09:30"
+                      - "10:00"
+                      - "10:30"
+                      - "11:00"
+                      - "11:30"
+                      - "12:00"
+                      - "12:30"
+                      - "13:00"
+                      - "13:30"
+                      - "14:00"
+                      - "14:30"
+                      - "15:00"
+                      - "15:30"
+                      - "16:00"
+                      - "16:30"
+                      - "17:00"
+                      - "17:30"
+                      - "18:00"
+                      - "18:30"
+                      - "19:00"
+                      - "19:30"
+                      - "20:00"
+                      - "20:30"
+                      - "21:00"
+                      - "21:30"
+                      - "22:00"
+                      - "22:30"
+                      - "23:00"
+                      - "23:30"
+                    selected_index: 44      # 22:00
+                    visible_row_count: 2
+                    text_font: font_28
+                    styles:
+                      - style_surface
+                      - style_text
+                    selected:
+                      bg_color: $color_accent
+                      text_color: "0xFFFFFF"
+                - label:
+                    id: lbl_night_end_caption
+                    x: 656
+                    y: 204
+                    width: 200
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Окончание"
+                - roller:
+                    id: roller_night_end
+                    x: 860
+                    y: 196
+                    width: 260
+                    height: 80
+                    options:
+                      - "00:00"
+                      - "00:30"
+                      - "01:00"
+                      - "01:30"
+                      - "02:00"
+                      - "02:30"
+                      - "03:00"
+                      - "03:30"
+                      - "04:00"
+                      - "04:30"
+                      - "05:00"
+                      - "05:30"
+                      - "06:00"
+                      - "06:30"
+                      - "07:00"
+                      - "07:30"
+                      - "08:00"
+                      - "08:30"
+                      - "09:00"
+                      - "09:30"
+                      - "10:00"
+                      - "10:30"
+                      - "11:00"
+                      - "11:30"
+                      - "12:00"
+                      - "12:30"
+                      - "13:00"
+                      - "13:30"
+                      - "14:00"
+                      - "14:30"
+                      - "15:00"
+                      - "15:30"
+                      - "16:00"
+                      - "16:30"
+                      - "17:00"
+                      - "17:30"
+                      - "18:00"
+                      - "18:30"
+                      - "19:00"
+                      - "19:30"
+                      - "20:00"
+                      - "20:30"
+                      - "21:00"
+                      - "21:30"
+                      - "22:00"
+                      - "22:30"
+                      - "23:00"
+                      - "23:30"
+                    selected_index: 14      # 07:00
+                    visible_row_count: 2
+                    text_font: font_28
+                    styles:
+                      - style_surface
+                      - style_text
+                    selected:
+                      bg_color: $color_accent
+                      text_color: "0xFFFFFF"
+                - label:
+                    id: lbl_night_bri_caption
+                    x: 24
+                    y: 288
+                    width: 400
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Яркость ночи"
+                - slider:
+                    id: slider_night_bri
+                    x: 440
+                    y: 300
+                    width: 560
+                    height: 44
+                    min_value: 0
+                    max_value: 100
+                    value: 20
+                    styles: style_surface
+                    radius: 20
+                    indicator:
+                      styles: style_accent_bg
+                      radius: 20
+                    knob:
+                      styles: style_knob
+                      radius: 22
+                    on_value:
+                      - lvgl.label.update:
+                          id: lbl_night_bri_val
+                          text: !lambda "return to_string((int) x);"
+                - label:
                     id: lbl_night_bri_val
-                    text: !lambda "return to_string((int) x);"
-          - label:
-              id: lbl_night_bri_val
-              x: 1020
-              y: 288
-              width: 200
-              height: 52
-              text_font: font_36
-              styles: style_accent
-              text_align: right
-              text: "20"
+                    x: 1020
+                    y: 288
+                    width: 200
+                    height: 52
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: right
+                    text: "20"
 
-          # Режим ожидания
-          - label:
-              id: lbl_standby_header
-              x: 24
-              y: 348
-              width: 600
-              height: 52
-              text_font: font_36
-              styles: style_accent
-              text_align: left
-              text: "Режим ожидания"
-          - switch:
-              id: sw_standby
-              x: 1110
-              y: 352
-              width: 110
-              height: 44
-              styles: style_sw_off
-              indicator:
-                styles: style_accent_bg
-              knob:
-                styles: style_knob
-          - label:
-              id: lbl_standby_delay_caption
-              x: 24
-              y: 404
-              width: 200
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Задержка"
-          - dropdown:
-              id: dd_standby_delay
-              x: 240
-              y: 400
-              width: 340
-              height: 56
-              options:
-                - "1 минута"
-                - "5 минут"
-                - "10 минут"
-                - "30 минут"
-              selected_index: 1
-              text_font: font_36
-              styles:
-                - style_surface
-                - style_text
-              radius: 12
-              border_width: 2
-          - label:
-              id: lbl_standby_bri_caption
-              x: 656
-              y: 404
-              width: 340
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Яркость ожидания"
-          - slider:
-              id: slider_standby_bri
-              x: 1006
-              y: 416
-              width: 160
-              height: 44
-              min_value: 0
-              max_value: 50
-              value: 10
-              styles: style_surface
-              radius: 20
-              indicator:
-                styles: style_accent_bg
-                radius: 20
-              knob:
-                styles: style_knob
-                radius: 22
-              on_value:
-                - lvgl.label.update:
+                # Режим ожидания
+                - label:
+                    id: lbl_standby_header
+                    x: 24
+                    y: 348
+                    width: 600
+                    height: 52
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: left
+                    text: "Режим ожидания"
+                - switch:
+                    id: sw_standby
+                    x: 1110
+                    y: 352
+                    width: 110
+                    height: 44
+                    styles: style_sw_off
+                    indicator:
+                      styles: style_accent_bg
+                    knob:
+                      styles: style_knob
+                - label:
+                    id: lbl_standby_delay_caption
+                    x: 24
+                    y: 404
+                    width: 200
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Задержка"
+                - dropdown:
+                    id: dd_standby_delay
+                    x: 240
+                    y: 400
+                    width: 340
+                    height: 56
+                    options:
+                      - "1 минута"
+                      - "5 минут"
+                      - "10 минут"
+                      - "30 минут"
+                    selected_index: 1
+                    text_font: font_36
+                    styles:
+                      - style_surface
+                      - style_text
+                    radius: 12
+                    border_width: 2
+                - label:
+                    id: lbl_standby_bri_caption
+                    x: 656
+                    y: 404
+                    width: 340
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Яркость ожидания"
+                - slider:
+                    id: slider_standby_bri
+                    x: 1006
+                    y: 416
+                    width: 160
+                    height: 44
+                    min_value: 0
+                    max_value: 50
+                    value: 10
+                    styles: style_surface
+                    radius: 20
+                    indicator:
+                      styles: style_accent_bg
+                      radius: 20
+                    knob:
+                      styles: style_knob
+                      radius: 22
+                    on_value:
+                      - lvgl.label.update:
+                          id: lbl_standby_bri_val
+                          text: !lambda "return to_string((int) x);"
+                - label:
                     id: lbl_standby_bri_val
-                    text: !lambda "return to_string((int) x);"
-          - label:
-              id: lbl_standby_bri_val
-              x: 1176
-              y: 404
-              width: 80
-              height: 52
-              text_font: font_36
-              styles: style_accent
-              text_align: right
-              text: "10"
+                    x: 1176
+                    y: 404
+                    width: 80
+                    height: 52
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: right
+                    text: "10"
 
-          # Авто-возврат на главную
-          - label:
-              id: lbl_autoret_caption
-              x: 24
-              y: 464
-              width: 500
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Авто-возврат на главную"
-          - switch:
-              id: sw_auto_return
-              x: 540
-              y: 468
-              width: 110
-              height: 44
-              styles: style_sw_off
-              indicator:
-                styles: style_accent_bg
-              knob:
-                styles: style_knob
-          - label:
-              id: lbl_autoret_delay_caption
-              x: 656
-              y: 464
-              width: 260
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Задержка"
-          - dropdown:
-              id: dd_auto_return_delay
-              x: 916
-              y: 460
-              width: 340
-              height: 56
-              options:
-                - "30 секунд"
-                - "1 минута"
-                - "5 минут"
-                - "15 минут"
-              selected_index: 1
-              text_font: font_36
-              styles:
-                - style_surface
-                - style_text
-              radius: 12
-              border_width: 2
+                # Авто-возврат на главную
+                - label:
+                    id: lbl_autoret_caption
+                    x: 24
+                    y: 464
+                    width: 500
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Авто-возврат на главную"
+                - switch:
+                    id: sw_auto_return
+                    x: 540
+                    y: 468
+                    width: 110
+                    height: 44
+                    styles: style_sw_off
+                    indicator:
+                      styles: style_accent_bg
+                    knob:
+                      styles: style_knob
+                - label:
+                    id: lbl_autoret_delay_caption
+                    x: 656
+                    y: 464
+                    width: 260
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Задержка"
+                - dropdown:
+                    id: dd_auto_return_delay
+                    x: 916
+                    y: 460
+                    width: 340
+                    height: 56
+                    options:
+                      - "30 секунд"
+                      - "1 минута"
+                      - "5 минут"
+                      - "15 минут"
+                    selected_index: 1
+                    text_font: font_36
+                    styles:
+                      - style_surface
+                      - style_text
+                    radius: 12
+                    border_width: 2
 
-    # ------------------- Подвкладка «ЗВУК» ---------------------------------
-    - obj:
-        id: cont_set_sound
-        x: 0
-        y: 176
-        width: 1280
-        height: 528
-        styles: style_screen
-        hidden: true
-        widgets:
-          # -------- Колонка «Микрофон» --------
-          - label:
-              id: lbl_mic_header
-              x: 24
-              y: 8
-              width: 600
-              height: 50
-              text_font: font_36
-              styles: style_accent
-              text_align: center
-              text: "Микрофон"
-          - label:
-              id: lbl_vol_mic_caption
-              x: 24
-              y: 72
-              width: 200
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Громкость"
-          - slider:
-              id: slider_vol_mic
-              x: 234
-              y: 84
-              width: 290
-              height: 44        # ИТ-8: не менее 40 px
-              min_value: 0
-              max_value: 100
-              value: 50
-              styles: style_surface
-              radius: 20
-              indicator:
-                styles: style_accent_bg
-                radius: 20
-              knob:
-                styles: style_knob
-                radius: 22
-              on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
-                - lvgl.label.update:
+          # ------------------- Подвкладка «ЗВУК» ---------------------------------
+          - obj:
+              id: cont_set_sound
+              x: 0
+              y: 176
+              width: 1280
+              height: 528
+              styles: style_screen
+              hidden: true
+              widgets:
+                # -------- Колонка «Микрофон» --------
+                - label:
+                    id: lbl_mic_header
+                    x: 24
+                    y: 8
+                    width: 600
+                    height: 50
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: center
+                    text: "Микрофон"
+                - label:
+                    id: lbl_vol_mic_caption
+                    x: 24
+                    y: 72
+                    width: 200
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Громкость"
+                - slider:
+                    id: slider_vol_mic
+                    x: 234
+                    y: 84
+                    width: 290
+                    height: 44        # ИТ-8: не менее 40 px
+                    min_value: 0
+                    max_value: 100
+                    value: 50
+                    styles: style_surface
+                    radius: 20
+                    indicator:
+                      styles: style_accent_bg
+                      radius: 20
+                    knob:
+                      styles: style_knob
+                      radius: 22
+                    on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
+                      - lvgl.label.update:
+                          id: lbl_vol_mic_val
+                          text: !lambda "return to_string((int) x);"
+                      - media_player.volume_set:
+                          id: media_out
+                          volume: !lambda "return x / 100.0f;"
+                - label:
                     id: lbl_vol_mic_val
-                    text: !lambda "return to_string((int) x);"
-                - media_player.volume_set:
-                    id: media_out
-                    volume: !lambda "return x / 100.0f;"
-          - label:
-              id: lbl_vol_mic_val
-              x: 534
-              y: 72
-              width: 90
-              height: 52
-              text_font: font_36
-              styles: style_accent
-              text_align: right
-              text: "50"
-          - label:
-              id: lbl_melody_mic_caption
-              x: 24
-              y: 148
-              width: 200
-              height: 64
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Мелодия"
-          - dropdown:
-              id: dd_melody
-              x: 234
-              y: 148
-              width: 390
-              height: 64
-              options:
-                - "Мелодия 1"
-                - "Мелодия 2"
-                - "Мелодия 3"
-              selected_index: 0
-              text_font: font_36
-              styles:
-                - style_surface
-                - style_text
-              radius: 12
-              border_width: 2
-          - label:
-              id: lbl_soon_mic_caption
-              x: 24
-              y: 232
-              width: 300
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Предсигнал"
-          - slider:
-              id: slider_soon_mic
-              x: 334
-              y: 244
-              width: 190
-              height: 44
-              min_value: 0
-              max_value: 100
-              value: 50
-              styles: style_surface
-              radius: 20
-              indicator:
-                styles: style_accent_bg
-                radius: 20
-              knob:
-                styles: style_knob
-                radius: 22
-              on_value:
-                - lvgl.label.update:
+                    x: 534
+                    y: 72
+                    width: 90
+                    height: 52
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: right
+                    text: "50"
+                - label:
+                    id: lbl_melody_mic_caption
+                    x: 24
+                    y: 148
+                    width: 200
+                    height: 64
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Мелодия"
+                - dropdown:
+                    id: dd_melody
+                    x: 234
+                    y: 148
+                    width: 390
+                    height: 64
+                    options:
+                      - "Мелодия 1"
+                      - "Мелодия 2"
+                      - "Мелодия 3"
+                    selected_index: 0
+                    text_font: font_36
+                    styles:
+                      - style_surface
+                      - style_text
+                    radius: 12
+                    border_width: 2
+                - label:
+                    id: lbl_soon_mic_caption
+                    x: 24
+                    y: 232
+                    width: 300
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Предсигнал"
+                - slider:
+                    id: slider_soon_mic
+                    x: 334
+                    y: 244
+                    width: 190
+                    height: 44
+                    min_value: 0
+                    max_value: 100
+                    value: 50
+                    styles: style_surface
+                    radius: 20
+                    indicator:
+                      styles: style_accent_bg
+                      radius: 20
+                    knob:
+                      styles: style_knob
+                      radius: 22
+                    on_value:
+                      - lvgl.label.update:
+                          id: lbl_soon_mic_val
+                          text: !lambda "return to_string((int) x);"
+                - label:
                     id: lbl_soon_mic_val
-                    text: !lambda "return to_string((int) x);"
-          - label:
-              id: lbl_soon_mic_val
-              x: 534
-              y: 232
-              width: 90
-              height: 52
-              text_font: font_36
-              styles: style_accent
-              text_align: right
-              text: "50"
-          - button:
-              id: btn_play_melody
-              x: 24
-              y: 308
-              width: 600
-              height: 96        # ИТ-8
-              styles: style_surface
-              radius: 12
-              border_width: 2
-              checked:
-                styles: style_accent_bg
-              widgets:
-                - label:
-                    x: 0
-                    y: 0
-                    width: 600
-                    height: 96
+                    x: 534
+                    y: 232
+                    width: 90
+                    height: 52
                     text_font: font_36
-                    styles: style_text
-                    text_align: center
-                    long_mode: wrap
-                    text: "Прослушать"
-              on_click:
-                then:
-                  - script.execute: play_selected_melody
+                    styles: style_accent
+                    text_align: right
+                    text: "50"
+                - button:
+                    id: btn_play_melody
+                    x: 24
+                    y: 308
+                    width: 600
+                    height: 96        # ИТ-8
+                    styles: style_surface
+                    radius: 12
+                    border_width: 2
+                    checked:
+                      styles: style_accent_bg
+                    widgets:
+                      - label:
+                          x: 0
+                          y: 0
+                          width: 600
+                          height: 96
+                          text_font: font_36
+                          styles: style_text
+                          text_align: center
+                          long_mode: wrap
+                          text: "Прослушать"
+                    on_click:
+                      then:
+                        - script.execute: play_selected_melody
 
-          # -------- Колонка «Диктор» --------
-          - label:
-              id: lbl_dictor_header
-              x: 656
-              y: 8
-              width: 600
-              height: 50
-              text_font: font_36
-              styles: style_accent
-              text_align: center
-              text: "Диктор"
-          - label:
-              id: lbl_vol_dictor_caption
-              x: 656
-              y: 72
-              width: 200
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Громкость"
-          - slider:
-              id: slider_vol_dictor
-              x: 866
-              y: 84
-              width: 290
-              height: 44        # ИТ-8: не менее 40 px
-              min_value: 0
-              max_value: 100
-              value: 50
-              styles: style_surface
-              radius: 20
-              indicator:
-                styles: style_accent_bg
-                radius: 20
-              knob:
-                styles: style_knob
-                radius: 22
-              on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
-                - lvgl.label.update:
-                    id: lbl_vol_dictor_val
-                    text: !lambda "return to_string((int) x);"
-                - media_player.volume_set:
-                    id: media_out
-                    volume: !lambda "return x / 100.0f;"
-          - label:
-              id: lbl_vol_dictor_val
-              x: 1166
-              y: 72
-              width: 90
-              height: 52
-              text_font: font_36
-              styles: style_accent
-              text_align: right
-              text: "50"
-          - label:
-              id: lbl_melody_dictor_caption
-              x: 656
-              y: 148
-              width: 200
-              height: 64
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Мелодия"
-          - dropdown:
-              id: dd_dictor_melody
-              x: 866
-              y: 148
-              width: 390
-              height: 64
-              options:
-                - "Мелодия 1"
-                - "Мелодия 2"
-                - "Мелодия 3"
-              selected_index: 2
-              text_font: font_36
-              styles:
-                - style_surface
-                - style_text
-              radius: 12
-              border_width: 2
-          - label:
-              id: lbl_soon_dictor_caption
-              x: 656
-              y: 232
-              width: 300
-              height: 52
-              text_font: font_36
-              styles: style_text
-              text_align: left
-              text: "Предсигнал"
-          - slider:
-              id: slider_soon_dictor
-              x: 956
-              y: 244
-              width: 190
-              height: 44
-              min_value: 0
-              max_value: 100
-              value: 50
-              styles: style_surface
-              radius: 20
-              indicator:
-                styles: style_accent_bg
-                radius: 20
-              knob:
-                styles: style_knob
-                radius: 22
-              on_value:
-                - lvgl.label.update:
-                    id: lbl_soon_dictor_val
-                    text: !lambda "return to_string((int) x);"
-          - label:
-              id: lbl_soon_dictor_val
-              x: 1166
-              y: 232
-              width: 90
-              height: 52
-              text_font: font_36
-              styles: style_accent
-              text_align: right
-              text: "50"
-          - button:
-              id: btn_play_dictor
-              x: 656
-              y: 308
-              width: 600
-              height: 96        # ИТ-8
-              styles: style_surface
-              radius: 12
-              border_width: 2
-              checked:
-                styles: style_accent_bg
-              widgets:
+                # -------- Колонка «Диктор» --------
                 - label:
-                    x: 0
-                    y: 0
+                    id: lbl_dictor_header
+                    x: 656
+                    y: 8
                     width: 600
-                    height: 96
+                    height: 50
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: center
+                    text: "Диктор"
+                - label:
+                    id: lbl_vol_dictor_caption
+                    x: 656
+                    y: 72
+                    width: 200
+                    height: 52
                     text_font: font_36
                     styles: style_text
-                    text_align: center
-                    long_mode: wrap
-                    text: "Прослушать"
-              on_click:
-                then:
-                  - script.execute: play_dictor_melody
+                    text_align: left
+                    text: "Громкость"
+                - slider:
+                    id: slider_vol_dictor
+                    x: 866
+                    y: 84
+                    width: 290
+                    height: 44        # ИТ-8: не менее 40 px
+                    min_value: 0
+                    max_value: 100
+                    value: 50
+                    styles: style_surface
+                    radius: 20
+                    indicator:
+                      styles: style_accent_bg
+                      radius: 20
+                    knob:
+                      styles: style_knob
+                      radius: 22
+                    on_value:            # живой отклик при перетаскивании (в NVS пишем только по отпусканию)
+                      - lvgl.label.update:
+                          id: lbl_vol_dictor_val
+                          text: !lambda "return to_string((int) x);"
+                      - media_player.volume_set:
+                          id: media_out
+                          volume: !lambda "return x / 100.0f;"
+                - label:
+                    id: lbl_vol_dictor_val
+                    x: 1166
+                    y: 72
+                    width: 90
+                    height: 52
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: right
+                    text: "50"
+                - label:
+                    id: lbl_melody_dictor_caption
+                    x: 656
+                    y: 148
+                    width: 200
+                    height: 64
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Мелодия"
+                - dropdown:
+                    id: dd_dictor_melody
+                    x: 866
+                    y: 148
+                    width: 390
+                    height: 64
+                    options:
+                      - "Мелодия 1"
+                      - "Мелодия 2"
+                      - "Мелодия 3"
+                    selected_index: 2
+                    text_font: font_36
+                    styles:
+                      - style_surface
+                      - style_text
+                    radius: 12
+                    border_width: 2
+                - label:
+                    id: lbl_soon_dictor_caption
+                    x: 656
+                    y: 232
+                    width: 300
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Предсигнал"
+                - slider:
+                    id: slider_soon_dictor
+                    x: 956
+                    y: 244
+                    width: 190
+                    height: 44
+                    min_value: 0
+                    max_value: 100
+                    value: 50
+                    styles: style_surface
+                    radius: 20
+                    indicator:
+                      styles: style_accent_bg
+                      radius: 20
+                    knob:
+                      styles: style_knob
+                      radius: 22
+                    on_value:
+                      - lvgl.label.update:
+                          id: lbl_soon_dictor_val
+                          text: !lambda "return to_string((int) x);"
+                - label:
+                    id: lbl_soon_dictor_val
+                    x: 1166
+                    y: 232
+                    width: 90
+                    height: 52
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: right
+                    text: "50"
+                - button:
+                    id: btn_play_dictor
+                    x: 656
+                    y: 308
+                    width: 600
+                    height: 96        # ИТ-8
+                    styles: style_surface
+                    radius: 12
+                    border_width: 2
+                    checked:
+                      styles: style_accent_bg
+                    widgets:
+                      - label:
+                          x: 0
+                          y: 0
+                          width: 600
+                          height: 96
+                          text_font: font_36
+                          styles: style_text
+                          text_align: center
+                          long_mode: wrap
+                          text: "Прослушать"
+                    on_click:
+                      then:
+                        - script.execute: play_dictor_melody

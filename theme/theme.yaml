@@ -34,6 +34,7 @@ lvgl:
     - id: style_tab
       bg_color: $color_card
       bg_opa: 100%
+      text_color: $color_text   # наследуется подписями кнопок вкладок
       radius: 0
       border_width: 2
       border_color: $color_accent
