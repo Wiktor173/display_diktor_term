@@ -1,8 +1,34 @@
 # Цветовая схема панели (ИТ-2, ИТ-3)
-# Значения заданы как substitutions; виджеты сейчас используют те же цвета литералами.
+#
+# Все цвета заданы в одном месте. Виджеты ссылаются на substitutions,
+# повторяющиеся структуры (экран, карточка, кнопка вкладки) — на styles.
+
 substitutions:
   color_bg: "0x000000"
   color_text: "0xFFFFFF"
   color_accent: "0x2EA8FF"
   color_card: "0x071A28"
   color_card_border: "0x1B5F86"
+  color_danger: "0x8B0000"
+
+lvgl:
+  style_definitions:
+    # Прозрачный контейнер вкладки
+    - id: style_screen
+      bg_color: $color_bg
+      bg_opa: 0
+
+    # Карточка события: фон, рамка, скругление
+    - id: style_card
+      bg_color: $color_card
+      border_width: 2
+      border_color: $color_card_border
+      radius: 20
+
+    # Кнопка нижней полосы вкладок (состояние checked задаётся на виджете)
+    - id: style_tab
+      bg_color: $color_card
+      bg_opa: 100%
+      radius: 0
+      border_width: 2
+      border_color: $color_accent

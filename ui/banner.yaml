@@ -9,11 +9,11 @@ lvgl:
           y: 0
           width: 1280
           height: 260
-          bg_color: 0x1B5F86
+          bg_color: $color_card_border
           bg_opa: 100%
           radius: 0
           border_width: 2
-          border_color: 0x2EA8FF
+          border_color: $color_accent
           hidden: true          # ФТ-8: баннер на 25 с
           widgets:
             - label:
@@ -23,7 +23,7 @@ lvgl:
                 width: 1240
                 height: 220
                 text_font: font_48
-                text_color: 0xFFFFFF
+                text_color: $color_text
                 text_align: center
                 long_mode: wrap
                 text: ""
@@ -33,7 +33,7 @@ lvgl:
           y: 560
           width: 1280
           height: 144
-          bg_color: 0x8B0000
+          bg_color: $color_danger
           bg_opa: 100%
           radius: 0
           hidden: false         # ФТ-13: виден при старте, пока HA не подключилась
@@ -45,7 +45,7 @@ lvgl:
                 width: 1240
                 height: 100
                 text_font: font_48
-                text_color: 0xFFFFFF
+                text_color: $color_text
                 text_align: center
                 long_mode: wrap
                 text: "НЕТ СВЯЗИ С HOME ASSISTANT"

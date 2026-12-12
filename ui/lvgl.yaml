@@ -5,4 +5,4 @@ lvgl:
   buffer_size: 25%
   displays: tft
   default_font: font_28
-  bg_color: 0x000000          # ИТ-2
+  bg_color: $color_bg          # ИТ-2

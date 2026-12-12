@@ -9,8 +9,7 @@ lvgl:
         y: 0
         width: 1280
         height: 704
-        bg_color: 0x000000
-        bg_opa: 0
+        styles: style_screen
         hidden: true
         widgets:
           - label:
@@ -20,7 +19,7 @@ lvgl:
               width: 1232
               height: 70
               text_font: font_48
-              text_color: 0xFFFFFF
+              text_color: $color_text
               text_align: center
               text: "Настройки"
           - label:
@@ -30,7 +29,7 @@ lvgl:
               width: 300
               height: 56
               text_font: font_36
-              text_color: 0xFFFFFF
+              text_color: $color_text
               text_align: left
               text: "Громкость"
           - slider:
@@ -42,14 +41,14 @@ lvgl:
               min_value: 0
               max_value: 100
               value: 50
-              bg_color: 0x071A28
+              bg_color: $color_card
               bg_opa: 100%
               radius: 20
               indicator:
-                bg_color: 0x2EA8FF
+                bg_color: $color_accent
                 radius: 20
               knob:
-                bg_color: 0xFFFFFF
+                bg_color: $color_text
                 radius: 22
           - label:
               id: lbl_vol_val
@@ -58,7 +57,7 @@ lvgl:
               width: 220
               height: 56
               text_font: font_36
-              text_color: 0x2EA8FF
+              text_color: $color_accent
               text_align: right
               text: "50"
           - label:
@@ -68,7 +67,7 @@ lvgl:
               width: 300
               height: 56
               text_font: font_36
-              text_color: 0xFFFFFF
+              text_color: $color_text
               text_align: left
               text: "Яркость"
           - slider:
@@ -80,14 +79,14 @@ lvgl:
               min_value: 30
               max_value: 100
               value: 100
-              bg_color: 0x071A28
+              bg_color: $color_card
               bg_opa: 100%
               radius: 20
               indicator:
-                bg_color: 0x2EA8FF
+                bg_color: $color_accent
                 radius: 20
               knob:
-                bg_color: 0xFFFFFF
+                bg_color: $color_text
                 radius: 22
           - label:
               id: lbl_bri_val
@@ -96,7 +95,7 @@ lvgl:
               width: 220
               height: 56
               text_font: font_36
-              text_color: 0x2EA8FF
+              text_color: $color_accent
               text_align: right
               text: "100"
           - label:
@@ -106,7 +105,7 @@ lvgl:
               width: 300
               height: 56
               text_font: font_36
-              text_color: 0xFFFFFF
+              text_color: $color_text
               text_align: left
               text: "Мелодия"
           - dropdown:
@@ -121,25 +120,25 @@ lvgl:
                 - "Мелодия 3"
               selected_index: 0
               text_font: font_36
-              text_color: 0xFFFFFF
-              bg_color: 0x071A28
+              text_color: $color_text
+              bg_color: $color_card
               bg_opa: 100%
               radius: 12
               border_width: 2
-              border_color: 0x1B5F86
+              border_color: $color_card_border
           - button:
               id: btn_play_melody
               x: 360
               y: 486
               width: 620
               height: 96        # ИТ-8
-              bg_color: 0x071A28
+              bg_color: $color_card
               bg_opa: 100%
               radius: 12
               border_width: 2
-              border_color: 0x1B5F86
+              border_color: $color_card_border
               checked:
-                bg_color: 0x2EA8FF
+                bg_color: $color_accent
               widgets:
                 - label:
                     x: 0
@@ -147,7 +146,7 @@ lvgl:
                     width: 620
                     height: 96
                     text_font: font_36
-                    text_color: 0xFFFFFF
+                    text_color: $color_text
                     text_align: center
                     long_mode: wrap
                     text: "Прослушать"
@@ -161,7 +160,7 @@ lvgl:
               width: 1232
               height: 44
               text_font: font_28
-              text_color: 0xFFFFFF
+              text_color: $color_text
               text_align: center
               long_mode: wrap
               text: "Настройки сохраняются автоматически и применяются сразу."
@@ -172,7 +171,7 @@ lvgl:
               width: 1232
               height: 50
               text_font: font_28
-              text_color: 0x2EA8FF
+              text_color: $color_accent
               text_align: center
               text: "Панель «Микрофон» v${version}"
 

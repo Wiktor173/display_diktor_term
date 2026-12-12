@@ -9,8 +9,7 @@ lvgl:
         y: 0
         width: 1280
         height: 704
-        bg_color: 0x000000
-        bg_opa: 0
+        styles: style_screen
         hidden: true
         widgets:
           - label:
@@ -20,7 +19,7 @@ lvgl:
               width: 1232
               height: 70
               text_font: font_48
-              text_color: 0xFFFFFF
+              text_color: $color_text
               text_align: center
               text: "Расписание диктора"
           - label:
@@ -30,7 +29,7 @@ lvgl:
               width: 1200
               height: 560
               text_font: font_36
-              text_color: 0xFFFFFF
+              text_color: $color_text
               text_align: left
               long_mode: wrap
               text: "Событий нет"
