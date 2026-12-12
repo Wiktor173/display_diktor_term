@@ -10,6 +10,7 @@ lvgl:
         width: 1280
         height: 704
         styles: style_screen
+        scrollable: false
         widgets:
           - label:
               id: lbl_time

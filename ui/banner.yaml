@@ -14,6 +14,7 @@ lvgl:
           radius: 0
           border_width: 2
           border_color: $color_accent
+          pad_all: 0
           hidden: true          # ФТ-8: баннер на 25 с
           widgets:
             - label:
@@ -36,6 +37,7 @@ lvgl:
           bg_color: $color_danger
           bg_opa: 100%
           radius: 0
+          pad_all: 0
           hidden: false         # ФТ-13: виден при старте, пока HA не подключилась
           widgets:
             - label:

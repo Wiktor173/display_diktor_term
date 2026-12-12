@@ -13,6 +13,7 @@ lvgl:
         width: 1280
         height: 704
         styles: style_screen
+        scrollable: false
         hidden: true
         widgets:
           # Логотип (тема переключает видимость белого/чёрного варианта)
@@ -97,6 +98,7 @@ lvgl:
               width: 1280
               height: 528
               styles: style_screen
+              scrollable: false
               widgets:
                 # Яркость (общая для панели)
                 - label:
@@ -552,6 +554,7 @@ lvgl:
               width: 1280
               height: 528
               styles: style_screen
+              scrollable: false
               hidden: true
               widgets:
                 # -------- Колонка «Микрофон» --------
@@ -686,6 +689,7 @@ lvgl:
                     styles: style_surface
                     radius: 12
                     border_width: 2
+                    pad_all: 0
                     checked:
                       styles: style_accent_bg
                     widgets:
@@ -835,6 +839,7 @@ lvgl:
                     styles: style_surface
                     radius: 12
                     border_width: 2
+                    pad_all: 0
                     checked:
                       styles: style_accent_bg
                     widgets:
