@@ -55,6 +55,18 @@ esphome upload p4-kalendar.yaml --device COM5
 
 Логи идут в USB-порт: `esphome logs p4-kalendar.yaml --device COM5`.
 
+## Прошивка ESP32-C6
+
+Wi-Fi/Bluetooth панели обслуживает сопроцессор ESP32-C6 по SDIO, его прошивка должна
+совпадать по мажорной версии с библиотекой ESP-Hosted, которую использует ESPHome.
+Иначе в логе появляется `major version mismatch - OTA coprocessor from host`, и Wi-Fi
+не поднимается.
+
+Прошивка C6 встроена в образ (`update: platform: esp32_hosted` в `device/board.yaml`)
+и обновляется по SDIO при загрузке — сеть для этого не нужна. При обновлении ESPHome
+проверяйте соответствие версий в манифесте <https://esphome.github.io/esp-hosted-firmware/manifest/esp32c6.json>
+и обновляйте `url` + `sha256` в `device/board.yaml` (sha256 — от скачанного `.bin`).
+
 ## Соглашения
 
 - Секреты — только в `secrets.yaml` (`!secret`), файл в `.gitignore`.

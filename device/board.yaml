@@ -28,6 +28,17 @@ esp_ldo:                     # Питание сопроцессора ESP32-C6
   - channel: 3
     voltage: 2.5V
 
+update:                      # Прошивка C6: 2.x несовместима с esp_hosted 3.x хоста,
+  - platform: esp32_hosted   # иначе Wi-Fi не поднимается («major version mismatch»)
+    id: c6_firmware
+    name: "C6 Firmware"
+    type: embedded
+    url: https://esphome.github.io/esp-hosted-firmware/v3.1.0/network_adapter_esp32c6.bin
+    sha256: 4ac31b47eb3bf7e239e657173dcb317433a2cc7799a4ec518aeda9856d06d614
+    on_update_available:     # обновляем сразу при расхождении версий (обновление идёт по SDIO)
+      then:
+        - update.perform: c6_firmware
+
 # -----------------------------------------------------------------------------
 
 i2c:                         # НТ-2: сканирование шины отключено

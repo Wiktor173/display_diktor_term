@@ -7,3 +7,7 @@
 # Local archives of old configs and backups
 /archive/
 *.bak
+
+# Временные логи сборки/прошивки
+build*.log
+up*.logs*.logs*.err
