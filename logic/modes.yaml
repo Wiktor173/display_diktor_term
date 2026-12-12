@@ -1,0 +1,185 @@
+# Режимы экрана: тема, поворот, ночной режим, ожидание, авто-возврат
+#
+# Всё состояние — в entity (switch/select/number, restore в NVS);
+# здесь только применение. Логика опрашивается раз в секунду:
+#   - первая секунда после ui_ready — применить сохранённую тему и поворот;
+#   - переходы ночной/дневной яркости и режима ожидания;
+#   - авто-возврат на «Главную» по бездействию.
+
+script:
+  # Светлая тема (вызывается переключателем и при старте, если он включён).
+  # Значения дублируют палитру из theme/theme.yaml — держите их вместе.
+  - id: theme_light
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: "return id(ui_ready);"
+          then:
+            - lvgl.style.update:
+                id: style_screen
+                bg_color: 0xFFFFFF
+                bg_opa: 100%
+            - lvgl.style.update:
+                id: style_text
+                text_color: 0x1A1A1A
+            - lvgl.style.update:
+                id: style_accent
+                text_color: 0x0057B8
+            - lvgl.style.update:
+                id: style_card
+                bg_color: 0xF2F4F6
+                border_color: 0xC7CDD4
+            - lvgl.style.update:
+                id: style_surface
+                bg_color: 0xF2F4F6
+                border_color: 0xC7CDD4
+            - lvgl.style.update:
+                id: style_knob
+                bg_color: 0x1A1A1A
+            - lvgl.style.update:
+                id: style_sw_off
+                bg_color: 0xB0BEC5
+            - lvgl.widget.update:
+                id: img_logo_main
+                hidden: true
+            - lvgl.widget.update:
+                id: img_logo_main_dark
+                hidden: false
+            - lvgl.widget.update:
+                id: img_logo_settings
+                hidden: true
+            - lvgl.widget.update:
+                id: img_logo_settings_dark
+                hidden: false
+            - lvgl.widget.update:
+                id: img_logo_dictor
+                hidden: true
+            - lvgl.widget.update:
+                id: img_logo_dictor_dark
+                hidden: false
+            - lvgl.widget.update:
+                id: img_logo_diag
+                hidden: true
+            - lvgl.widget.update:
+                id: img_logo_diag_dark
+                hidden: false
+
+  # Тёмная тема (текущая палитра)
+  - id: theme_dark
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: "return id(ui_ready);"
+          then:
+            - lvgl.style.update:
+                id: style_screen
+                bg_color: 0x000000
+                bg_opa: 0
+            - lvgl.style.update:
+                id: style_text
+                text_color: 0xFFFFFF
+            - lvgl.style.update:
+                id: style_accent
+                text_color: 0x2EA8FF
+            - lvgl.style.update:
+                id: style_card
+                bg_color: 0x071A28
+                border_color: 0x1B5F86
+            - lvgl.style.update:
+                id: style_surface
+                bg_color: 0x071A28
+                border_color: 0x1B5F86
+            - lvgl.style.update:
+                id: style_knob
+                bg_color: 0xFFFFFF
+            - lvgl.style.update:
+                id: style_sw_off
+                bg_color: 0x37474F
+            - lvgl.widget.update:
+                id: img_logo_main
+                hidden: false
+            - lvgl.widget.update:
+                id: img_logo_main_dark
+                hidden: true
+            - lvgl.widget.update:
+                id: img_logo_settings
+                hidden: false
+            - lvgl.widget.update:
+                id: img_logo_settings_dark
+                hidden: true
+            - lvgl.widget.update:
+                id: img_logo_dictor
+                hidden: false
+            - lvgl.widget.update:
+                id: img_logo_dictor_dark
+                hidden: true
+            - lvgl.widget.update:
+                id: img_logo_diag
+                hidden: false
+            - lvgl.widget.update:
+                id: img_logo_diag_dark
+                hidden: true
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (!id(ui_ready)) return;
+
+          // "HH:MM" -> минуты от полуночи
+          auto hm = [](const std::string &s) {
+            return atoi(s.substr(0, 2).c_str()) * 60 + atoi(s.substr(3, 2).c_str());
+          };
+          // "30 секунд" / "5 минут" -> секунды
+          auto secs = [](const std::string &s) {
+            int v = atoi(s.c_str());
+            return (s.find("мин") != std::string::npos) ? v * 60 : v;
+          };
+
+          // ---- первое применение сохранённых настроек ----
+          static bool inited = false;
+          if (!inited) {
+            inited = true;
+            if (id(set_dark_theme).state) id(theme_light).execute();
+            else id(theme_dark).execute();
+            id(lvgl_ui).set_rotation(id(set_screen_flip).state ? 270 : 90);
+          }
+
+          // ---- желаемая яркость: ожидание > ночь > день ----
+          float desired = id(set_brightness).state / 100.0f;
+
+          ESPTime now;
+          bool valid = false;
+          if (id(ha_time).now().is_valid()) { now = id(ha_time).now(); valid = true; }
+          else if (id(rtc_chip).now().is_valid()) { now = id(rtc_chip).now(); valid = true; }
+
+          if (valid && id(set_night_mode).state) {
+            const int mins = now.hour * 60 + now.minute;
+            const int s0 = hm(id(set_night_start).current_option());
+            const int s1 = hm(id(set_night_end).current_option());
+            const bool in_night = (s0 <= s1) ? (mins >= s0 && mins < s1)
+                                             : (mins >= s0 || mins < s1);  // окно через полночь
+            if (in_night) desired = id(set_night_brightness).state / 100.0f;
+          }
+
+          if (id(set_standby_mode).state &&
+              id(lvgl_ui).is_idle((uint32_t) secs(id(set_standby_delay).current_option()) * 1000)) {
+            desired = id(set_standby_brightness).state / 100.0f;
+          }
+
+          static float applied = -1.0f;
+          if (fabsf(desired - applied) > 0.001f) {
+            applied = desired;
+            auto call = id(panel_backlight).turn_on();
+            call.set_brightness(desired);
+            call.set_transition_length(0);
+            call.perform();
+          }
+
+          // ---- авто-возврат на «Главную» ----
+          if (id(set_auto_return).state && id(active_tab) != "main" &&
+              id(lvgl_ui).is_idle((uint32_t) secs(id(set_auto_return_delay).current_option()) * 1000)) {
+            id(show_tab_main).execute();
+          }

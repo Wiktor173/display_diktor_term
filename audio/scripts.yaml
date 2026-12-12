@@ -22,14 +22,14 @@ script:
     then:
       - script.execute:
           id: play_soon
-          volume: !lambda 'return id(set_volume_mic).state / 100.0f;'
+          volume: !lambda 'return id(set_soon_volume_mic).state / 100.0f;'
 
   - id: play_soon_dictor         # бип календаря «Диктор»
     mode: restart
     then:
       - script.execute:
           id: play_soon
-          volume: !lambda 'return id(set_volume_dictor).state / 100.0f;'
+          volume: !lambda 'return id(set_soon_volume_dictor).state / 100.0f;'
 
   # Общая мелодия: выбор приходит параметром (какой календарь зовёт).
   - id: play_melody               # ФТ-7: мелодия начала события

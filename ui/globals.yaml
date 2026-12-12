@@ -5,3 +5,8 @@ globals:
     type: bool
     initial_value: "false"
     restore_value: no
+  # Текущая вкладка — для авто-возврата на главную (logic/modes.yaml)
+  - id: active_tab
+    type: std::string
+    initial_value: '"main"'
+    restore_value: no

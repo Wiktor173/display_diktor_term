@@ -26,7 +26,9 @@ packages:
   # Логика обновления
   logic_clock: !include logic/clock.yaml
   logic_diagnostics: !include logic/diagnostics.yaml
+  logic_modes: !include logic/modes.yaml
 
   # Ресурсы и оформление
   fonts: !include assets/fonts.yaml
+  images: !include assets/images.yaml
   theme: !include theme/theme.yaml

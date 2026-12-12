@@ -1,9 +1,10 @@
-# Переключение вкладок
+# Переключение вкладок (active_tab — для авто-возврата в modes.yaml)
 
 script:
   - id: show_tab_main
     mode: restart
     then:
+      - lambda: 'id(active_tab) = "main";'
       - lvgl.widget.update:
           id: cont_main
           hidden: false
@@ -36,6 +37,7 @@ script:
   - id: show_tab_settings
     mode: restart
     then:
+      - lambda: 'id(active_tab) = "settings";'
       - lvgl.widget.update:
           id: cont_main
           hidden: true
@@ -68,6 +70,7 @@ script:
   - id: show_tab_dictor
     mode: restart
     then:
+      - lambda: 'id(active_tab) = "dictor";'
       - lvgl.widget.update:
           id: cont_main
           hidden: true
@@ -100,6 +103,7 @@ script:
   - id: show_tab_diag
     mode: restart
     then:
+      - lambda: 'id(active_tab) = "diag";'
       - lvgl.widget.update:
           id: cont_main
           hidden: true
@@ -126,5 +130,42 @@ script:
             checked: false
       - lvgl.widget.update:
           id: btn_tab_diag
+          state:
+            checked: true
+
+  # ---------------- Подвкладки вкладки «Настройки» ----------------
+  - id: show_sub_screen
+    mode: restart
+    then:
+      - lvgl.widget.update:
+          id: cont_set_screen
+          hidden: false
+      - lvgl.widget.update:
+          id: cont_set_sound
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_sub_screen
+          state:
+            checked: true
+      - lvgl.widget.update:
+          id: btn_sub_sound
+          state:
+            checked: false
+
+  - id: show_sub_sound
+    mode: restart
+    then:
+      - lvgl.widget.update:
+          id: cont_set_screen
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_set_sound
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_sub_screen
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_sub_sound
           state:
             checked: true

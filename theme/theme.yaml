@@ -11,9 +11,14 @@ substitutions:
   color_card_border: "0x1B5F86"
   color_danger: "0x8B0000"
 
+# Светлая палитра (задаётся скриптом theme_light в logic/modes.yaml):
+#   bg     0xFFFFFF   text    0x1A1A1A   accent  0x0057B8
+#   card   0xF2F4F6   border  0xC7CDD4   knob    0x1A1A1A
+#   выключатель (off) 0xB0BEC5
+
 lvgl:
   style_definitions:
-    # Прозрачный контейнер вкладки
+    # Прозрачный контейнер вкладки (в тёмной теме фон даёт корень LVGL)
     - id: style_screen
       bg_color: $color_bg
       bg_opa: 0
@@ -32,3 +37,32 @@ lvgl:
       radius: 0
       border_width: 2
       border_color: $color_accent
+
+    # -------- Роли цвета (переключаются темой: theme_dark / theme_light) --------
+    # Обычный текст
+    - id: style_text
+      text_color: $color_text
+
+    # Акцентный текст (заголовки, значения)
+    - id: style_accent
+      text_color: $color_accent
+
+    # Акцентная заливка (индикатор ползунка, включённый переключатель)
+    - id: style_accent_bg
+      bg_color: $color_accent
+      bg_opa: 100%
+
+    # Поверхность: фон ползунка/выпадашки/кнопки (рамка — по месту)
+    - id: style_surface
+      bg_color: $color_card
+      bg_opa: 100%
+      border_color: $color_card_border
+
+    # Кружок ползунка
+    - id: style_knob
+      bg_color: $color_text
+
+    # Переключатель в выключенном состоянии
+    - id: style_sw_off
+      bg_color: "0x37474F"
+      bg_opa: 100%

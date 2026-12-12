@@ -18,7 +18,7 @@ lvgl:
               width: 560
               height: 140
               text_font: font_96
-              text_color: $color_text
+              styles: style_text
               text_align: center
               long_mode: wrap
               text: "--:--"
@@ -29,10 +29,26 @@ lvgl:
               width: 560
               height: 60
               text_font: font_36
-              text_color: $color_text
+              styles: style_text
               text_align: center
               long_mode: wrap
               text: "--"
+          # Логотип (тема переключает видимость белого/чёрного варианта)
+          - image:
+              id: img_logo_main
+              x: 24
+              y: 250
+              width: 188
+              height: 57
+              src: logo_white
+          - image:
+              id: img_logo_main_dark
+              x: 24
+              y: 250
+              width: 188
+              height: 57
+              src: logo_black
+              hidden: true
           - label:
               id: lbl_wifi
               x: 24
@@ -40,7 +56,7 @@ lvgl:
               width: 560
               height: 44
               text_font: font_28
-              text_color: $color_text
+              styles: style_text
               text_align: left
               text: "Wi-Fi: -- дБм"
           - label:
@@ -50,7 +66,7 @@ lvgl:
               width: 560
               height: 44
               text_font: font_28
-              text_color: $color_text
+              styles: style_text
               text_align: left
               text: "Home Assistant: нет связи"
           - obj:
@@ -68,7 +84,7 @@ lvgl:
                     width: 596
                     height: 100
                     text_font: font_48
-                    text_color: $color_text
+                    styles: style_text
                     text_align: center
                     long_mode: wrap
                     text: "Нет событий"
@@ -79,7 +95,7 @@ lvgl:
                     width: 596
                     height: 52
                     text_font: font_36
-                    text_color: $color_accent   # ИТ-3
+                    styles: style_accent   # ИТ-3
                     text_align: center
                     long_mode: wrap
                     text: "Начало: --:--"
@@ -90,7 +106,7 @@ lvgl:
                     width: 596
                     height: 52
                     text_font: font_36
-                    text_color: $color_accent
+                    styles: style_accent
                     text_align: center
                     long_mode: wrap
                     text: "--:--"
@@ -101,7 +117,7 @@ lvgl:
                     width: 596
                     height: 160
                     text_font: font_28
-                    text_color: $color_text
+                    styles: style_text
                     text_align: left
                     long_mode: wrap
                     text: ""
@@ -112,7 +128,7 @@ lvgl:
               width: 636
               height: 40
               text_font: font_28
-              text_color: $color_accent
+              styles: style_accent
               text_align: left
               text: "Расписание:"
           - label:
@@ -122,7 +138,7 @@ lvgl:
               width: 636
               height: 190
               text_font: font_28
-              text_color: $color_text
+              styles: style_text
               text_align: left
               long_mode: wrap
               text: "Событий нет"

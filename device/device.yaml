@@ -76,7 +76,7 @@ api:                         # ОТ-5: API с шифрованием
             - lvgl.label.update:
                 id: lbl_ha_status
                 text: "Home Assistant: подключено"
-                text_color: 0x2EA8FF
+                styles: style_accent
             - lvgl.widget.update:
                 id: ha_warn_box
                 hidden: true
@@ -89,7 +89,7 @@ api:                         # ОТ-5: API с шифрованием
             - lvgl.label.update:
                 id: lbl_ha_status
                 text: "Home Assistant: нет связи"
-                text_color: 0xFFFFFF
+                styles: style_text
             - lvgl.widget.update:
                 id: ha_warn_box
                 hidden: false
