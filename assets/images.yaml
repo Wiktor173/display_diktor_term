@@ -1,16 +1,17 @@
-# Логотип Aeroterms (logo_1.txt): белая версия для тёмной темы,
-# чёрная — для светлой. GRAYSCALE + alpha_channel: 8 бит + альфа,
-# антиалиасинг сохраняется, память ~21 КБ на изображение.
+# Логотип Aeroterms (logo_1.txt): белый вариант — для тёмной темы,
+# чёрный — для светлой. RGB565 + alpha_channel: цвет берётся из исходной
+# картинки и сочетается с прозрачностью (GRAYSCALE — только альфа без цвета,
+# LVGL рисует такую маску чёрным и логотип теряется на тёмной теме).
 
 image:
   - platform: file
     id: logo_white
     file: images/aeroterms_logo_white_188.png
-    type: GRAYSCALE
+    type: RGB565
     transparency: alpha_channel
 
   - platform: file
     id: logo_black
     file: images/aeroterms_logo_black_188.png
-    type: GRAYSCALE
+    type: RGB565
     transparency: alpha_channel
