@@ -188,3 +188,34 @@ lvgl:
               on_click:
                 then:
                   - script.execute: show_restart_confirm
+          # ------------------- Debug-режим (синхрон с HA) -------------------
+          - obj:
+              x: 16
+              y: 328
+              width: 616
+              height: 120
+              styles: style_card
+              bg_opa: 100%
+              pad_all: 0
+              clickable: false
+          - label:
+              id: lbl_diag_debug
+              x: 24
+              y: 358
+              width: 440
+              height: 60
+              text_font: font_28
+              styles: style_text
+              text_align: left
+              text: "Debug-режим"
+          - switch:
+              id: sw_diag_debug
+              x: 498
+              y: 366
+              width: 110
+              height: 44
+              styles: style_sw_off
+              indicator:
+                styles: style_accent_bg
+              knob:
+                styles: style_knob

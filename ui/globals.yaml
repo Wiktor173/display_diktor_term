@@ -30,6 +30,11 @@ globals:
     type: bool
     initial_value: "false"
     restore_value: no
+  # Ночной режим принудительно включил «Режим ожидания» — утром вернуть выкл
+  - id: night_forced_sleep
+    type: bool
+    initial_value: "false"
+    restore_value: yes
   # Активное действие и выбранное событие для модальных подтверждений.
   - id: modal_action
     type: std::string

@@ -352,6 +352,18 @@ binary_sensor:
     name: "Status"
     id: bs_status
 
+  # Debug-режим: состояние мастер-переключателя из HA — отражается на
+  # тумблере «Диагностика» (см. set_debug в settings.yaml).
+  - platform: homeassistant
+    id: bs_ha_debug
+    entity_id: input_boolean.switch_debug
+    on_press:
+      then:
+        - lambda: 'id(set_debug).publish_state(true);'
+    on_release:
+      then:
+        - lambda: 'id(set_debug).publish_state(false);'
+
 switch:
   - platform: template
     name: "Amplifier"

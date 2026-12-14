@@ -185,22 +185,48 @@ interval:
           if (id(ha_time).now().is_valid()) { now = id(ha_time).now(); valid = true; }
           else if (id(rtc_chip).now().is_valid()) { now = id(rtc_chip).now(); valid = true; }
 
+          bool in_night = false;
           if (valid && id(set_night_mode).state) {
             const int mins = now.hour * 60 + now.minute;
             const int s0 = hm(id(set_night_start).current_option());
             const int s1 = hm(id(set_night_end).current_option());
-            const bool in_night = (s0 <= s1) ? (mins >= s0 && mins < s1)
-                                             : (mins >= s0 || mins < s1);  // окно через полночь
-            if (in_night) desired = id(set_night_brightness).state / 100.0f;
+            in_night = (s0 <= s1) ? (mins >= s0 && mins < s1)
+                                  : (mins >= s0 || mins < s1);  // окно через полночь
+            // «Яркость ночи» — свечение в СНЕ; бодрствование (тап, события)
+            // идёт на обычной «Яркости», иначе пробуждение незаметно.
           }
 
           id(awake_brightness) = desired;   // норма до применения затемнения ожидания
 
-          // в ожидание не уходим, пока событие держит экран разбуждённым (wake_screen)
+          // Ночной режим принудительно включает «Режим ожидания» (прежнее
+          // значение восстанавливается утром); таймер сна — штатный
+          // («Задержка режима ожидания»). Яркость сна ночью — «Яркость ночи».
+          static bool was_night = false;
+          if (in_night && !was_night) {
+            // наступила ночь: включаем режим сна, если он был выключен
+            if (!id(set_standby_mode).state) {
+              id(night_forced_sleep) = true;
+              id(set_standby_mode).turn_on();
+            }
+          } else if (!in_night && was_night) {
+            // утро: восстанавливаем «Режим ожидания» до включения ночи
+            if (id(night_forced_sleep)) {
+              id(night_forced_sleep) = false;
+              id(set_standby_mode).turn_off();
+            }
+            // и выводим экран из сна на задержку ожидания
+            const uint32_t until = millis() +
+                (uint32_t) secs(id(set_standby_delay).current_option()) * 1000u;
+            if (until > id(event_awake_until)) id(event_awake_until) = until;
+          }
+          was_night = in_night;
+
+          // в ожидание не уходим, пока событие держит экран разбужённым (wake_screen)
           const bool standby = id(set_standby_mode).state &&
               idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000) &&
               millis() >= id(event_awake_until);
-          if (standby) desired = id(set_standby_brightness).state / 100.0f;
+          if (standby) desired = in_night ? id(set_night_brightness).state / 100.0f
+                                         : id(set_standby_brightness).state / 100.0f;
           id(standby_active) = standby;
 
           static float applied = -1.0f;

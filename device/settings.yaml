@@ -226,6 +226,26 @@ switch:
     name: "Standby Mode"
     widget: sw_standby
     restore_state: all
+  # Debug-режим: тумблер на «Диагностике». Состояние приходит из HA
+  # (input_boolean.switch_debug, см. bs_ha_debug в sensors.yaml),
+  # переключение идёт в HA сервисом input_boolean.turn_on/off.
+  - platform: lvgl
+    id: set_debug
+    name: "Debug Mode"
+    widget: sw_diag_debug
+    restore_state: all
+    on_turn_on:
+      then:
+        - homeassistant.service:
+            service: input_boolean.turn_on
+            data:
+              entity_id: input_boolean.switch_debug
+    on_turn_off:
+      then:
+        - homeassistant.service:
+            service: input_boolean.turn_off
+            data:
+              entity_id: input_boolean.switch_debug
   - platform: lvgl
     id: set_auto_return
     name: "Auto Return Home"
