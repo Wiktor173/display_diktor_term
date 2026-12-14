@@ -156,6 +156,8 @@ interval:
           static bool inited = false;
           if (!inited) {
             inited = true;
+            // Прокрутка: быстрое затухание инерции (по умолчанию 5 % — вяло)
+            if (auto *indev = lv_indev_get_next(nullptr)) lv_indev_set_scroll_throw(indev, 35);
             if (id(set_dark_theme).state) id(theme_dark).execute();
             else id(theme_light).execute();
             id(lvgl_ui).set_rotation(id(set_screen_flip).state ? 270 : 90);

@@ -180,10 +180,7 @@ lvgl:
               pad_all: 0
               widgets:
                 - label:
-                    x: 0
-                    y: 0
-                    width: 600
-                    height: 56
+                    align: LV_ALIGN_CENTER
                     text_font: font_28
                     styles: style_text
                     text_align: center

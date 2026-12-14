@@ -59,10 +59,7 @@ lvgl:
                 styles: style_tab_checked
               widgets:
                 - label:
-                    x: 0
-                    y: 0
-                    width: 320
-                    height: 64
+                    align: LV_ALIGN_CENTER
                     text_font: font_28
                     text_align: center
                     long_mode: wrap
@@ -81,10 +78,7 @@ lvgl:
                 styles: style_tab_checked
               widgets:
                 - label:
-                    x: 0
-                    y: 0
-                    width: 320
-                    height: 64
+                    align: LV_ALIGN_CENTER
                     text_font: font_28
                     text_align: center
                     long_mode: wrap
@@ -103,10 +97,7 @@ lvgl:
                 styles: style_tab_checked
               widgets:
                 - label:
-                    x: 0
-                    y: 0
-                    width: 320
-                    height: 64
+                    align: LV_ALIGN_CENTER
                     text_font: font_28
                     text_align: center
                     long_mode: wrap
@@ -148,10 +139,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 44
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -167,6 +155,7 @@ lvgl:
                     y: 8
                     width: 96
                     height: 52
+                    pad_top: 9
                     text_font: font_28
                     styles: style_accent
                     text_align: center
@@ -181,10 +170,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 44
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -269,12 +255,12 @@ lvgl:
                     styles: style_text
                     text_align: left
                     text: "Начало"
-                - roller:
+                - dropdown:
                     id: roller_night_start
                     x: 204
-                    y: 196
-                    width: 260
-                    height: 80
+                    y: 202
+                    width: 340
+                    height: 56
                     options:
                       - "00:00"
                       - "00:30"
@@ -325,14 +311,13 @@ lvgl:
                       - "23:00"
                       - "23:30"
                     selected_index: 44      # 22:00
-                    visible_row_count: 2
                     text_font: font_28
                     styles:
                       - style_surface
                       - style_text
-                    selected:
-                      bg_color: $color_light_accent_bg
-                      text_color: $color_light_accent
+                    radius: 12
+                    border_width: 2
+                    text_align: center
                 - label:
                     id: lbl_night_end_caption
                     x: 656
@@ -343,12 +328,12 @@ lvgl:
                     styles: style_text
                     text_align: left
                     text: "Окончание"
-                - roller:
+                - dropdown:
                     id: roller_night_end
                     x: 860
-                    y: 196
-                    width: 260
-                    height: 80
+                    y: 202
+                    width: 340
+                    height: 56
                     options:
                       - "00:00"
                       - "00:30"
@@ -399,14 +384,13 @@ lvgl:
                       - "23:00"
                       - "23:30"
                     selected_index: 14      # 07:00
-                    visible_row_count: 2
                     text_font: font_28
                     styles:
                       - style_surface
                       - style_text
-                    selected:
-                      bg_color: $color_light_accent_bg
-                      text_color: $color_light_accent
+                    radius: 12
+                    border_width: 2
+                    text_align: center
                 - label:
                     id: lbl_night_bri_caption
                     x: 24
@@ -427,10 +411,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 44
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -446,6 +427,7 @@ lvgl:
                     y: 288
                     width: 96
                     height: 52
+                    pad_top: 9
                     text_font: font_28
                     styles: style_accent
                     text_align: center
@@ -460,10 +442,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 44
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -522,6 +501,7 @@ lvgl:
                       - style_text
                     radius: 12
                     border_width: 2
+                    text_align: center
                 - label:
                     id: lbl_standby_bri_caption
                     x: 656
@@ -542,10 +522,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 44
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -561,6 +538,7 @@ lvgl:
                     y: 404
                     width: 96
                     height: 52
+                    pad_top: 9
                     text_font: font_28
                     styles: style_accent
                     text_align: center
@@ -575,10 +553,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 44
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -637,6 +612,7 @@ lvgl:
                       - style_text
                     radius: 12
                     border_width: 2
+                    text_align: center
 
           # ------------------- Подвкладка «ЗВУК» ---------------------------------
           - obj:
@@ -649,6 +625,7 @@ lvgl:
               scrollable: true
               clickable: true
               scroll_dir: VER
+              scroll_elastic: false
               scrollbar_mode: ACTIVE
               scroll_momentum: true
               hidden: true
@@ -701,10 +678,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 40
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -720,6 +694,7 @@ lvgl:
                     y: 104
                     width: 96
                     height: 48
+                    pad_top: 7
                     text_font: font_28
                     styles: style_accent
                     text_align: center
@@ -734,10 +709,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 40
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -771,6 +743,7 @@ lvgl:
                     styles: [style_surface, style_text]
                     radius: 10
                     border_width: 2
+                    text_align: center
                 - label:
                     x: 24
                     y: 212
@@ -795,6 +768,7 @@ lvgl:
                     styles: [style_surface, style_text]
                     radius: 10
                     border_width: 2
+                    text_align: center
                 - label:
                     x: 24
                     y: 266
@@ -832,10 +806,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 40
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -851,6 +822,7 @@ lvgl:
                     y: 318
                     width: 96
                     height: 48
+                    pad_top: 7
                     text_font: font_28
                     styles: style_accent
                     text_align: center
@@ -865,10 +837,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 40
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -901,6 +870,7 @@ lvgl:
                     styles: [style_surface, style_text]
                     radius: 10
                     border_width: 2
+                    text_align: center
                 # --------------------------- ДИКТОР ---------------------------
                 - label:
                     id: lbl_dictor_header
@@ -949,10 +919,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 40
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -968,6 +935,7 @@ lvgl:
                     y: 532
                     width: 96
                     height: 48
+                    pad_top: 7
                     text_font: font_28
                     styles: style_accent
                     text_align: center
@@ -982,10 +950,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 40
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -1019,6 +984,7 @@ lvgl:
                     styles: [style_surface, style_text]
                     radius: 10
                     border_width: 2
+                    text_align: center
                 - label:
                     x: 24
                     y: 640
@@ -1043,6 +1009,7 @@ lvgl:
                     styles: [style_surface, style_text]
                     radius: 10
                     border_width: 2
+                    text_align: center
                 - label:
                     x: 24
                     y: 694
@@ -1080,10 +1047,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 40
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -1099,6 +1063,7 @@ lvgl:
                     y: 746
                     width: 96
                     height: 48
+                    pad_top: 7
                     text_font: font_28
                     styles: style_accent
                     text_align: center
@@ -1113,10 +1078,7 @@ lvgl:
                     pad_all: 0
                     widgets:
                       - label:
-                          x: 0
-                          y: 4
-                          width: 64
-                          height: 40
+                          align: LV_ALIGN_CENTER
                           text_font: font_36
                           styles: style_accent
                           text_align: center
@@ -1149,3 +1111,4 @@ lvgl:
                     styles: [style_surface, style_text]
                     radius: 10
                     border_width: 2
+                    text_align: center

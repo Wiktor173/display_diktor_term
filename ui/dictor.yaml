@@ -53,8 +53,17 @@ lvgl:
               scrollable: true
               clickable: false
               scroll_dir: VER
+              scroll_elastic: false
               scrollbar_mode: auto
               scroll_momentum: true
+              on_scroll_end:
+                then:
+                  - lambda: 'id(last_scroll_end) = millis();'
+              on_gesture:            # свайп — никогда не тап: гасим до отпускания
+                then:
+                  - lambda: |-
+                      id(last_scroll_end) = millis();
+                      if (auto *indev = lv_indev_active()) lv_indev_wait_release(indev);
               widgets:
                 - obj:
                     id: btn_dictor_event_0
@@ -66,6 +75,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -81,9 +91,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 0
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 0
                 - obj:
                     id: btn_dictor_event_1
                     x: 8
@@ -94,6 +108,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -109,9 +124,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 1
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 1
                 - obj:
                     id: btn_dictor_event_2
                     x: 8
@@ -122,6 +141,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -137,9 +157,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 2
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 2
                 - obj:
                     id: btn_dictor_event_3
                     x: 8
@@ -150,6 +174,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -165,9 +190,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 3
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 3
                 - obj:
                     id: btn_dictor_event_4
                     x: 8
@@ -178,6 +207,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -193,9 +223,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 4
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 4
                 - obj:
                     id: btn_dictor_event_5
                     x: 8
@@ -206,6 +240,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -221,9 +256,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 5
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 5
                 - obj:
                     id: btn_dictor_event_6
                     x: 8
@@ -234,6 +273,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -249,9 +289,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 6
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 6
                 - obj:
                     id: btn_dictor_event_7
                     x: 8
@@ -262,6 +306,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -277,9 +322,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 7
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 7
                 - obj:
                     id: btn_dictor_event_8
                     x: 8
@@ -290,6 +339,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -305,9 +355,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 8
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 8
                 - obj:
                     id: btn_dictor_event_9
                     x: 8
@@ -318,6 +372,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -333,9 +388,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 9
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 9
                 - obj:
                     id: btn_dictor_event_10
                     x: 8
@@ -346,6 +405,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -361,9 +421,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 10
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 10
                 - obj:
                     id: btn_dictor_event_11
                     x: 8
@@ -374,6 +438,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -389,9 +454,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 11
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 11
                 - obj:
                     id: btn_dictor_event_12
                     x: 8
@@ -402,6 +471,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -417,9 +487,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 12
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 12
                 - obj:
                     id: btn_dictor_event_13
                     x: 8
@@ -430,6 +504,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -445,9 +520,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 13
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 13
                 - obj:
                     id: btn_dictor_event_14
                     x: 8
@@ -458,6 +537,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -473,9 +553,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 14
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 14
                 - obj:
                     id: btn_dictor_event_15
                     x: 8
@@ -486,6 +570,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -501,9 +586,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 15
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 15
                 - obj:
                     id: btn_dictor_event_16
                     x: 8
@@ -514,6 +603,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -529,9 +619,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 16
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 16
                 - obj:
                     id: btn_dictor_event_17
                     x: 8
@@ -542,6 +636,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -557,9 +652,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 17
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 17
                 - obj:
                     id: btn_dictor_event_18
                     x: 8
@@ -570,6 +669,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -585,9 +685,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 18
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 18
                 - obj:
                     id: btn_dictor_event_19
                     x: 8
@@ -598,6 +702,7 @@ lvgl:
                     border_width: 0
                     pad_all: 0
                     clickable: true
+                    gesture_bubble: true
                     hidden: true
                     widgets:
                       - label:
@@ -613,9 +718,13 @@ lvgl:
                           text: ""
                     on_click:
                       then:
-                        - script.execute:
-                            id: show_dictor_event_info
-                            index: 19
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(last_scroll_end) > 250;'
+                            then:
+                              - script.execute:
+                                  id: show_dictor_event_info
+                                  index: 19
 script:
   - id: update_dictor_event
     mode: queued
@@ -712,9 +821,9 @@ script:
       - lambda: 'id(modal_action) = "ask_delete";'
       - lvgl.label.update:
           id: lbl_modal_cancel
-          text: "ЗАКРЫТЬ"
+          text: "ОК"
       - lvgl.label.update:
-          id: lbl_modal_confirm
+          id: lbl_modal_delete
           text: "УДАЛИТЬ"
       - lvgl.widget.update:
           id: btn_modal_ok
@@ -724,6 +833,9 @@ script:
           hidden: false
       - lvgl.widget.update:
           id: btn_modal_confirm
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_delete
           hidden: false
       - lvgl.widget.update:
           id: modal_overlay
@@ -756,22 +868,4 @@ script:
                 title: "Удаление недоступно"
                 message: "У события нет UID. Обновите список или удалите его в Home Assistant."
           else:
-            - lambda: 'id(modal_action) = "delete_dictor";'
-            - lvgl.label.update:
-                id: lbl_modal_title
-                text: "Удалить событие?"
-            - lvgl.label.update:
-                id: lbl_modal_body
-                text: !lambda 'return id(selected_dictor_summary);'
-            - lvgl.widget.update:
-                id: btn_modal_ok
-                hidden: true
-            - lvgl.widget.update:
-                id: btn_modal_cancel
-                hidden: false
-            - lvgl.widget.update:
-                id: btn_modal_confirm
-                hidden: false
-            - lvgl.widget.update:
-                id: modal_overlay
-                hidden: false
+            - script.execute: show_delete_confirm

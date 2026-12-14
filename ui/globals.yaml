@@ -128,3 +128,8 @@ globals:
     type: std::string
     initial_value: '""'
     restore_value: no
+  # Момент последней прокрутки списка — тапы сразу после неё игнорируются
+  - id: last_scroll_end
+    type: uint32_t
+    initial_value: '0'
+    restore_value: no

@@ -13,10 +13,7 @@ lvgl:
           styles: style_tab_checked
         widgets:
           - label:
-              x: 0
-              y: 0
-              width: 426
-              height: 96
+              align: LV_ALIGN_CENTER
               text_font: font_36
               text_align: center
               long_mode: wrap
@@ -36,10 +33,7 @@ lvgl:
           styles: style_tab_checked
         widgets:
           - label:
-              x: 0
-              y: 0
-              width: 427
-              height: 96
+              align: LV_ALIGN_CENTER
               text_font: font_36
               text_align: center
               long_mode: wrap
@@ -59,10 +53,7 @@ lvgl:
           styles: style_tab_checked
         widgets:
           - label:
-              x: 0
-              y: 0
-              width: 427
-              height: 96
+              align: LV_ALIGN_CENTER
               text_font: font_36
               text_align: center
               long_mode: wrap

@@ -94,10 +94,7 @@ lvgl:
                       widgets:
                         - label:
                             id: lbl_modal_ok
-                            x: 0
-                            y: 0
-                            width: 220
-                            height: 64
+                            align: LV_ALIGN_CENTER
                             text_font: font_28
                             styles: style_text
                             text_align: center
@@ -118,10 +115,7 @@ lvgl:
                       widgets:
                         - label:
                             id: lbl_modal_cancel
-                            x: 0
-                            y: 0
-                            width: 220
-                            height: 64
+                            align: LV_ALIGN_CENTER
                             text_font: font_28
                             styles: style_text
                             text_align: center
@@ -142,14 +136,34 @@ lvgl:
                       widgets:
                         - label:
                             id: lbl_modal_confirm
-                            x: 0
-                            y: 0
-                            width: 220
-                            height: 64
+                            align: LV_ALIGN_CENTER
                             text_font: font_28
                             text_color: 0xFFFFFF
                             text_align: center
                             text: "ПОДТВЕРДИТЬ"
+                      on_click:
+                        then:
+                          - script.execute: confirm_modal
+                  - button:
+                      id: btn_modal_delete
+                      x: 470
+                      y: 428
+                      width: 220
+                      height: 64
+                      bg_color: 0xB42318
+                      bg_opa: 100%
+                      border_width: 0
+                      radius: 12
+                      pad_all: 0
+                      hidden: true
+                      widgets:
+                        - label:
+                            id: lbl_modal_delete
+                            align: LV_ALIGN_CENTER
+                            text_font: font_28
+                            text_color: 0xFFFFFF
+                            text_align: center
+                            text: "УДАЛИТЬ"
                       on_click:
                         then:
                           - script.execute: confirm_modal
@@ -164,6 +178,8 @@ script:
     parameters:
       message: string
     then:
+      - lambda: |-
+          ESP_LOGW("banner", "show_banner: ui_ready=%d msg=[%s]", (int) id(ui_ready), message.c_str());
       - homeassistant.event:    # событие для автоматизаций HA
           event: esphome.p4kalendar_banner
           data:
@@ -178,8 +194,17 @@ script:
             - script.execute:
                 id: show_modal_info
                 title: "Начало мероприятия"
-                message: !lambda "return message;"
+                message: !lambda |-
+                  // пустое сообщение не показываем — запасной текст
+                  if (message.find_first_not_of(" \n\r\t") == std::string::npos) return std::string("Начало события");
+                  return message;
             - script.execute: blink_backlight   # мигание подсветкой привлекает внимание
+            - delay: 30s                      # окно само закрывается через 30 секунд
+            - if:
+                condition:
+                  lambda: 'return id(modal_action) == "close";'
+                then:
+                  - script.execute: close_modal
 
   - id: show_modal_info
     mode: restart
@@ -202,6 +227,9 @@ script:
           hidden: true
       - lvgl.widget.update:
           id: btn_modal_confirm
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_delete
           hidden: true
       - lvgl.widget.update:
           id: modal_overlay
@@ -233,6 +261,9 @@ script:
           id: btn_modal_confirm
           hidden: false
       - lvgl.widget.update:
+          id: btn_modal_delete
+          hidden: true
+      - lvgl.widget.update:
           id: modal_overlay
           hidden: false
 
@@ -245,13 +276,14 @@ script:
           text: "Удалить событие?"
       - lvgl.label.update:
           id: lbl_modal_body
-          text: !lambda 'return id(selected_dictor_summary);'
+          text: !lambda |-
+            return id(selected_dictor_summary) + "\n\nДействие необратимо.";
       - lvgl.label.update:
           id: lbl_modal_cancel
           text: "ОТМЕНА"
       - lvgl.label.update:
-          id: lbl_modal_confirm
-          text: "УДАЛИТЬ"
+          id: lbl_modal_delete
+          text: "ДА, УДАЛИТЬ"
       - lvgl.widget.update:
           id: btn_modal_ok
           hidden: true
@@ -260,6 +292,9 @@ script:
           hidden: false
       - lvgl.widget.update:
           id: btn_modal_confirm
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_delete
           hidden: false
       - lvgl.widget.update:
           id: modal_overlay
@@ -276,28 +311,26 @@ script:
   - id: confirm_modal
     mode: restart
     then:
-      - if:
-          condition:
-            lambda: 'return id(modal_action) == "restart";'
-          then:
-            - script.execute: close_modal
-            - button.press: restart_device
-      - if:
-          condition:
-            lambda: 'return id(modal_action) == "ask_delete";'
-          then:
-            - script.execute: show_delete_confirm
-      - if:
-          condition:
-            lambda: 'return id(modal_action) == "delete_dictor";'
-          then:
-            - homeassistant.event:
-                event: esphome.p4kalendar_delete_dictor_event
-                data:
-                  uid: !lambda 'return id(selected_dictor_uid);'
-                  recurrence_id: !lambda 'return id(selected_dictor_recurrence_id);'
-                  summary: !lambda 'return id(selected_dictor_summary);'
-            - script.execute: close_modal
+      - choose:
+          - if:
+              lambda: 'return id(modal_action) == "restart";'
+            then:
+              - script.execute: close_modal
+              - button.press: restart_device
+          - if:
+              lambda: 'return id(modal_action) == "ask_delete";'
+            then:
+              - script.execute: show_delete_confirm
+          - if:
+              lambda: 'return id(modal_action) == "delete_dictor";'
+            then:
+              - homeassistant.event:
+                  event: esphome.p4kalendar_delete_dictor_event
+                  data:
+                    uid: !lambda 'return id(selected_dictor_uid);'
+                    recurrence_id: !lambda 'return id(selected_dictor_recurrence_id);'
+                    summary: !lambda 'return id(selected_dictor_summary);'
+              - script.execute: close_modal
 
   - id: blink_backlight        # четыре «дыхания» подсветкой (как ALERT_BLINKS)
     mode: single
