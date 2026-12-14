@@ -20,7 +20,6 @@ interval:
           // маленькие часы на вкладках без главных часов
           lv_label_set_text(id(lbl_time_settings), buf);
           lv_label_set_text(id(lbl_time_dictor), buf);
-          lv_label_set_text(id(lbl_time_diag), buf);
           snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
           lv_label_set_text(id(lbl_date), buf);
           // обратный отсчёт: минуты с округлением вверх; «--:--», если события нет
@@ -59,4 +58,4 @@ interval:
             snprintf(buf, sizeof(buf), "Wi-Fi: %d дБм", (int) id(wifi_rssi).state);
             lv_label_set_text(id(lbl_wifi), buf);
           }
-          id(diag_loop)->publish_state((float) ((micros() - t0) / 1000.0f));
+          id(diag_loop)->publish_state((float) ((micros() - t0) / 1000.0f));  // мс этой UI-лямбды (сенсор «UI Tick»), не цикл loop

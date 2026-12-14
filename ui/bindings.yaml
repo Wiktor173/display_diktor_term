@@ -40,13 +40,3 @@ script:
           text: !lambda |-
             if (value.empty() || value == "unknown" || value == "unavailable") return std::string("Событий нет");
             return value;
-
-  - id: ui_schedule_dictor
-    parameters:
-      value: string
-    then:
-      - lvgl.label.update:
-          id: lbl_dictor_schedule
-          text: !lambda |-
-            if (value.empty() || value == "unknown" || value == "unavailable") return std::string("Событий нет");
-            return value;

@@ -12,10 +12,13 @@ esp32:
     advanced:
       loop_task_stack_size: 16384  # LVGL + медиа требуют больший стек главного цикла
       enable_ota_rollback: true     # автооткат прошивки при неудачном OTA
+      compiler_optimization: PERF   # оптимизация под скорость (-O2), как у Tessera
+    sdkconfig_options:
+      CONFIG_LV_DRAW_SW_ASM_RISCV_V: "y"   # SIMD-блендинг LVGL (RVV)
 
 psram:                       # 32 МБ hex-PSRAM
   mode: hex
-  speed: 100MHZ
+  speed: 200MHZ              # как у Tessera: буфер LVGL и blit'ы вдвое быстрее
 
 esp32_hosted:                # Wi-Fi/Bluetooth-сопроцессор ESP32-C6 (SDIO)
   variant: ESP32C6           # (active_high удалён: deprecated в ESPHome 2026.11, игнорируется)
@@ -123,7 +126,7 @@ sensor:
   - platform: adc
     name: "Battery Voltage"
     id: batt_v
-    internal: true            # панель питается от 5 В USB; в HA не публикуем
+    internal: false            # панель питается от 5 В USB; в HA не публикуем
     pin: GPIO52
     attenuation: 12dB
     update_interval: 30s

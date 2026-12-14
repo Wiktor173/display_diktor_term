@@ -50,7 +50,7 @@ script:
                 border_color: $color_light_border
             - lvgl.style.update:
                 id: style_tab_checked
-                bg_color: $color_light_accent_bg
+                bg_color: $color_light_tab_active
                 border_color: $color_light_accent
                 text_color: $color_light_accent
             - lvgl.style.update:

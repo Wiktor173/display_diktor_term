@@ -18,15 +18,30 @@ esphome:
             id: rtc_chip
         - media_player.unmute:      # снять мьют принудительно — состояние в NVS бывает stale
             id: media_out
-        - media_player.volume_set:  # громкость по сохранённому ползунку (по умолчанию 50 %)
+        - media_player.volume_set:  # громкость по сохранённому значению (по умолчанию 50 %)
             id: media_out
             volume: !lambda "return id(set_volume_mic).state / 100.0f;"
-        - lvgl.label.update:        # синхронизация подписей со восстановленными значениями ползунков
+        - lvgl.label.update:        # синхронизация подписей с восстановленными значениями
             id: lbl_vol_mic_val
             text: !lambda "return to_string((int) id(set_volume_mic).state);"
         - lvgl.label.update:
             id: lbl_vol_dictor_val
             text: !lambda "return to_string((int) id(set_volume_dictor).state);"
+        - lvgl.label.update:
+            id: lbl_soon_mic_val
+            text: !lambda "return to_string((int) id(set_soon_volume_mic).state);"
+        - lvgl.label.update:
+            id: lbl_soon_dictor_val
+            text: !lambda "return to_string((int) id(set_soon_volume_dictor).state);"
+        - lvgl.label.update:
+            id: lbl_bri_val
+            text: !lambda "return to_string((int) id(set_brightness).state);"
+        - lvgl.label.update:
+            id: lbl_night_bri_val
+            text: !lambda "return to_string((int) id(set_night_brightness).state);"
+        - lvgl.label.update:
+            id: lbl_standby_bri_val
+            text: !lambda "return to_string((int) id(set_standby_brightness).state);"
     - priority: -150.0       # плавный ramp громкости DAC — смена громкости на ходу без щелчка
       then:
         - lambda: |-
@@ -57,10 +72,18 @@ api:                         # API с шифрованием (ключ в secret
         - script.execute: play_soon_dictor
     - action: say_event_start
       then:
-        - script.execute: play_selected_melody
+        - if:
+            condition:
+              lambda: "return id(set_main_enabled_mic).state;"
+            then:
+              - script.execute: play_selected_melody
     - action: say_dictor_start
       then:
-        - script.execute: play_dictor_melody
+        - if:
+            condition:
+              lambda: "return id(set_main_enabled_dictor).state;"
+            then:
+              - script.execute: play_dictor_melody
     - action: show_banner
       variables:
         message: string
@@ -100,4 +123,9 @@ ota:                         # OTA с шифрованием, ключ насл�
             brightness: 100%
             transition_length: 0s
     encryption:
+
+button:
+  - platform: restart
+    id: restart_device
+    name: "Restart Device"
 

@@ -19,6 +19,7 @@ substitutions:
   color_light_text: "0x202B36"
   color_light_accent: "0x087F8C"
   color_light_accent_bg: "0xE3F2F3"
+  color_light_tab_active: "0xCDE9EC"   # более выраженное подложка выбранной вкладки
   color_light_control: "0x78AEB4"
   color_light_card: "0xFFFFFF"
   color_light_border: "0xDCE4EA"
@@ -69,10 +70,10 @@ lvgl:
     # Подписи кнопок наследуют text_color от кнопки — неактивная вкладка
     # остаётся нейтральной, активная становится акцентной.
     - id: style_tab_checked
-      bg_color: $color_light_accent_bg
+      bg_color: $color_light_tab_active
       bg_opa: 100%
       border_color: $color_light_accent
-      border_width: 1
+      border_width: 2
       text_color: $color_light_accent
 
     # Опасное действие (удаление события): только цвет текста, заливки нет.

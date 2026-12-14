@@ -48,18 +48,24 @@ lvgl:
               width: 1248
               height: 592
               styles: style_screen
+              bg_opa: 0%
+              pad_all: 0
               scrollable: true
               clickable: false
+              scroll_dir: VER
               scrollbar_mode: auto
+              scroll_momentum: true
               widgets:
-                - button:
+                - obj:
                     id: btn_dictor_event_0
                     x: 8
                     y: 8
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -78,38 +84,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 0
-                - button:
-                    id: btn_dictor_delete_0
-                    x: 1072
-                    y: 8
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 0
-                - button:
+                - obj:
                     id: btn_dictor_event_1
                     x: 8
                     y: 90
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -128,38 +112,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 1
-                - button:
-                    id: btn_dictor_delete_1
-                    x: 1072
-                    y: 90
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 1
-                - button:
+                - obj:
                     id: btn_dictor_event_2
                     x: 8
                     y: 172
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -178,38 +140,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 2
-                - button:
-                    id: btn_dictor_delete_2
-                    x: 1072
-                    y: 172
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 2
-                - button:
+                - obj:
                     id: btn_dictor_event_3
                     x: 8
                     y: 254
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -228,38 +168,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 3
-                - button:
-                    id: btn_dictor_delete_3
-                    x: 1072
-                    y: 254
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 3
-                - button:
+                - obj:
                     id: btn_dictor_event_4
                     x: 8
                     y: 336
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -278,38 +196,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 4
-                - button:
-                    id: btn_dictor_delete_4
-                    x: 1072
-                    y: 336
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 4
-                - button:
+                - obj:
                     id: btn_dictor_event_5
                     x: 8
                     y: 418
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -328,38 +224,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 5
-                - button:
-                    id: btn_dictor_delete_5
-                    x: 1072
-                    y: 418
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 5
-                - button:
+                - obj:
                     id: btn_dictor_event_6
                     x: 8
                     y: 500
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -378,38 +252,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 6
-                - button:
-                    id: btn_dictor_delete_6
-                    x: 1072
-                    y: 500
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 6
-                - button:
+                - obj:
                     id: btn_dictor_event_7
                     x: 8
                     y: 582
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -428,38 +280,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 7
-                - button:
-                    id: btn_dictor_delete_7
-                    x: 1072
-                    y: 582
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 7
-                - button:
+                - obj:
                     id: btn_dictor_event_8
                     x: 8
                     y: 664
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -478,38 +308,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 8
-                - button:
-                    id: btn_dictor_delete_8
-                    x: 1072
-                    y: 664
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 8
-                - button:
+                - obj:
                     id: btn_dictor_event_9
                     x: 8
                     y: 746
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -528,38 +336,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 9
-                - button:
-                    id: btn_dictor_delete_9
-                    x: 1072
-                    y: 746
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 9
-                - button:
+                - obj:
                     id: btn_dictor_event_10
                     x: 8
                     y: 828
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -578,38 +364,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 10
-                - button:
-                    id: btn_dictor_delete_10
-                    x: 1072
-                    y: 828
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 10
-                - button:
+                - obj:
                     id: btn_dictor_event_11
                     x: 8
                     y: 910
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -628,38 +392,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 11
-                - button:
-                    id: btn_dictor_delete_11
-                    x: 1072
-                    y: 910
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 11
-                - button:
+                - obj:
                     id: btn_dictor_event_12
                     x: 8
                     y: 992
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -678,38 +420,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 12
-                - button:
-                    id: btn_dictor_delete_12
-                    x: 1072
-                    y: 992
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 12
-                - button:
+                - obj:
                     id: btn_dictor_event_13
                     x: 8
                     y: 1074
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -728,38 +448,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 13
-                - button:
-                    id: btn_dictor_delete_13
-                    x: 1072
-                    y: 1074
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 13
-                - button:
+                - obj:
                     id: btn_dictor_event_14
                     x: 8
                     y: 1156
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -778,38 +476,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 14
-                - button:
-                    id: btn_dictor_delete_14
-                    x: 1072
-                    y: 1156
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 14
-                - button:
+                - obj:
                     id: btn_dictor_event_15
                     x: 8
                     y: 1238
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -828,38 +504,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 15
-                - button:
-                    id: btn_dictor_delete_15
-                    x: 1072
-                    y: 1238
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 15
-                - button:
+                - obj:
                     id: btn_dictor_event_16
                     x: 8
                     y: 1320
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -878,38 +532,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 16
-                - button:
-                    id: btn_dictor_delete_16
-                    x: 1072
-                    y: 1320
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 16
-                - button:
+                - obj:
                     id: btn_dictor_event_17
                     x: 8
                     y: 1402
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -928,38 +560,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 17
-                - button:
-                    id: btn_dictor_delete_17
-                    x: 1072
-                    y: 1402
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 17
-                - button:
+                - obj:
                     id: btn_dictor_event_18
                     x: 8
                     y: 1484
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -978,38 +588,16 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 18
-                - button:
-                    id: btn_dictor_delete_18
-                    x: 1072
-                    y: 1484
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 18
-                - button:
+                - obj:
                     id: btn_dictor_event_19
                     x: 8
                     y: 1566
-                    width: 1060
+                    width: 1232
                     height: 76
-                    styles: style_surface
+                    bg_opa: 0
+                    border_width: 0
                     pad_all: 0
+                    clickable: true
                     hidden: true
                     widgets:
                       - label:
@@ -1028,30 +616,6 @@ lvgl:
                         - script.execute:
                             id: show_dictor_event_info
                             index: 19
-                - button:
-                    id: btn_dictor_delete_19
-                    x: 1072
-                    y: 1566
-                    width: 160
-                    height: 76
-                    styles: style_surface
-                    pad_all: 0
-                    hidden: true
-                    widgets:
-                      - label:
-                          x: 0
-                          y: 18
-                          width: 160
-                          height: 40
-                          text_font: font_28
-                          styles: style_danger
-                          text_align: center
-                          text: "УДАЛИТЬ"
-                    on_click:
-                      then:
-                        - script.execute:
-                            id: request_delete_dictor_event
-                            index: 19
 script:
   - id: update_dictor_event
     mode: queued
@@ -1064,11 +628,9 @@ script:
           std::string *jsons[] = {&id(dictor_event_json_0), &id(dictor_event_json_1), &id(dictor_event_json_2), &id(dictor_event_json_3), &id(dictor_event_json_4), &id(dictor_event_json_5), &id(dictor_event_json_6), &id(dictor_event_json_7), &id(dictor_event_json_8), &id(dictor_event_json_9), &id(dictor_event_json_10), &id(dictor_event_json_11), &id(dictor_event_json_12), &id(dictor_event_json_13), &id(dictor_event_json_14), &id(dictor_event_json_15), &id(dictor_event_json_16), &id(dictor_event_json_17), &id(dictor_event_json_18), &id(dictor_event_json_19)};
           *jsons[index] = payload;
           lv_obj_t *rows[] = {id(btn_dictor_event_0), id(btn_dictor_event_1), id(btn_dictor_event_2), id(btn_dictor_event_3), id(btn_dictor_event_4), id(btn_dictor_event_5), id(btn_dictor_event_6), id(btn_dictor_event_7), id(btn_dictor_event_8), id(btn_dictor_event_9), id(btn_dictor_event_10), id(btn_dictor_event_11), id(btn_dictor_event_12), id(btn_dictor_event_13), id(btn_dictor_event_14), id(btn_dictor_event_15), id(btn_dictor_event_16), id(btn_dictor_event_17), id(btn_dictor_event_18), id(btn_dictor_event_19)};
-          lv_obj_t *deletes[] = {id(btn_dictor_delete_0), id(btn_dictor_delete_1), id(btn_dictor_delete_2), id(btn_dictor_delete_3), id(btn_dictor_delete_4), id(btn_dictor_delete_5), id(btn_dictor_delete_6), id(btn_dictor_delete_7), id(btn_dictor_delete_8), id(btn_dictor_delete_9), id(btn_dictor_delete_10), id(btn_dictor_delete_11), id(btn_dictor_delete_12), id(btn_dictor_delete_13), id(btn_dictor_delete_14), id(btn_dictor_delete_15), id(btn_dictor_delete_16), id(btn_dictor_delete_17), id(btn_dictor_delete_18), id(btn_dictor_delete_19)};
           lv_obj_t *labels[] = {id(lbl_dictor_event_0), id(lbl_dictor_event_1), id(lbl_dictor_event_2), id(lbl_dictor_event_3), id(lbl_dictor_event_4), id(lbl_dictor_event_5), id(lbl_dictor_event_6), id(lbl_dictor_event_7), id(lbl_dictor_event_8), id(lbl_dictor_event_9), id(lbl_dictor_event_10), id(lbl_dictor_event_11), id(lbl_dictor_event_12), id(lbl_dictor_event_13), id(lbl_dictor_event_14), id(lbl_dictor_event_15), id(lbl_dictor_event_16), id(lbl_dictor_event_17), id(lbl_dictor_event_18), id(lbl_dictor_event_19)};
           if (payload.empty() || payload == "unknown" || payload == "unavailable") {
             lv_obj_set_hidden(rows[index], true);
-            lv_obj_set_hidden(deletes[index], true);
             return;
           }
           std::string summary, start, uid;
@@ -1080,7 +642,6 @@ script:
           });
           if (!parsed || summary.empty()) {
             lv_obj_set_hidden(rows[index], true);
-            lv_obj_set_hidden(deletes[index], true);
             return;
           }
           std::string time = "Весь день";
@@ -1088,8 +649,6 @@ script:
           if (t != std::string::npos && start.size() >= t + 6) time = start.substr(t + 1, 5);
           lv_label_set_text(labels[index], (time + "  " + summary).c_str());
           lv_obj_set_hidden(rows[index], false);
-          if (uid.empty()) lv_obj_set_hidden(deletes[index], true);
-          else lv_obj_set_hidden(deletes[index], false);
 
   - id: show_dictor_event_info
     mode: restart
@@ -1150,15 +709,22 @@ script:
             if (description.empty()) description = id(selected_dictor_summary);
             if (description.empty()) description = "Описание отсутствует";
             return description;
+      - lambda: 'id(modal_action) = "ask_delete";'
+      - lvgl.label.update:
+          id: lbl_modal_cancel
+          text: "ЗАКРЫТЬ"
+      - lvgl.label.update:
+          id: lbl_modal_confirm
+          text: "УДАЛИТЬ"
       - lvgl.widget.update:
           id: btn_modal_ok
-          hidden: false
+          hidden: true
       - lvgl.widget.update:
           id: btn_modal_cancel
-          hidden: true
+          hidden: false
       - lvgl.widget.update:
           id: btn_modal_confirm
-          hidden: true
+          hidden: false
       - lvgl.widget.update:
           id: modal_overlay
           hidden: false

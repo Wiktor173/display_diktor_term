@@ -1,56 +1,45 @@
-# Вкладка «Диагностика»
+# Подвкладка «Диагностика» внутри «Настроек»
 # Строки: шаг 60 px, высота 60 px, text_line_space: -8 (style_diag_line) —
 # перенесённая вторая строка шрифта 28 (2×34−8 = 60) влезает целиком.
 
 lvgl:
   widgets:
-    # ------------------------- Вкладка «ДИАГНОСТИКА» ------------------------
+    # ----------------------- Подвкладка «ДИАГНОСТИКА» -----------------------
     - obj:
         id: cont_diag
         x: 0
-        y: 0
+        y: 176
         width: 1280
-        height: 704
+        height: 528
         styles: style_screen
         scrollable: false
         clickable: false
         hidden: true
         widgets:
-          # Маленькие часы (правый верхний угол)
-          - label:
-              id: lbl_time_diag
-              x: 1000
-              y: 16
-              width: 256
-              height: 57
-              text_font: font_48
-              text_color: $color_logo   # цвет логотипа
-              text_align: right
-              long_mode: wrap
-              text: "--:--"
-          - label:
-              id: lbl_diag_title
-              x: 24
-              y: 16
-              width: 1232
-              height: 56
-              text_font: font_48
-              styles: style_text
-              text_align: center
-              text: "Диагностика"
-          - image:
-              id: img_logo_diag
-              x: 24
-              y: 16
-              width: 188
-              height: 57
-              src: logo_aeroterms
-
+          # Карточки-подложки под колонками (рисуются первыми — за строками)
+          - obj:
+              x: 16
+              y: 0
+              width: 616
+              height: 312
+              styles: style_card
+              bg_opa: 100%
+              pad_all: 0
+              clickable: false
+          - obj:
+              x: 648
+              y: 0
+              width: 616
+              height: 496
+              styles: style_card
+              bg_opa: 100%
+              pad_all: 0
+              clickable: false
           # ---------------- левая колонка (4 строки, шаг 60) ----------------
           - label:
               id: lbl_diag_reset
               x: 24
-              y: 96
+              y: 8
               width: 600
               height: 60
               text_font: font_28
@@ -61,7 +50,7 @@ lvgl:
           - label:
               id: lbl_diag_ip
               x: 24
-              y: 156
+              y: 68
               width: 600
               height: 60
               text_font: font_28
@@ -72,7 +61,7 @@ lvgl:
           - label:
               id: lbl_diag_status
               x: 24
-              y: 216
+              y: 128
               width: 600
               height: 60
               text_font: font_28
@@ -83,7 +72,7 @@ lvgl:
           - label:
               id: lbl_diag_version
               x: 24
-              y: 276
+              y: 188
               width: 600
               height: 60
               text_font: font_28
@@ -96,7 +85,7 @@ lvgl:
           - label:
               id: lbl_diag_ssid
               x: 656
-              y: 96
+              y: 8
               width: 600
               height: 60
               text_font: font_28
@@ -107,7 +96,7 @@ lvgl:
           - label:
               id: lbl_diag_bssid
               x: 656
-              y: 156
+              y: 68
               width: 600
               height: 60
               text_font: font_28
@@ -118,7 +107,7 @@ lvgl:
           - label:
               id: lbl_diag_mac
               x: 656
-              y: 216
+              y: 128
               width: 600
               height: 60
               text_font: font_28
@@ -129,7 +118,7 @@ lvgl:
           - label:
               id: lbl_diag_uptime
               x: 656
-              y: 276
+              y: 188
               width: 600
               height: 60
               text_font: font_28
@@ -140,7 +129,7 @@ lvgl:
           - label:
               id: lbl_diag_temp
               x: 656
-              y: 336
+              y: 248
               width: 600
               height: 60
               text_font: font_28
@@ -151,7 +140,7 @@ lvgl:
           - label:
               id: lbl_diag_batt
               x: 656
-              y: 396
+              y: 308
               width: 600
               height: 60
               text_font: font_28
@@ -162,7 +151,7 @@ lvgl:
           - label:
               id: lbl_diag_esphome
               x: 656
-              y: 456
+              y: 368
               width: 600
               height: 60
               text_font: font_28
@@ -173,7 +162,7 @@ lvgl:
           - label:
               id: lbl_diag_c6
               x: 656
-              y: 516
+              y: 428
               width: 600
               height: 60
               text_font: font_28
@@ -181,3 +170,24 @@ lvgl:
               text_align: left
               long_mode: wrap
               text: "ESP32-C6 firmware: --"
+          - button:
+              id: btn_restart_request
+              x: 24
+              y: 248
+              width: 600
+              height: 56
+              styles: style_surface
+              pad_all: 0
+              widgets:
+                - label:
+                    x: 0
+                    y: 0
+                    width: 600
+                    height: 56
+                    text_font: font_28
+                    styles: style_text
+                    text_align: center
+                    text: "ПЕРЕЗАПУСК"
+              on_click:
+                then:
+                  - script.execute: show_restart_confirm

@@ -1,18 +1,38 @@
-# Переключение вкладок (active_tab — для авто-возврата в modes.yaml)
+# Основная навигация и подменю настроек.
 
 script:
   - id: show_tab_main
     mode: restart
     then:
       - lambda: 'id(active_tab) = "main";'
+      # Плавное проявление: затухание содержимого за 150 мс вместо резкой смены
+      - lambda: |-
+          lv_obj_t *c = id(cont_main);
+          lv_anim_delete(c, nullptr);
+          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
+          lv_anim_t a;
+          lv_anim_init(&a);
+          lv_anim_set_var(&a, c);
+          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
+          lv_anim_set_duration(&a, 80);
+          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
+            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
+          });
+          lv_anim_start(&a);
       - lvgl.widget.update:
           id: cont_main
           hidden: false
       - lvgl.widget.update:
+          id: cont_dictor
+          hidden: true
+      - lvgl.widget.update:
           id: cont_settings
           hidden: true
       - lvgl.widget.update:
-          id: cont_dictor
+          id: cont_set_sound
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_set_screen
           hidden: true
       - lvgl.widget.update:
           id: cont_diag
@@ -22,48 +42,11 @@ script:
           state:
             checked: true
       - lvgl.widget.update:
-          id: btn_tab_settings
-          state:
-            checked: false
-      - lvgl.widget.update:
           id: btn_tab_dictor
           state:
             checked: false
       - lvgl.widget.update:
-          id: btn_tab_diag
-          state:
-            checked: false
-
-  - id: show_tab_settings
-    mode: restart
-    then:
-      - lambda: 'id(active_tab) = "settings";'
-      - lvgl.widget.update:
-          id: cont_main
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_settings
-          hidden: false
-      - lvgl.widget.update:
-          id: cont_dictor
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_diag
-          hidden: true
-      - lvgl.widget.update:
-          id: btn_tab_main
-          state:
-            checked: false
-      - lvgl.widget.update:
           id: btn_tab_settings
-          state:
-            checked: true
-      - lvgl.widget.update:
-          id: btn_tab_dictor
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_diag
           state:
             checked: false
 
@@ -71,101 +54,201 @@ script:
     mode: restart
     then:
       - lambda: 'id(active_tab) = "dictor";'
+      - lambda: |-
+          lv_obj_t *c = id(cont_dictor);
+          lv_anim_delete(c, nullptr);
+          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
+          lv_anim_t a;
+          lv_anim_init(&a);
+          lv_anim_set_var(&a, c);
+          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
+          lv_anim_set_duration(&a, 80);
+          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
+            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
+          });
+          lv_anim_start(&a);
       - lvgl.widget.update:
           id: cont_main
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_settings
           hidden: true
       - lvgl.widget.update:
           id: cont_dictor
           hidden: false
       - lvgl.widget.update:
-          id: cont_diag
-          hidden: true
-      - lvgl.widget.update:
-          id: btn_tab_main
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_settings
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_dictor
-          state:
-            checked: true
-      - lvgl.widget.update:
-          id: btn_tab_diag
-          state:
-            checked: false
-
-  - id: show_tab_diag
-    mode: restart
-    then:
-      - lambda: 'id(active_tab) = "diag";'
-      - lvgl.widget.update:
-          id: cont_main
-          hidden: true
-      - lvgl.widget.update:
           id: cont_settings
           hidden: true
-      - lvgl.widget.update:
-          id: cont_dictor
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_diag
-          hidden: false
-      - lvgl.widget.update:
-          id: btn_tab_main
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_settings
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_dictor
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_diag
-          state:
-            checked: true
-
-  # ---------------- Подвкладки вкладки «Настройки» ----------------
-  - id: show_sub_screen
-    mode: restart
-    then:
-      - lvgl.widget.update:
-          id: cont_set_screen
-          hidden: false
       - lvgl.widget.update:
           id: cont_set_sound
           hidden: true
       - lvgl.widget.update:
-          id: btn_sub_screen
+          id: cont_set_screen
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_diag
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_tab_main
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_dictor
           state:
             checked: true
       - lvgl.widget.update:
-          id: btn_sub_sound
+          id: btn_tab_settings
           state:
             checked: false
 
+  - id: show_tab_settings
+    mode: restart
+    then:
+      - lambda: 'id(active_tab) = "settings";'
+      - lambda: |-
+          lv_obj_t *c = id(cont_settings);
+          lv_anim_delete(c, nullptr);
+          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
+          lv_anim_t a;
+          lv_anim_init(&a);
+          lv_anim_set_var(&a, c);
+          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
+          lv_anim_set_duration(&a, 80);
+          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
+            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
+          });
+          lv_anim_start(&a);
+      - lvgl.widget.update:
+          id: cont_main
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_dictor
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_settings
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_tab_main
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_dictor
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_settings
+          state:
+            checked: true
+      - script.execute: show_sub_sound
+
+  # Подвкладки «Настроек»: порядок Звук → Экран → Диагностика.
   - id: show_sub_sound
     mode: restart
     then:
+      - lambda: |-
+          lv_obj_t *c = id(cont_set_sound);
+          lv_anim_delete(c, nullptr);
+          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
+          lv_anim_t a;
+          lv_anim_init(&a);
+          lv_anim_set_var(&a, c);
+          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
+          lv_anim_set_duration(&a, 80);
+          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
+            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
+          });
+          lv_anim_start(&a);
+      - lvgl.widget.update:
+          id: cont_set_sound
+          hidden: false
       - lvgl.widget.update:
           id: cont_set_screen
           hidden: true
       - lvgl.widget.update:
-          id: cont_set_sound
-          hidden: false
+          id: cont_diag
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_sub_sound
+          state:
+            checked: true
       - lvgl.widget.update:
           id: btn_sub_screen
           state:
             checked: false
       - lvgl.widget.update:
+          id: btn_sub_diag
+          state:
+            checked: false
+
+  - id: show_sub_screen
+    mode: restart
+    then:
+      - lambda: |-
+          lv_obj_t *c = id(cont_set_screen);
+          lv_anim_delete(c, nullptr);
+          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
+          lv_anim_t a;
+          lv_anim_init(&a);
+          lv_anim_set_var(&a, c);
+          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
+          lv_anim_set_duration(&a, 80);
+          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
+            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
+          });
+          lv_anim_start(&a);
+      - lvgl.widget.update:
+          id: cont_set_sound
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_set_screen
+          hidden: false
+      - lvgl.widget.update:
+          id: cont_diag
+          hidden: true
+      - lvgl.widget.update:
           id: btn_sub_sound
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_sub_screen
+          state:
+            checked: true
+      - lvgl.widget.update:
+          id: btn_sub_diag
+          state:
+            checked: false
+
+  - id: show_sub_diag
+    mode: restart
+    then:
+      - lambda: |-
+          lv_obj_t *c = id(cont_diag);
+          lv_anim_delete(c, nullptr);
+          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
+          lv_anim_t a;
+          lv_anim_init(&a);
+          lv_anim_set_var(&a, c);
+          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
+          lv_anim_set_duration(&a, 80);
+          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
+            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
+          });
+          lv_anim_start(&a);
+      - lvgl.widget.update:
+          id: cont_set_sound
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_set_screen
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_diag
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_sub_sound
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_sub_screen
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_sub_diag
           state:
             checked: true

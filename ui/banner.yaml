@@ -88,10 +88,12 @@ lvgl:
                       width: 220
                       height: 64
                       styles: style_surface
+                      border_width: 0
                       pad_all: 0
                       hidden: true
                       widgets:
                         - label:
+                            id: lbl_modal_ok
                             x: 0
                             y: 0
                             width: 220
@@ -110,10 +112,12 @@ lvgl:
                       width: 220
                       height: 64
                       styles: style_surface
+                      border_width: 0
                       pad_all: 0
                       hidden: true
                       widgets:
                         - label:
+                            id: lbl_modal_cancel
                             x: 0
                             y: 0
                             width: 220
@@ -132,10 +136,12 @@ lvgl:
                       width: 220
                       height: 64
                       styles: style_accent_bg
+                      border_width: 0
                       pad_all: 0
                       hidden: true
                       widgets:
                         - label:
+                            id: lbl_modal_confirm
                             x: 0
                             y: 0
                             width: 220
@@ -211,6 +217,41 @@ script:
       - lvgl.label.update:
           id: lbl_modal_body
           text: "Перезагрузить панель сейчас?"
+      - lvgl.label.update:
+          id: lbl_modal_cancel
+          text: "ОТМЕНА"
+      - lvgl.label.update:
+          id: lbl_modal_confirm
+          text: "ПОДТВЕРДИТЬ"
+      - lvgl.widget.update:
+          id: btn_modal_ok
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_cancel
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_modal_confirm
+          hidden: false
+      - lvgl.widget.update:
+          id: modal_overlay
+          hidden: false
+
+  - id: show_delete_confirm       # шаг 2 удаления события диктора
+    mode: restart
+    then:
+      - lambda: 'id(modal_action) = "delete_dictor";'
+      - lvgl.label.update:
+          id: lbl_modal_title
+          text: "Удалить событие?"
+      - lvgl.label.update:
+          id: lbl_modal_body
+          text: !lambda 'return id(selected_dictor_summary);'
+      - lvgl.label.update:
+          id: lbl_modal_cancel
+          text: "ОТМЕНА"
+      - lvgl.label.update:
+          id: lbl_modal_confirm
+          text: "УДАЛИТЬ"
       - lvgl.widget.update:
           id: btn_modal_ok
           hidden: true
@@ -241,6 +282,11 @@ script:
           then:
             - script.execute: close_modal
             - button.press: restart_device
+      - if:
+          condition:
+            lambda: 'return id(modal_action) == "ask_delete";'
+          then:
+            - script.execute: show_delete_confirm
       - if:
           condition:
             lambda: 'return id(modal_action) == "delete_dictor";'
