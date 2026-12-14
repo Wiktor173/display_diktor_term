@@ -28,12 +28,13 @@ substitutions:
 # Тёмная палитра остаётся доступной через переключатель.
   color_dark_bg: "0x101820"
   color_dark_text: "0xE8EEF3"
-  color_dark_accent: "0x91A4AD"
+  color_dark_accent: "0x5FBAC6"
   color_dark_control: "0x52616A"
   color_dark_card: "0x17232D"
   color_dark_border: "0x30414D"
   color_dark_knob: "0xC4CDD1"
   color_dark_sw_off: "0x52616B"
+  color_dark_danger: "0xE4655B"
 
 lvgl:
   style_definitions:
@@ -63,6 +64,20 @@ lvgl:
       radius: 12
       border_width: 1
       border_color: $color_card_border
+
+    # Выбранная вкладка: мягкая акцентная заливка, акцентная рамка и подпись.
+    # Подписи кнопок наследуют text_color от кнопки — неактивная вкладка
+    # остаётся нейтральной, активная становится акцентной.
+    - id: style_tab_checked
+      bg_color: $color_light_accent_bg
+      bg_opa: 100%
+      border_color: $color_light_accent
+      border_width: 1
+      text_color: $color_light_accent
+
+    # Опасное действие (удаление события): только цвет текста, заливки нет.
+    - id: style_danger
+      text_color: $color_danger
 
     # -------- Роли цвета (переключаются темой: theme_dark / theme_light) --------
     # Обычный текст

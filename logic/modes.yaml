@@ -48,6 +48,14 @@ script:
                 bg_color: $color_light_bg
                 text_color: $color_light_text
                 border_color: $color_light_border
+            - lvgl.style.update:
+                id: style_tab_checked
+                bg_color: $color_light_accent_bg
+                border_color: $color_light_accent
+                text_color: $color_light_accent
+            - lvgl.style.update:
+                id: style_danger
+                text_color: $color_danger
             - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
 
   # Тёмная тема — альтернативная нейтральная палитра.
@@ -90,6 +98,14 @@ script:
                 bg_color: $color_dark_bg
                 text_color: $color_dark_text
                 border_color: $color_dark_border
+            - lvgl.style.update:
+                id: style_tab_checked
+                bg_color: $color_dark_control
+                border_color: $color_dark_accent
+                text_color: $color_dark_accent
+            - lvgl.style.update:
+                id: style_danger
+                text_color: $color_dark_danger
             - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
 
   # Пробуждение экрана событием (оповещение о событии, баннер):

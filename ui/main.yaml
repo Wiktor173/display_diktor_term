@@ -43,6 +43,16 @@ lvgl:
               width: 188
               height: 57
               src: logo_aeroterms
+          # Статусы Wi-Fi и Home Assistant — в общей карточке
+          - obj:
+              x: 16
+              y: 580
+              width: 576
+              height: 116
+              styles: style_card
+              bg_opa: 100%
+              pad_all: 0
+              clickable: false
           - label:
               id: lbl_wifi
               x: 24
@@ -70,6 +80,7 @@ lvgl:
               width: 636
               height: 420
               styles: style_card
+              bg_opa: 100%
               widgets:
                 - label:
                     id: lbl_ev_title
@@ -115,11 +126,21 @@ lvgl:
                     text_align: left
                     long_mode: wrap
                     text: ""
+          # Расписание — в общей карточке (по образцу события)
+          - obj:
+              x: 620
+              y: 448
+              width: 636
+              height: 246
+              styles: style_card
+              bg_opa: 100%
+              pad_all: 0
+              clickable: false
           - label:
               id: lbl_schedule_caption
-              x: 620
+              x: 628
               y: 456
-              width: 636
+              width: 620
               height: 40
               text_font: font_28
               styles: style_accent
@@ -127,10 +148,10 @@ lvgl:
               text: "Расписание:"
           - label:
               id: lbl_schedule
-              x: 620
+              x: 628
               y: 500
-              width: 636
-              height: 190
+              width: 620
+              height: 186
               text_font: font_28
               styles: style_text
               text_align: left

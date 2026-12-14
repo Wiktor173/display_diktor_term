@@ -10,7 +10,7 @@ lvgl:
         height: 96
         styles: style_tab
         checked:
-          bg_opa: 0%
+          styles: style_tab_checked
         widgets:
           - label:
               x: 0
@@ -18,7 +18,6 @@ lvgl:
               width: 426
               height: 96
               text_font: font_36
-              styles: style_accent
               text_align: center
               long_mode: wrap
               text: "МИКРОФОН"
@@ -34,7 +33,7 @@ lvgl:
         height: 96
         styles: style_tab
         checked:
-          bg_opa: 0%
+          styles: style_tab_checked
         widgets:
           - label:
               x: 0
@@ -42,7 +41,6 @@ lvgl:
               width: 427
               height: 96
               text_font: font_36
-              styles: style_accent
               text_align: center
               long_mode: wrap
               text: "ДИКТОР"
@@ -58,7 +56,7 @@ lvgl:
         height: 96
         styles: style_tab
         checked:
-          bg_opa: 0%
+          styles: style_tab_checked
         widgets:
           - label:
               x: 0
@@ -66,7 +64,6 @@ lvgl:
               width: 427
               height: 96
               text_font: font_36
-              styles: style_accent
               text_align: center
               long_mode: wrap
               text: "НАСТРОЙКИ"

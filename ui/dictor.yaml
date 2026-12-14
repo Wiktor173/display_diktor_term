@@ -39,7 +39,7 @@ lvgl:
               text_font: font_48
               text_color: $color_logo
               text_align: right
-              long_mode: wrap
+              long_mode: dot
               text: "--:--"
           - obj:
               id: cont_dictor_list
@@ -94,7 +94,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -144,7 +144,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -194,7 +194,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -244,7 +244,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -294,7 +294,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -344,7 +344,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -394,7 +394,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -444,7 +444,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -494,7 +494,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -544,7 +544,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -594,7 +594,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -644,7 +644,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -694,7 +694,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -744,7 +744,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -794,7 +794,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -844,7 +844,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -894,7 +894,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -944,7 +944,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -994,7 +994,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -1044,7 +1044,7 @@ lvgl:
                           width: 160
                           height: 40
                           text_font: font_28
-                          styles: style_accent
+                          styles: style_danger
                           text_align: center
                           text: "УДАЛИТЬ"
                     on_click:
@@ -1061,34 +1061,14 @@ script:
     then:
       - lambda: |-
           if (index < 0 || index >= 20) return;
-          switch (index) {
-            case 0: id(dictor_event_json_0) = payload; break;
-            case 1: id(dictor_event_json_1) = payload; break;
-            case 2: id(dictor_event_json_2) = payload; break;
-            case 3: id(dictor_event_json_3) = payload; break;
-            case 4: id(dictor_event_json_4) = payload; break;
-            case 5: id(dictor_event_json_5) = payload; break;
-            case 6: id(dictor_event_json_6) = payload; break;
-            case 7: id(dictor_event_json_7) = payload; break;
-            case 8: id(dictor_event_json_8) = payload; break;
-            case 9: id(dictor_event_json_9) = payload; break;
-            case 10: id(dictor_event_json_10) = payload; break;
-            case 11: id(dictor_event_json_11) = payload; break;
-            case 12: id(dictor_event_json_12) = payload; break;
-            case 13: id(dictor_event_json_13) = payload; break;
-            case 14: id(dictor_event_json_14) = payload; break;
-            case 15: id(dictor_event_json_15) = payload; break;
-            case 16: id(dictor_event_json_16) = payload; break;
-            case 17: id(dictor_event_json_17) = payload; break;
-            case 18: id(dictor_event_json_18) = payload; break;
-            case 19: id(dictor_event_json_19) = payload; break;
-          }
+          std::string *jsons[] = {&id(dictor_event_json_0), &id(dictor_event_json_1), &id(dictor_event_json_2), &id(dictor_event_json_3), &id(dictor_event_json_4), &id(dictor_event_json_5), &id(dictor_event_json_6), &id(dictor_event_json_7), &id(dictor_event_json_8), &id(dictor_event_json_9), &id(dictor_event_json_10), &id(dictor_event_json_11), &id(dictor_event_json_12), &id(dictor_event_json_13), &id(dictor_event_json_14), &id(dictor_event_json_15), &id(dictor_event_json_16), &id(dictor_event_json_17), &id(dictor_event_json_18), &id(dictor_event_json_19)};
+          *jsons[index] = payload;
           lv_obj_t *rows[] = {id(btn_dictor_event_0), id(btn_dictor_event_1), id(btn_dictor_event_2), id(btn_dictor_event_3), id(btn_dictor_event_4), id(btn_dictor_event_5), id(btn_dictor_event_6), id(btn_dictor_event_7), id(btn_dictor_event_8), id(btn_dictor_event_9), id(btn_dictor_event_10), id(btn_dictor_event_11), id(btn_dictor_event_12), id(btn_dictor_event_13), id(btn_dictor_event_14), id(btn_dictor_event_15), id(btn_dictor_event_16), id(btn_dictor_event_17), id(btn_dictor_event_18), id(btn_dictor_event_19)};
           lv_obj_t *deletes[] = {id(btn_dictor_delete_0), id(btn_dictor_delete_1), id(btn_dictor_delete_2), id(btn_dictor_delete_3), id(btn_dictor_delete_4), id(btn_dictor_delete_5), id(btn_dictor_delete_6), id(btn_dictor_delete_7), id(btn_dictor_delete_8), id(btn_dictor_delete_9), id(btn_dictor_delete_10), id(btn_dictor_delete_11), id(btn_dictor_delete_12), id(btn_dictor_delete_13), id(btn_dictor_delete_14), id(btn_dictor_delete_15), id(btn_dictor_delete_16), id(btn_dictor_delete_17), id(btn_dictor_delete_18), id(btn_dictor_delete_19)};
           lv_obj_t *labels[] = {id(lbl_dictor_event_0), id(lbl_dictor_event_1), id(lbl_dictor_event_2), id(lbl_dictor_event_3), id(lbl_dictor_event_4), id(lbl_dictor_event_5), id(lbl_dictor_event_6), id(lbl_dictor_event_7), id(lbl_dictor_event_8), id(lbl_dictor_event_9), id(lbl_dictor_event_10), id(lbl_dictor_event_11), id(lbl_dictor_event_12), id(lbl_dictor_event_13), id(lbl_dictor_event_14), id(lbl_dictor_event_15), id(lbl_dictor_event_16), id(lbl_dictor_event_17), id(lbl_dictor_event_18), id(lbl_dictor_event_19)};
           if (payload.empty() || payload == "unknown" || payload == "unavailable") {
-            lv_obj_add_flag(rows[index], LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(deletes[index], LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_hidden(rows[index], true);
+            lv_obj_set_hidden(deletes[index], true);
             return;
           }
           std::string summary, start, uid;
@@ -1099,17 +1079,17 @@ script:
             return true;
           });
           if (!parsed || summary.empty()) {
-            lv_obj_add_flag(rows[index], LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(deletes[index], LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_hidden(rows[index], true);
+            lv_obj_set_hidden(deletes[index], true);
             return;
           }
           std::string time = "Весь день";
           auto t = start.find('T');
           if (t != std::string::npos && start.size() >= t + 6) time = start.substr(t + 1, 5);
           lv_label_set_text(labels[index], (time + "  " + summary).c_str());
-          lv_obj_clear_flag(rows[index], LV_OBJ_FLAG_HIDDEN);
-          if (uid.empty()) lv_obj_add_flag(deletes[index], LV_OBJ_FLAG_HIDDEN);
-          else lv_obj_clear_flag(deletes[index], LV_OBJ_FLAG_HIDDEN);
+          lv_obj_set_hidden(rows[index], false);
+          if (uid.empty()) lv_obj_set_hidden(deletes[index], true);
+          else lv_obj_set_hidden(deletes[index], false);
 
   - id: show_dictor_event_info
     mode: restart
@@ -1118,28 +1098,8 @@ script:
     then:
       - lambda: |-
           std::string raw;
-          switch (index) {
-            case 0: raw = id(dictor_event_json_0); break;
-            case 1: raw = id(dictor_event_json_1); break;
-            case 2: raw = id(dictor_event_json_2); break;
-            case 3: raw = id(dictor_event_json_3); break;
-            case 4: raw = id(dictor_event_json_4); break;
-            case 5: raw = id(dictor_event_json_5); break;
-            case 6: raw = id(dictor_event_json_6); break;
-            case 7: raw = id(dictor_event_json_7); break;
-            case 8: raw = id(dictor_event_json_8); break;
-            case 9: raw = id(dictor_event_json_9); break;
-            case 10: raw = id(dictor_event_json_10); break;
-            case 11: raw = id(dictor_event_json_11); break;
-            case 12: raw = id(dictor_event_json_12); break;
-            case 13: raw = id(dictor_event_json_13); break;
-            case 14: raw = id(dictor_event_json_14); break;
-            case 15: raw = id(dictor_event_json_15); break;
-            case 16: raw = id(dictor_event_json_16); break;
-            case 17: raw = id(dictor_event_json_17); break;
-            case 18: raw = id(dictor_event_json_18); break;
-            case 19: raw = id(dictor_event_json_19); break;
-          }
+          std::string *jsons[] = {&id(dictor_event_json_0), &id(dictor_event_json_1), &id(dictor_event_json_2), &id(dictor_event_json_3), &id(dictor_event_json_4), &id(dictor_event_json_5), &id(dictor_event_json_6), &id(dictor_event_json_7), &id(dictor_event_json_8), &id(dictor_event_json_9), &id(dictor_event_json_10), &id(dictor_event_json_11), &id(dictor_event_json_12), &id(dictor_event_json_13), &id(dictor_event_json_14), &id(dictor_event_json_15), &id(dictor_event_json_16), &id(dictor_event_json_17), &id(dictor_event_json_18), &id(dictor_event_json_19)};
+          if (index >= 0 && index < 20) raw = *jsons[index];
           id(selected_dictor_uid).clear();
           id(selected_dictor_recurrence_id).clear();
           id(selected_dictor_summary).clear();
@@ -1159,28 +1119,8 @@ script:
           id: lbl_modal_body
           text: !lambda |-
             std::string raw;
-            switch (index) {
-              case 0: raw = id(dictor_event_json_0); break;
-              case 1: raw = id(dictor_event_json_1); break;
-              case 2: raw = id(dictor_event_json_2); break;
-              case 3: raw = id(dictor_event_json_3); break;
-              case 4: raw = id(dictor_event_json_4); break;
-              case 5: raw = id(dictor_event_json_5); break;
-              case 6: raw = id(dictor_event_json_6); break;
-              case 7: raw = id(dictor_event_json_7); break;
-            case 8: raw = id(dictor_event_json_8); break;
-            case 9: raw = id(dictor_event_json_9); break;
-            case 10: raw = id(dictor_event_json_10); break;
-            case 11: raw = id(dictor_event_json_11); break;
-            case 12: raw = id(dictor_event_json_12); break;
-            case 13: raw = id(dictor_event_json_13); break;
-            case 14: raw = id(dictor_event_json_14); break;
-            case 15: raw = id(dictor_event_json_15); break;
-            case 16: raw = id(dictor_event_json_16); break;
-            case 17: raw = id(dictor_event_json_17); break;
-            case 18: raw = id(dictor_event_json_18); break;
-            case 19: raw = id(dictor_event_json_19); break;
-            }
+            std::string *jsons[] = {&id(dictor_event_json_0), &id(dictor_event_json_1), &id(dictor_event_json_2), &id(dictor_event_json_3), &id(dictor_event_json_4), &id(dictor_event_json_5), &id(dictor_event_json_6), &id(dictor_event_json_7), &id(dictor_event_json_8), &id(dictor_event_json_9), &id(dictor_event_json_10), &id(dictor_event_json_11), &id(dictor_event_json_12), &id(dictor_event_json_13), &id(dictor_event_json_14), &id(dictor_event_json_15), &id(dictor_event_json_16), &id(dictor_event_json_17), &id(dictor_event_json_18), &id(dictor_event_json_19)};
+            if (index >= 0 && index < 20) raw = *jsons[index];
             std::string description;
             json::parse_json(raw, [&](JsonObject root) -> bool {
               std::string d = root["description"].as<std::string>();
@@ -1230,28 +1170,8 @@ script:
     then:
       - lambda: |-
           std::string raw;
-          switch (index) {
-            case 0: raw = id(dictor_event_json_0); break;
-            case 1: raw = id(dictor_event_json_1); break;
-            case 2: raw = id(dictor_event_json_2); break;
-            case 3: raw = id(dictor_event_json_3); break;
-            case 4: raw = id(dictor_event_json_4); break;
-            case 5: raw = id(dictor_event_json_5); break;
-            case 6: raw = id(dictor_event_json_6); break;
-            case 7: raw = id(dictor_event_json_7); break;
-            case 8: raw = id(dictor_event_json_8); break;
-            case 9: raw = id(dictor_event_json_9); break;
-            case 10: raw = id(dictor_event_json_10); break;
-            case 11: raw = id(dictor_event_json_11); break;
-            case 12: raw = id(dictor_event_json_12); break;
-            case 13: raw = id(dictor_event_json_13); break;
-            case 14: raw = id(dictor_event_json_14); break;
-            case 15: raw = id(dictor_event_json_15); break;
-            case 16: raw = id(dictor_event_json_16); break;
-            case 17: raw = id(dictor_event_json_17); break;
-            case 18: raw = id(dictor_event_json_18); break;
-            case 19: raw = id(dictor_event_json_19); break;
-          }
+          std::string *jsons[] = {&id(dictor_event_json_0), &id(dictor_event_json_1), &id(dictor_event_json_2), &id(dictor_event_json_3), &id(dictor_event_json_4), &id(dictor_event_json_5), &id(dictor_event_json_6), &id(dictor_event_json_7), &id(dictor_event_json_8), &id(dictor_event_json_9), &id(dictor_event_json_10), &id(dictor_event_json_11), &id(dictor_event_json_12), &id(dictor_event_json_13), &id(dictor_event_json_14), &id(dictor_event_json_15), &id(dictor_event_json_16), &id(dictor_event_json_17), &id(dictor_event_json_18), &id(dictor_event_json_19)};
+          if (index >= 0 && index < 20) raw = *jsons[index];
           id(selected_dictor_uid).clear();
           id(selected_dictor_recurrence_id).clear();
           id(selected_dictor_summary).clear();
