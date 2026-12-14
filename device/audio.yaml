@@ -12,17 +12,30 @@ media_player:
           float reg = (95.5f + db) / 95.5f;   // доля шкалы ES8311 (0x00…0xBF)
           if (reg < 0.0f) reg = 0.0f;
           id(dac_out).set_volume(0.75f * reg); // 0,75 = 0xBF = 0 дБ
+    on_idle:                   # звук закончился — усилитель выключаем (нет фона в динамике)
+      then:
+        - lambda: 'ESP_LOGW("audio", "media idle");'
     announcement_pipeline:
       speaker: speaker_out
     files:                   # все файлы 1,35 с, 16 кГц / моно / 16 бит
       - id: file_soon
         file: sounds/event_soon.wav       # короткий звук предсигнала
       - id: file_melody1
-        file: sounds/event_bells.wav      # мелодия 1 (колокольчики)
+        file: sounds/melody1.wav          # мелодия 1 — Вестминстерский звон (колокол)
       - id: file_melody2
-        file: sounds/event_classic.wav    # мелодия 2 (класика)
+        file: sounds/melody2.wav          # мелодия 2 — С Днём Рождения (фортепиано)
       - id: file_melody3
-        file: sounds/event_gong.wav       # мелодия 3 (гонг)
+        file: sounds/melody3.wav          # мелодия 3 — К Элизе (фортепиано)
+      - id: file_melody4
+        file: sounds/melody4.wav          # мелодия 4 — Калинка-калинка (щипок/балалайка)
+      - id: file_melody5
+        file: sounds/melody5.wav          # мелодия 5 — Во поле берёза стояла (колокол)
+      - id: file_melody6
+        file: sounds/melody6.wav          # мелодия 6 — Ой, мороз, мороз (флейта)
+      - id: file_melody7
+        file: sounds/melody7.wav          # мелодия 7 — Собачий вальс (фортепиано)
+      - id: file_melody8
+        file: sounds/melody8.wav          # мелодия 8 — Чижик-пыжик (фортепиано)
 
 # -----------------------------------------------------------------------------
 

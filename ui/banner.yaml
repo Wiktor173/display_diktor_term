@@ -177,6 +177,7 @@ script:
     mode: restart
     parameters:
       message: string
+      summary: string
     then:
       - lambda: |-
           ESP_LOGW("banner", "show_banner: ui_ready=%d msg=[%s]", (int) id(ui_ready), message.c_str());
@@ -193,7 +194,9 @@ script:
                 seconds: 300
             - script.execute:
                 id: show_modal_info
-                title: "Начало мероприятия"
+                title: !lambda |-
+                  if (summary.find_first_not_of(" \n\r\t") == std::string::npos) return std::string("Начало мероприятия");
+                  return summary;
                 message: !lambda |-
                   // пустое сообщение не показываем — запасной текст
                   if (message.find_first_not_of(" \n\r\t") == std::string::npos) return std::string("Начало события");

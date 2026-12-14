@@ -6,4 +6,15 @@ lvgl:
   buffer_size: 75%    # полнокадровый буфер: смена вкладок и затухания — за один проход рендера
   displays: tft
   default_font: font_28
-  bg_color: $color_bg          # фон берём из палитры, а не из темы LVGL
+  bg_color: $color_bg          # начальный фон; тема меняет его через style_screen ниже
+  bottom_layer:                # темо-зависимая подложка на весь экран
+    widgets:                   # (за скруглениями кнопок не должен виднеться белый фон)
+      - obj:
+          x: 0
+          y: 0
+          width: 1280
+          height: 800
+          styles: style_screen
+          bg_opa: 100%
+          pad_all: 0
+          clickable: false

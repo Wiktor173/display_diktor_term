@@ -54,6 +54,7 @@ script:
     mode: restart
     then:
       - lambda: 'id(active_tab) = "dictor";'
+      - lambda: 'lv_obj_scroll_to_y(id(cont_dictor_list), 0, LV_ANIM_OFF);'   # всегда с начала списка
       - lambda: |-
           lv_obj_t *c = id(cont_dictor);
           lv_anim_delete(c, nullptr);
@@ -142,6 +143,7 @@ script:
   - id: show_sub_sound
     mode: restart
     then:
+      - lambda: 'lv_obj_scroll_to_y(id(cont_set_sound), 0, LV_ANIM_OFF);'   # всегда с начала
       - lambda: |-
           lv_obj_t *c = id(cont_set_sound);
           lv_anim_delete(c, nullptr);
@@ -180,6 +182,7 @@ script:
   - id: show_sub_screen
     mode: restart
     then:
+      - lambda: 'lv_obj_scroll_to_y(id(cont_set_screen), 0, LV_ANIM_OFF);'  # всегда с начала
       - lambda: |-
           lv_obj_t *c = id(cont_set_screen);
           lv_anim_delete(c, nullptr);

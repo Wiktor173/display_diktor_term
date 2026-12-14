@@ -56,6 +56,10 @@ script:
             - lvgl.style.update:
                 id: style_danger
                 text_color: $color_danger
+            - lvgl.style.update:
+                id: style_block
+                bg_color: $color_light_accent_bg
+                border_color: $color_light_control
             - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
 
   # Тёмная тема — альтернативная нейтральная палитра.
@@ -106,6 +110,10 @@ script:
             - lvgl.style.update:
                 id: style_danger
                 text_color: $color_dark_danger
+            - lvgl.style.update:
+                id: style_block
+                bg_color: $color_dark_card
+                border_color: $color_dark_control
             - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
 
   # Пробуждение экрана событием (оповещение о событии, баннер):

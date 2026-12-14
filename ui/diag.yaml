@@ -10,7 +10,7 @@ lvgl:
         x: 0
         y: 176
         width: 1280
-        height: 528
+        height: 552
         styles: style_screen
         scrollable: false
         clickable: false

@@ -5,9 +5,9 @@ lvgl:
     - button:
         id: btn_tab_main
         x: 0
-        y: 704
+        y: 728
         width: 426
-        height: 96
+        height: 72
         styles: style_tab
         checked:
           styles: style_tab_checked
@@ -25,9 +25,9 @@ lvgl:
     - button:
         id: btn_tab_dictor
         x: 426
-        y: 704
+        y: 728
         width: 427
-        height: 96
+        height: 72
         styles: style_tab
         checked:
           styles: style_tab_checked
@@ -45,9 +45,9 @@ lvgl:
     - button:
         id: btn_tab_settings
         x: 853
-        y: 704
+        y: 728
         width: 427
-        height: 96
+        height: 72
         styles: style_tab
         checked:
           styles: style_tab_checked

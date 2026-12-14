@@ -7,7 +7,7 @@ lvgl:
         x: 0
         y: 0
         width: 1280
-        height: 704
+        height: 728
         styles: style_screen
         scrollable: false
         clickable: false
@@ -46,7 +46,7 @@ lvgl:
               x: 16
               y: 96
               width: 1248
-              height: 592
+              height: 632
               styles: style_screen
               bg_opa: 0%
               pad_all: 0

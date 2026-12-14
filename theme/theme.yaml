@@ -80,6 +80,14 @@ lvgl:
     - id: style_danger
       text_color: $color_danger
 
+    # Функциональные блоки настроек: лёгкая тонировка и заметная рамка.
+    - id: style_block
+      bg_color: $color_light_accent_bg
+      bg_opa: 100%
+      border_color: $color_light_control
+      border_width: 2
+      radius: 12
+
     # -------- Роли цвета (переключаются темой: theme_dark / theme_light) --------
     # Обычный текст
     - id: style_text

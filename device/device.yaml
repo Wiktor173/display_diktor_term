@@ -11,7 +11,7 @@ esphome:
   on_boot:
     - priority: 700.0        # включить усилитель NS4150B (PA_CTRL=GPIO20, R86 10K держит его выключенным)
       then:
-        - output.turn_on: pa_ctrl
+        - output.turn_off: pa_ctrl   # без звука усилитель выключен — нет фона в динамике
     - priority: -100.0       # время из RTC после старта — HA ещё не подключена
       then:
         - rx8025t.read_time:
@@ -87,10 +87,12 @@ api:                         # API с шифрованием (ключ в secret
     - action: show_banner
       variables:
         message: string
+        summary: string
       then:
         - script.execute:
             id: show_banner
             message: !lambda 'return message;'
+            summary: !lambda 'return summary;'
   # Реагируем только на клиента Home Assistant ("Home Assistant <версия>").
   # Иначе любой сторонний API-клиент (например, `esphome logs`) рисует ложное предупреждение.
   on_client_connected:
