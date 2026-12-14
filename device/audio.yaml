@@ -16,7 +16,7 @@ media_player:
       speaker: speaker_out
     files:                   # все файлы 1,35 с, 16 кГц / моно / 16 бит
       - id: file_soon
-        file: sounds/event_soon.wav       # бип за минуту до события
+        file: sounds/event_soon.wav       # короткий звук предсигнала
       - id: file_melody1
         file: sounds/event_bells.wav      # мелодия 1 (колокольчики)
       - id: file_melody2

@@ -1,73 +1,48 @@
-# Нижняя полоса вкладок
+# Основная навигация: «Микрофон» → «Диктор» → «Настройки»
 
 lvgl:
   widgets:
-    # ------------------- Полоса вкладок: 96 px (4 кнопки по 320 px) ----------
     - button:
         id: btn_tab_main
         x: 0
         y: 704
-        width: 320
+        width: 426
         height: 96
         styles: style_tab
         checked:
-          bg_color: $color_accent
-          text_color: 0xFFFFFF
+          bg_opa: 0%
         widgets:
           - label:
               x: 0
               y: 0
-              width: 320
+              width: 426
               height: 96
               text_font: font_36
+              styles: style_accent
               text_align: center
               long_mode: wrap
-              text: "ГЛАВНАЯ"
+              text: "МИКРОФОН"
         on_click:
           then:
             - script.execute: show_tab_main
 
     - button:
-        id: btn_tab_settings
-        x: 320
-        y: 704
-        width: 320
-        height: 96
-        styles: style_tab
-        checked:
-          bg_color: $color_accent
-          text_color: 0xFFFFFF
-        widgets:
-          - label:
-              x: 0
-              y: 0
-              width: 320
-              height: 96
-              text_font: font_36
-              text_align: center
-              long_mode: wrap
-              text: "НАСТРОЙКИ"
-        on_click:
-          then:
-            - script.execute: show_tab_settings
-
-    - button:
         id: btn_tab_dictor
-        x: 640
+        x: 426
         y: 704
-        width: 320
+        width: 427
         height: 96
         styles: style_tab
         checked:
-          bg_color: $color_accent
-          text_color: 0xFFFFFF
+          bg_opa: 0%
         widgets:
           - label:
               x: 0
               y: 0
-              width: 320
+              width: 427
               height: 96
               text_font: font_36
+              styles: style_accent
               text_align: center
               long_mode: wrap
               text: "ДИКТОР"
@@ -76,25 +51,25 @@ lvgl:
             - script.execute: show_tab_dictor
 
     - button:
-        id: btn_tab_diag
-        x: 960
+        id: btn_tab_settings
+        x: 853
         y: 704
-        width: 320
+        width: 427
         height: 96
         styles: style_tab
         checked:
-          bg_color: $color_accent
-          text_color: 0xFFFFFF
+          bg_opa: 0%
         widgets:
           - label:
               x: 0
               y: 0
-              width: 320
+              width: 427
               height: 96
               text_font: font_36
+              styles: style_accent
               text_align: center
               long_mode: wrap
-              text: "ДИАГНОСТИКА"
+              text: "НАСТРОЙКИ"
         on_click:
           then:
-            - script.execute: show_tab_diag
+            - script.execute: show_tab_settings

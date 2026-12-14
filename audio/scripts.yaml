@@ -3,11 +3,12 @@
 script:
   # Воспроизведение без программного гашения/фейдов: громкость задаёт только media_player
   # (on_volume → ES8311). Плавные фейды и «окно тишины» убраны — они и давали щелчки.
-  # Бип за минуту: громкость приходит параметром — у календарей свои ползунки.
-  - id: play_soon                # бип за минуту до события (громкость — параметром)
+  # Предсигнал: громкость и выбранный звук приходят параметрами.
+  - id: play_soon                # звук до события (громкость — параметром)
     mode: restart
     parameters:
       volume: float
+      choice: string
     then:
       - script.execute:               # событие будит экран из режима ожидания
           id: wake_screen
@@ -15,24 +16,66 @@ script:
       - media_player.volume_set:
           id: media_out
           volume: !lambda 'return volume;'
-      - media_player.speaker.play_on_device_media_file:
-          id: media_out
-          media_file: file_soon
-          announcement: true
+      - if:
+          condition:
+            lambda: 'return choice == "Бип";'
+          then:
+            - media_player.speaker.play_on_device_media_file:
+                id: media_out
+                media_file: file_soon
+                announcement: true
+          else:
+            - script.execute:
+                id: play_melody
+                option: !lambda 'return choice;'
 
-  - id: play_soon_mic            # бип календаря «Микрофон»
+  - id: play_soon_mic            # предсигнал календаря «Микрофон»
     mode: restart
     then:
-      - script.execute:
-          id: play_soon
-          volume: !lambda 'return id(set_soon_volume_mic).state / 100.0f;'
+      - if:
+          condition:
+            lambda: 'return id(set_soon_enabled_mic).state;'
+          then:
+            - script.execute:
+                id: play_soon
+                volume: !lambda 'return id(set_soon_volume_mic).state / 100.0f;'
+                choice: !lambda 'return id(set_soon_melody_mic).current_option();'
 
-  - id: play_soon_dictor         # бип календаря «Диктор»
+  - id: play_soon_dictor         # предсигнал календаря «Диктор»
     mode: restart
     then:
-      - script.execute:
-          id: play_soon
-          volume: !lambda 'return id(set_soon_volume_dictor).state / 100.0f;'
+      - if:
+          condition:
+            lambda: 'return id(set_soon_enabled_dictor).state;'
+          then:
+            - script.execute:
+                id: play_soon
+                volume: !lambda 'return id(set_soon_volume_dictor).state / 100.0f;'
+                choice: !lambda 'return id(set_soon_melody_dictor).current_option();'
+
+  - id: preview_soon_melody_mic
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(ui_ready);'
+          then:
+            - script.execute:
+                id: play_soon
+                volume: !lambda 'return id(set_soon_volume_mic).state / 100.0f;'
+                choice: !lambda 'return id(set_soon_melody_mic).current_option();'
+
+  - id: preview_soon_melody_dictor
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(ui_ready);'
+          then:
+            - script.execute:
+                id: play_soon
+                volume: !lambda 'return id(set_soon_volume_dictor).state / 100.0f;'
+                choice: !lambda 'return id(set_soon_melody_dictor).current_option();'
 
   # Общая мелодия: выбор приходит параметром (какой календарь зовёт).
   - id: play_melody               # мелодия начала события (вариант — параметром)
@@ -70,7 +113,7 @@ script:
                             media_file: file_melody1
                             announcement: true
 
-  - id: play_selected_melody     # мелодия микрофона; та же кнопка «Прослушать» в настройках
+  - id: play_selected_melody     # мелодия начала события микрофона
     mode: restart
     then:
       - media_player.volume_set:

@@ -9,7 +9,7 @@ lvgl:
           y: 0
           width: 1280
           height: 260
-          bg_color: $color_card_border
+          styles: style_card
           bg_opa: 100%
           radius: 0
           border_width: 2
@@ -24,17 +24,136 @@ lvgl:
                 width: 1240
                 height: 220
                 text_font: font_48
-                text_color: $color_text
+                styles: style_text
                 text_align: center
                 long_mode: wrap
                 text: ""
+      # Общальная модалка: уведомление, описание события и подтверждения.
+      - obj:
+          id: modal_overlay
+          x: 0
+          y: 0
+          width: 1280
+          height: 800
+          bg_color: 0x000000
+          bg_opa: 75%
+          pad_all: 0
+          border_width: 0
+          radius: 0
+          scrollable: false
+          clickable: true
+          hidden: true
+          widgets:
+            - obj:
+                id: modal_panel
+                x: 180
+                y: 140
+                width: 920
+                height: 520
+                styles: style_card
+                bg_opa: 100%
+                border_width: 3
+                border_color: $color_logo
+                radius: 20
+                pad_all: 0
+                scrollable: false
+                clickable: true
+                widgets:
+                  - label:
+                      id: lbl_modal_title
+                      x: 32
+                      y: 24
+                      width: 856
+                      height: 64
+                      text_font: font_36
+                      styles: style_accent
+                      text_align: center
+                      long_mode: dot
+                      text: ""
+                  - label:
+                      id: lbl_modal_body
+                      x: 48
+                      y: 104
+                      width: 824
+                      height: 300
+                      text_font: font_28
+                      styles: style_text
+                      text_align: left
+                      long_mode: wrap
+                      text: ""
+                  - button:
+                      id: btn_modal_ok
+                      x: 350
+                      y: 428
+                      width: 220
+                      height: 64
+                      styles: style_surface
+                      pad_all: 0
+                      hidden: true
+                      widgets:
+                        - label:
+                            x: 0
+                            y: 0
+                            width: 220
+                            height: 64
+                            text_font: font_28
+                            styles: style_text
+                            text_align: center
+                            text: "ОК"
+                      on_click:
+                        then:
+                          - script.execute: close_modal
+                  - button:
+                      id: btn_modal_cancel
+                      x: 230
+                      y: 428
+                      width: 220
+                      height: 64
+                      styles: style_surface
+                      pad_all: 0
+                      hidden: true
+                      widgets:
+                        - label:
+                            x: 0
+                            y: 0
+                            width: 220
+                            height: 64
+                            text_font: font_28
+                            styles: style_text
+                            text_align: center
+                            text: "ОТМЕНА"
+                      on_click:
+                        then:
+                          - script.execute: close_modal
+                  - button:
+                      id: btn_modal_confirm
+                      x: 470
+                      y: 428
+                      width: 220
+                      height: 64
+                      styles: style_accent_bg
+                      pad_all: 0
+                      hidden: true
+                      widgets:
+                        - label:
+                            x: 0
+                            y: 0
+                            width: 220
+                            height: 64
+                            text_font: font_28
+                            text_color: 0xFFFFFF
+                            text_align: center
+                            text: "ПОДТВЕРДИТЬ"
+                      on_click:
+                        then:
+                          - script.execute: confirm_modal
 
 # -----------------------------------------------------------------------------
 # Скрипты переключения вкладок
 # -----------------------------------------------------------------------------
 
 script:
-  - id: show_banner            # текст из HA на 25 с; повторный вызов перезапускает таймер и будит экран
+  - id: show_banner            # уведомление о начале события остаётся до нажатия «ОК»
     mode: restart
     parameters:
       message: string
@@ -49,18 +168,90 @@ script:
           then:
             - script.execute:       # баннер виден и из режима ожидания
                 id: wake_screen
-                seconds: 30
-            - lvgl.label.update:
-                id: banner_label
-                text: !lambda "return message;"
-            - lvgl.widget.update:
-                id: banner_box
-                hidden: false
+                seconds: 300
+            - script.execute:
+                id: show_modal_info
+                title: "Начало мероприятия"
+                message: !lambda "return message;"
             - script.execute: blink_backlight   # мигание подсветкой привлекает внимание
-            - delay: 25s
-            - lvgl.widget.update:
-                id: banner_box
-                hidden: true
+
+  - id: show_modal_info
+    mode: restart
+    parameters:
+      title: string
+      message: string
+    then:
+      - lambda: 'id(modal_action) = "close";'
+      - lvgl.label.update:
+          id: lbl_modal_title
+          text: !lambda 'return title;'
+      - lvgl.label.update:
+          id: lbl_modal_body
+          text: !lambda 'return message;'
+      - lvgl.widget.update:
+          id: btn_modal_ok
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_modal_cancel
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_confirm
+          hidden: true
+      - lvgl.widget.update:
+          id: modal_overlay
+          hidden: false
+
+  - id: show_restart_confirm
+    mode: restart
+    then:
+      - lambda: 'id(modal_action) = "restart";'
+      - lvgl.label.update:
+          id: lbl_modal_title
+          text: "Перезагрузка"
+      - lvgl.label.update:
+          id: lbl_modal_body
+          text: "Перезагрузить панель сейчас?"
+      - lvgl.widget.update:
+          id: btn_modal_ok
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_cancel
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_modal_confirm
+          hidden: false
+      - lvgl.widget.update:
+          id: modal_overlay
+          hidden: false
+
+  - id: close_modal
+    mode: restart
+    then:
+      - lvgl.widget.update:
+          id: modal_overlay
+          hidden: true
+      - lambda: 'id(modal_action).clear();'
+
+  - id: confirm_modal
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(modal_action) == "restart";'
+          then:
+            - script.execute: close_modal
+            - button.press: restart_device
+      - if:
+          condition:
+            lambda: 'return id(modal_action) == "delete_dictor";'
+          then:
+            - homeassistant.event:
+                event: esphome.p4kalendar_delete_dictor_event
+                data:
+                  uid: !lambda 'return id(selected_dictor_uid);'
+                  recurrence_id: !lambda 'return id(selected_dictor_recurrence_id);'
+                  summary: !lambda 'return id(selected_dictor_summary);'
+            - script.execute: close_modal
 
   - id: blink_backlight        # четыре «дыхания» подсветкой (как ALERT_BLINKS)
     mode: single

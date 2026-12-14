@@ -8,7 +8,7 @@
 
 script:
   # Светлая тема (вызывается переключателем и при старте, если он включён).
-  # Значения дублируют палитру из theme/theme.yaml — держите их вместе.
+  # Цвета берутся из substitutions theme/theme.yaml — палитра задана один раз.
   - id: theme_light
     mode: restart
     then:
@@ -18,35 +18,39 @@ script:
           then:
             - lvgl.style.update:
                 id: style_screen
-                bg_color: 0xFFFFFF
+                bg_color: $color_light_bg
                 bg_opa: 100%
             - lvgl.style.update:
                 id: style_text
-                text_color: 0x1A1A1A
+                text_color: $color_light_text
             - lvgl.style.update:
                 id: style_accent
-                text_color: 0x0057B8
+                text_color: $color_light_accent
+            - lvgl.style.update:
+                id: style_accent_bg
+                bg_color: $color_light_control
             - lvgl.style.update:
                 id: style_card
-                bg_color: 0xF2F4F6
-                border_color: 0xC7CDD4
+                bg_color: $color_light_card
+                border_color: $color_light_border
             - lvgl.style.update:
                 id: style_surface
-                bg_color: 0xF2F4F6
-                border_color: 0xC7CDD4
+                bg_color: $color_light_card
+                border_color: $color_light_border
             - lvgl.style.update:
                 id: style_knob
-                bg_color: 0x1A1A1A
+                bg_color: $color_light_knob
             - lvgl.style.update:
                 id: style_sw_off
-                bg_color: 0xB0BEC5
+                bg_color: $color_light_sw_off
             - lvgl.style.update:
                 id: style_tab
-                bg_color: 0xF2F4F6
-                text_color: 0x1A1A1A
+                bg_color: $color_light_bg
+                text_color: $color_light_text
+                border_color: $color_light_border
             - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
 
-  # Тёмная тема (текущая палитра)
+  # Тёмная тема — альтернативная нейтральная палитра.
   - id: theme_dark
     mode: restart
     then:
@@ -56,32 +60,36 @@ script:
           then:
             - lvgl.style.update:
                 id: style_screen
-                bg_color: 0x000000
-                bg_opa: 0
+                bg_color: $color_dark_bg
+                bg_opa: 100%
             - lvgl.style.update:
                 id: style_text
-                text_color: 0xFFFFFF
+                text_color: $color_dark_text
             - lvgl.style.update:
                 id: style_accent
-                text_color: 0x2EA8FF
+                text_color: $color_dark_accent
+            - lvgl.style.update:
+                id: style_accent_bg
+                bg_color: $color_dark_control
             - lvgl.style.update:
                 id: style_card
-                bg_color: 0x071A28
-                border_color: 0x1B5F86
+                bg_color: $color_dark_card
+                border_color: $color_dark_border
             - lvgl.style.update:
                 id: style_surface
-                bg_color: 0x071A28
-                border_color: 0x1B5F86
+                bg_color: $color_dark_card
+                border_color: $color_dark_border
             - lvgl.style.update:
                 id: style_knob
-                bg_color: 0xFFFFFF
+                bg_color: $color_dark_knob
             - lvgl.style.update:
                 id: style_sw_off
-                bg_color: 0x37474F
+                bg_color: $color_dark_sw_off
             - lvgl.style.update:
                 id: style_tab
-                bg_color: 0x071A28
-                text_color: 0xFFFFFF
+                bg_color: $color_dark_bg
+                text_color: $color_dark_text
+                border_color: $color_dark_border
             - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
 
   # Пробуждение экрана событием (оповещение о событии, баннер):
