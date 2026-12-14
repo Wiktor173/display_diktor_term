@@ -20,18 +20,25 @@ script:
       - media_player.volume_set:
           id: media_out
           volume: !lambda 'return volume;'
-      - if:
-          condition:
-            lambda: 'return choice == "Бип";'
-          then:
-            - media_player.speaker.play_on_device_media_file:
-                id: media_out
-                media_file: file_soon
-                announcement: true
-          else:
-            - script.execute:
-                id: play_melody
-                option: !lambda 'return choice;'
+      - choose:
+          - if:
+              lambda: 'return choice == "Бип";'
+            then:
+              - media_player.speaker.play_on_device_media_file:
+                  id: media_out
+                  media_file: file_soon
+                  announcement: true
+          - if:
+              lambda: 'return choice == "Бип 2";'
+            then:
+              - media_player.speaker.play_on_device_media_file:
+                  id: media_out
+                  media_file: file_soon2
+                  announcement: true
+          - else:
+              - script.execute:
+                  id: play_melody
+                  option: !lambda 'return choice;'
 
   - id: play_soon_mic            # предсигнал календаря «Микрофон»
     mode: restart
@@ -105,6 +112,16 @@ script:
                     - media_player.speaker.play_on_device_media_file:
                         id: media_out
                         media_file: file_soon
+                        announcement: true
+                    - script.execute:   # короткий звук — усилитель выключить раньше
+                        id: amp_off_soon
+                        ms: 2500
+                - if:
+                    lambda: 'return option == "Бип 2";'
+                  then:
+                    - media_player.speaker.play_on_device_media_file:
+                        id: media_out
+                        media_file: file_soon2
                         announcement: true
                     - script.execute:   # короткий звук — усилитель выключить раньше
                         id: amp_off_soon

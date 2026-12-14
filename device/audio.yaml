@@ -20,6 +20,8 @@ media_player:
     files:                   # все файлы 1,35 с, 16 кГц / моно / 16 бит
       - id: file_soon
         file: sounds/event_soon.wav       # короткий звук предсигнала
+      - id: file_soon2
+        file: sounds/beep2.wav            # «Бип 2» — двойной низкий сигнал
       - id: file_melody1
         file: sounds/melody1.wav          # мелодия 1 — Вестминстерский звон (колокол)
       - id: file_melody2
