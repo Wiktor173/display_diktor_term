@@ -62,7 +62,7 @@ esphome upload p4-kalendar.yaml --device COM5
 
 ### Требования к инструментам
 
-- ESPHome — не старее `min_version` в `device/device.yaml` (сейчас 2026.12.0b3, beta).
+- ESPHome — не старее `min_version` в `device/device.yaml` (сейчас 2026.12.0).
 - ESP-IDF — `framework.version` в `device/board.yaml` зафиксирован на 6.1.1.
 
 Если ESPHome установлен в окружении со встроенным Python (embeddable), который
