@@ -125,6 +125,24 @@ script:
                 bg_opa: 100%
             - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
 
+  # Пробуждение экрана касанием (touchscreen.on_touch, device/board.yaml):
+  # подсветка возвращается сразу, не дожидаясь секундного тика.
+  - id: wake_screen_touch
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(standby_active);'
+          then:
+            # сбросить счётчик бездействия LVGL — интервал не вернёт сон обратно
+            - lambda: |-
+                if (lv_display_t *d = lv_display_get_default()) lv_display_trigger_activity(d);
+            - light.turn_on:
+                id: panel_backlight
+                brightness: !lambda 'return id(awake_brightness);'
+                transition_length: 0s
+            - lambda: 'id(standby_active) = false;'
+
   # Пробуждение экрана событием (оповещение о событии, баннер):
   # выйти из режима ожидания и не уходить в него ещё `seconds` секунд.
   - id: wake_screen
@@ -220,10 +238,10 @@ interval:
               idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000) &&
               millis() >= id(event_awake_until);
           if (standby) {
-            // «Ночной режим» + режим работы устройства (switch_power_music) —
-            // blackout: подсветка выключается полностью; тап/событие будят на
-            // «Яркость». Иначе в сне — «Яркость ожидания».
-            const bool blackout = id(set_night_mode).state && id(bs_ha_power_music).state;
+            // blackout: «Ночной режим» или выключенный режим работы устройства
+            // (switch_power_music OFF) — подсветка выключается полностью; тап/событие
+            // будят на «Яркость». Иначе в сне — «Яркость ожидания».
+            const bool blackout = id(set_night_mode).state || !id(bs_ha_power_music).state;
             desired = blackout ? 0.0f
                                : bri_pct(id(set_standby_brightness).state) / 100.0f;
           }
