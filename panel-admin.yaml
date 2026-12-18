@@ -1,24 +1,24 @@
 # =============================================================================
-# Панель «Микрофон» — прошивка панели оповещений календарей Home Assistant
+# Панель администратора — прошивка панели оповещений календарей Home Assistant
 # Плата: Guition JC8012P4A1C (ESP32-P4, дисплей 800x1280, тач GSL3670, ES8311)
 # Прошивка: ESPHome 2026.12.0 / ESP-IDF 6.1.1 (зафиксирован)
 # Все секреты — только в secrets.yaml через !secret, файл в .gitignore.
 # =============================================================================
 
 substitutions:
-  name: p4-calendar
-  friendly_name: Терминал администратора
-  # 1.1.8 — blackout в сне вместо «Яркости ночи»; вкладка «Сервис»
-  version: "1.1.12"          # 1.1.12 — flash_chip: generic (убрать WARNING Set flash_chip)
+  name: panel-admin
+  friendly_name: Панель администратора
+  # 2.0.0 — переименование проекта: TERM.P4Panel / panel-admin / panel_admin_*
+  version: "2.0.0"           # 2.0.0 — «Панель администратора» (было «Панель администратора»)
   timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
 
   # Сущности Home Assistant, из которых панель читает данные
-  ev_entity_start: sensor.microphone_event_start
-  ev_entity_name: sensor.microphone_event_name
-  ev_entity_time: sensor.microphone_event_time
-  ev_entity_desc: sensor.microphone_event_description
-  sch_entity_microphone: sensor.microphone_schedule
-  sch_entity_dictor: sensor.dictor_schedule
+  ev_entity_start: sensor.panel_admin_event_start
+  ev_entity_name: sensor.panel_admin_event_name
+  ev_entity_time: sensor.panel_admin_event_time
+  ev_entity_desc: sensor.panel_admin_event_description
+  sch_entity_microphone: sensor.panel_admin_mic_schedule
+  sch_entity_dictor: sensor.panel_admin_dictor_schedule
 
 # -----------------------------------------------------------------------------
 # Аппаратная конфигурация платы вынесена в отдельный файл.
@@ -30,7 +30,7 @@ wifi:                        # креды из secrets.yaml; fast_connect — н
   power_save_mode: none
   reboot_timeout: 15min      # тихий ребут при потере Wi-Fi
   ap:                        # резервная точка доступа, если Wi-Fi недоступен
-    ssid: "p4-kalendar-fallback"
+    ssid: "p4-admin"
     password: !secret wifi_password
     ap_timeout: 90s
     ap_mode: FALLBACK

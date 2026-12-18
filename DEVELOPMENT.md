@@ -1,12 +1,12 @@
 # Разработка и сборка
 
-Техническая документация прошивки [P4 Kalendar](README.md): структура конфигурации,
+Техническая документация прошивки [Panel Admin](README.md): структура конфигурации,
 сборка, прошивка сопроцессора и соглашения по коду.
 
 ## Структура
 
 ```
-p4-kalendar.yaml     входной файл: substitutions, wifi, packages
+panel-admin.yaml     входной файл: substitutions, wifi, packages
 package.yaml         список пакетов
 secrets.yaml         wifi/api (не коммитится)
 
@@ -44,18 +44,18 @@ archive/             старые конфиги (не участвуют в с�
 ## Сборка и прошивка
 
 ```powershell
-esphome config  p4-kalendar.yaml     # проверка конфигурации
-esphome compile p4-kalendar.yaml     # сборка
-esphome upload  p4-kalendar.yaml --device 192.168.3.37   # OTA
+esphome config  panel-admin.yaml     # проверка конфигурации
+esphome compile panel-admin.yaml     # сборка
+esphome upload  panel-admin.yaml --device 192.168.3.37   # OTA
 ```
 
 Прошивка по USB (порт платы — ESP32-P4 USB-Serial/JTAG):
 
 ```powershell
-esphome upload p4-kalendar.yaml --device COM5
+esphome upload panel-admin.yaml --device COM5
 ```
 
-Логи идут в USB-порт: `esphome logs p4-kalendar.yaml --device COM5`.
+Логи идут в USB-порт: `esphome logs panel-admin.yaml --device COM5`.
 
 Не запускайте `compile` и `upload` параллельно: оба работают с одним каталогом
 `.esphome/build/` и могут забрать состояние сборки друг друга.
@@ -97,7 +97,7 @@ Wi-Fi/Bluetooth панели обслуживает сопроцессор ESP32
 
 ## Действия для Home Assistant
 
-Вызываются из HA как `esphome.p4_kalendar_<действие>`; имена заданы в `api.actions`
+Вызываются из HA как `esphome.panel_admin_<действие>`; имена заданы в `api.actions`
 (`device/device.yaml`).
 
 | Действие | Что делает |

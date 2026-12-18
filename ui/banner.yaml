@@ -182,7 +182,7 @@ script:
       - lambda: |-
           ESP_LOGW("banner", "show_banner: ui_ready=%d msg=[%s]", (int) id(ui_ready), message.c_str());
       - homeassistant.event:    # событие для автоматизаций HA
-          event: esphome.p4kalendar_banner
+          event: esphome.panel_admin_banner
           data:
             message: !lambda 'return message;'
       - if:
@@ -328,7 +328,7 @@ script:
               lambda: 'return id(modal_action) == "delete_dictor";'
             then:
               - homeassistant.event:
-                  event: esphome.p4kalendar_delete_dictor_event
+                  event: esphome.panel_admin_delete_dictor_event
                   data:
                     uid: !lambda 'return id(selected_dictor_uid);'
                     recurrence_id: !lambda 'return id(selected_dictor_recurrence_id);'
