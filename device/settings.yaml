@@ -255,6 +255,13 @@ switch:
             service: input_boolean.turn_off
             data:
               entity_id: input_boolean.panel_admin_debug
+  # Подробный лог: уведомления/события пишутся в лог только при включённом
+  # переключателе (см. ui/banner.yaml, device/audio.yaml). Локальная настройка.
+  - platform: lvgl
+    id: set_verbose_log
+    name: "Verbose Log"
+    widget: sw_verbose_log
+    restore_state: all
   - platform: lvgl
     id: set_auto_return
     name: "Auto Return Home"

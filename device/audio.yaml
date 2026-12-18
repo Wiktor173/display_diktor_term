@@ -14,7 +14,8 @@ media_player:
           id(dac_out).set_volume(0.75f * reg); // 0,75 = 0xBF = 0 дБ
     on_idle:                   # звук закончился — усилитель выключаем (нет фона в динамике)
       then:
-        - lambda: 'ESP_LOGW("audio", "media idle");'
+        - lambda: |-
+            if (id(set_verbose_log).state) ESP_LOGW("audio", "media idle");
     announcement_pipeline:
       speaker: speaker_out
     files:                   # все файлы 1,35 с, 16 кГц / моно / 16 бит

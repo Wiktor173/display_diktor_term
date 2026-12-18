@@ -180,7 +180,8 @@ script:
       summary: string
     then:
       - lambda: |-
-          ESP_LOGW("banner", "show_banner: ui_ready=%d msg=[%s]", (int) id(ui_ready), message.c_str());
+          if (id(set_verbose_log).state)   // подробный лог: уведомления пишутся только при включённом выключателе
+            ESP_LOGW("banner", "show_banner: ui_ready=%d msg=[%s]", (int) id(ui_ready), message.c_str());
       - homeassistant.event:    # событие для автоматизаций HA
           event: esphome.panel_admin_banner
           data:
