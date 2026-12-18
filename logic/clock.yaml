@@ -20,6 +20,7 @@ interval:
           // маленькие часы на вкладках без главных часов
           lv_label_set_text(id(lbl_time_settings), buf);
           lv_label_set_text(id(lbl_time_dictor), buf);
+          lv_label_set_text(id(lbl_time_service), buf);
           snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
           lv_label_set_text(id(lbl_date), buf);
           // обратный отсчёт: минуты с округлением вверх; «--:--», если события нет

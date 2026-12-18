@@ -38,6 +38,15 @@ script:
           id: cont_diag
           hidden: true
       - lvgl.widget.update:
+          id: cont_service
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_service_tv
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_service_music
+          hidden: true
+      - lvgl.widget.update:
           id: btn_tab_main
           state:
             checked: true
@@ -47,6 +56,10 @@ script:
             checked: false
       - lvgl.widget.update:
           id: btn_tab_settings
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_service
           state:
             checked: false
 
@@ -87,6 +100,15 @@ script:
           id: cont_diag
           hidden: true
       - lvgl.widget.update:
+          id: cont_service
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_service_tv
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_service_music
+          hidden: true
+      - lvgl.widget.update:
           id: btn_tab_main
           state:
             checked: false
@@ -96,6 +118,10 @@ script:
             checked: true
       - lvgl.widget.update:
           id: btn_tab_settings
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_service
           state:
             checked: false
 
@@ -126,6 +152,15 @@ script:
           id: cont_settings
           hidden: false
       - lvgl.widget.update:
+          id: cont_service
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_service_tv
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_service_music
+          hidden: true
+      - lvgl.widget.update:
           id: btn_tab_main
           state:
             checked: false
@@ -137,7 +172,136 @@ script:
           id: btn_tab_settings
           state:
             checked: true
+      - lvgl.widget.update:
+          id: btn_tab_service
+          state:
+            checked: false
       - script.execute: show_sub_sound
+
+  - id: show_tab_service
+    mode: restart
+    then:
+      - lambda: 'id(active_tab) = "service";'
+      - lambda: |-
+          lv_obj_t *c = id(cont_service);
+          lv_anim_delete(c, nullptr);
+          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
+          lv_anim_t a;
+          lv_anim_init(&a);
+          lv_anim_set_var(&a, c);
+          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
+          lv_anim_set_duration(&a, 80);
+          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
+            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
+          });
+          lv_anim_start(&a);
+      - lvgl.widget.update:
+          id: cont_main
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_dictor
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_settings
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_set_sound
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_set_screen
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_diag
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_service
+          hidden: false
+      - lvgl.widget.update:
+          id: cont_service_tv
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_service_music
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_tab_main
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_dictor
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_settings
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_tab_service
+          state:
+            checked: true
+      - script.execute: show_sub_service_tv
+
+  # Подвкладки «Сервиса»: порядок ТВ → Музыка.
+  - id: show_sub_service_tv
+    mode: restart
+    then:
+      - lambda: |-
+          lv_obj_t *c = id(cont_service_tv);
+          lv_anim_delete(c, nullptr);
+          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
+          lv_anim_t a;
+          lv_anim_init(&a);
+          lv_anim_set_var(&a, c);
+          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
+          lv_anim_set_duration(&a, 80);
+          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
+            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
+          });
+          lv_anim_start(&a);
+      - lvgl.widget.update:
+          id: cont_service_tv
+          hidden: false
+      - lvgl.widget.update:
+          id: cont_service_music
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_sub_service_tv
+          state:
+            checked: true
+      - lvgl.widget.update:
+          id: btn_sub_service_music
+          state:
+            checked: false
+
+  - id: show_sub_service_music
+    mode: restart
+    then:
+      - lambda: |-
+          lv_obj_t *c = id(cont_service_music);
+          lv_anim_delete(c, nullptr);
+          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
+          lv_anim_t a;
+          lv_anim_init(&a);
+          lv_anim_set_var(&a, c);
+          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
+          lv_anim_set_duration(&a, 80);
+          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
+            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
+          });
+          lv_anim_start(&a);
+      - lvgl.widget.update:
+          id: cont_service_tv
+          hidden: true
+      - lvgl.widget.update:
+          id: cont_service_music
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_sub_service_tv
+          state:
+            checked: false
+      - lvgl.widget.update:
+          id: btn_sub_service_music
+          state:
+            checked: true
 
   # Подвкладки «Настроек»: порядок Звук → Экран → Диагностика.
   - id: show_sub_sound

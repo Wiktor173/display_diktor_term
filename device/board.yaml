@@ -13,6 +13,11 @@ esp32:
       loop_task_stack_size: 16384  # LVGL + медиа требуют больший стек главного цикла
       enable_ota_rollback: true     # автооткат прошивки при неудачном OTA
       compiler_optimization: PERF   # оптимизация под скорость (-O2), как у Tessera
+      # Флеш-драйвер по факту generic (чужой vendor-драйвер не нужен): без
+      # этого ESPHome линкует вендорские драйверы, а на старте пишет WARNING
+      # «Set flash_chip: generic … to save IRAM». Явный generic убирает
+      # предупреждение и лишний IRAM.
+      flash_chip: generic
     sdkconfig_options:
       CONFIG_LV_DRAW_SW_ASM_RISCV_V: "y"   # SIMD-блендинг LVGL (RVV)
 

@@ -1,9 +1,12 @@
-# Режимы экрана: тема, поворот, ночной режим, ожидание, авто-возврат
+# Режимы экрана: тема, поворот, сон (blackout/ожидание), авто-возврат
 #
 # Всё состояние — в entity (switch/select/number, restore в NVS);
 # здесь только применение. Логика опрашивается раз в секунду:
 #   - первая секунда после ui_ready — применить сохранённую тему и поворот;
-#   - переходы ночной/дневной яркости и режима ожидания;
+#   - ночной режим сам включает сон (штатная задержка), даже если тумблер
+#     «Режим ожидания» выключен; при выключении — возвращает его и будит экран;
+#   - яркость сна: «Ночной режим» + режим работы устройства → backlight off
+#     (полностью), иначе — «Яркость ожидания»;
 #   - авто-возврат на «Главную» по бездействию.
 
 script:
@@ -151,10 +154,6 @@ interval:
       - lambda: |-
           if (!id(ui_ready)) return;
 
-          // "HH:MM" -> минуты от полуночи
-          auto hm = [](const std::string &s) {
-            return atoi(s.substr(0, 2).c_str()) * 60 + atoi(s.substr(3, 2).c_str());
-          };
           // "30 секунд" / "5 минут" -> секунды
           auto secs = [](const std::string &s) {
             int v = atoi(s.c_str());
@@ -177,65 +176,73 @@ interval:
             id(lvgl_ui).set_rotation(id(set_screen_flip).state ? 270 : 90);
           }
 
-          // ---- желаемая яркость: ожидание > ночь > день ----
-          float desired = id(set_brightness).state / 100.0f;
+          // Мастер-регулятор яркости (значение из NVS; NaN — 100 %).
+          // Итог = мастер × регулятор (0–100 %); числа на панели — регуляторы.
+          const float master_bri = isnan(id(max_brightness).state) ? 100.0f
+                                                                    : id(max_brightness).state;
+          auto bri_pct = [master_bri](float regulator) {
+            return regulator * master_bri / 100.0f;
+          };
 
-          ESPTime now;
-          bool valid = false;
-          if (id(ha_time).now().is_valid()) { now = id(ha_time).now(); valid = true; }
-          else if (id(rtc_chip).now().is_valid()) { now = id(rtc_chip).now(); valid = true; }
-
-          bool in_night = false;
-          if (valid && id(set_night_mode).state) {
-            const int mins = now.hour * 60 + now.minute;
-            const int s0 = hm(id(set_night_start).current_option());
-            const int s1 = hm(id(set_night_end).current_option());
-            in_night = (s0 <= s1) ? (mins >= s0 && mins < s1)
-                                  : (mins >= s0 || mins < s1);  // окно через полночь
-            // «Яркость ночи» — свечение в СНЕ; бодрствование (тап, события)
-            // идёт на обычной «Яркости», иначе пробуждение незаметно.
-          }
-
-          id(awake_brightness) = desired;   // норма до применения затемнения ожидания
-
-          // Ночной режим принудительно включает «Режим ожидания» (прежнее
-          // значение восстанавливается утром); таймер сна — штатный
-          // («Задержка режима ожидания»). Яркость сна ночью — «Яркость ночи».
+          // ---- ночной режим сам включает сон (как в 1.1.5–1.1.7) ----
+          // Включили ночной режим при выключенном «Режиме ожидания» —
+          // запоминаем это и включаем сон; при выключении возвращаем тумблер
+          // и будим экран на задержку ожидания.
+          const bool night_on = id(set_night_mode).state;
           static bool was_night = false;
-          if (in_night && !was_night) {
-            // наступила ночь: включаем режим сна, если он был выключен
+          if (!night_on && !was_night && id(night_forced_sleep)) {
+            // после перезагрузки ночной режим уже выключен — вернуть тумблер
+            id(night_forced_sleep) = false;
+            id(set_standby_mode).turn_off();
+          } else if (night_on && !was_night) {
             if (!id(set_standby_mode).state) {
               id(night_forced_sleep) = true;
               id(set_standby_mode).turn_on();
             }
-          } else if (!in_night && was_night) {
-            // утро: восстанавливаем «Режим ожидания» до включения ночи
+          } else if (!night_on && was_night) {
             if (id(night_forced_sleep)) {
               id(night_forced_sleep) = false;
               id(set_standby_mode).turn_off();
             }
-            // и выводим экран из сна на задержку ожидания
             const uint32_t until = millis() +
                 (uint32_t) secs(id(set_standby_delay).current_option()) * 1000u;
             if (until > id(event_awake_until)) id(event_awake_until) = until;
           }
-          was_night = in_night;
+          was_night = night_on;
+
+          // ---- желаемая яркость: сон > бодрствование ----
+          float desired = bri_pct(id(set_brightness).state) / 100.0f;
+
+          id(awake_brightness) = desired;   // норма до применения затемнения ожидания
 
           // в ожидание не уходим, пока событие держит экран разбужённым (wake_screen)
           const bool standby = id(set_standby_mode).state &&
               idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000) &&
               millis() >= id(event_awake_until);
-          if (standby) desired = in_night ? id(set_night_brightness).state / 100.0f
-                                         : id(set_standby_brightness).state / 100.0f;
+          if (standby) {
+            // «Ночной режим» + режим работы устройства (switch_power_music) —
+            // blackout: подсветка выключается полностью; тап/событие будят на
+            // «Яркость». Иначе в сне — «Яркость ожидания».
+            const bool blackout = id(set_night_mode).state && id(bs_ha_power_music).state;
+            desired = blackout ? 0.0f
+                               : bri_pct(id(set_standby_brightness).state) / 100.0f;
+          }
           id(standby_active) = standby;
 
           static float applied = -1.0f;
           if (fabsf(desired - applied) > 0.001f) {
             applied = desired;
-            auto call = id(panel_backlight).turn_on();
-            call.set_brightness(desired);
-            call.set_transition_length(0);
-            call.perform();
+            if (desired <= 0.001f) {
+              // blackout — подсветка полностью (ESPHome 2026.12: turn_off() возвращает LightCall — нужен perform())
+              auto call = id(panel_backlight).turn_off();
+              call.set_transition_length(0);
+              call.perform();
+            } else {
+              auto call = id(panel_backlight).turn_on();
+              call.set_brightness(desired);
+              call.set_transition_length(0);
+              call.perform();
+            }
           }
 
           // ---- авто-возврат на «Главную» ----

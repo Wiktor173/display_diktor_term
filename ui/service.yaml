@@ -1,0 +1,133 @@
+# Вкладка «Сервис» — подвкладки «ТВ» и «Музыка»
+#
+# Шапка (логотип, заголовок, часы) общая с «Настройками»;
+# содержимое подвкладок — в контейнерах cont_service_tv / cont_service_music.
+# Пока это заглушки: наполнение (управление ТВ и музыкой) добавим позже.
+
+lvgl:
+  widgets:
+    # ------------------------- Вкладка «СЕРВИС» ----------------------------
+    - obj:
+        id: cont_service
+        x: 0
+        y: 0
+        width: 1280
+        height: 728
+        styles: style_screen
+        scrollable: false
+        clickable: false
+        hidden: true
+        widgets:
+          # Логотип Aeroterms
+          - image:
+              id: img_logo_service
+              x: 24
+              y: 20
+              width: 188
+              height: 57
+              src: logo_aeroterms
+          - label:
+              id: lbl_service_title
+              x: 240
+              y: 20
+              width: 800
+              height: 70
+              text_font: font_48
+              styles: style_text
+              text_align: center
+              text: "Сервис"
+          # Маленькие часы (правый верхний угол)
+          - label:
+              id: lbl_time_service
+              x: 1000
+              y: 20
+              width: 256
+              height: 57
+              text_font: font_48
+              text_color: $color_logo   # цвет логотипа
+              text_align: right
+              long_mode: dot
+              text: "--:--"
+          # -------- Подвкладки: ТВ → Музыка --------
+          - button:
+              id: btn_sub_service_tv
+              x: 320
+              y: 104
+              width: 320
+              height: 64
+              styles: style_tab
+              checked:
+                styles: style_tab_checked
+              widgets:
+                - label:
+                    align: LV_ALIGN_CENTER
+                    text_font: font_28
+                    text_align: center
+                    long_mode: wrap
+                    text: "ТВ"
+              on_click:
+                then:
+                  - script.execute: show_sub_service_tv
+          - button:
+              id: btn_sub_service_music
+              x: 640
+              y: 104
+              width: 320
+              height: 64
+              styles: style_tab
+              checked:
+                styles: style_tab_checked
+              widgets:
+                - label:
+                    align: LV_ALIGN_CENTER
+                    text_font: font_28
+                    text_align: center
+                    long_mode: wrap
+                    text: "МУЗЫКА"
+              on_click:
+                then:
+                  - script.execute: show_sub_service_music
+
+          # ------------------- Подвкладка «ТВ» (заглушка) ---------------------
+          - obj:
+              id: cont_service_tv
+              x: 0
+              y: 176
+              width: 1280
+              height: 552
+              styles: style_screen
+              scrollable: false
+              clickable: true
+              hidden: true
+              widgets:
+                - label:
+                    x: 24
+                    y: 232
+                    width: 1232
+                    height: 60
+                    text_font: font_36
+                    styles: style_text
+                    text_align: center
+                    text: "Раздел в разработке"
+
+          # ------------------- Подвкладка «МУЗЫКА» (заглушка) ----------------
+          - obj:
+              id: cont_service_music
+              x: 0
+              y: 176
+              width: 1280
+              height: 552
+              styles: style_screen
+              scrollable: false
+              clickable: true
+              hidden: true
+              widgets:
+                - label:
+                    x: 24
+                    y: 232
+                    width: 1232
+                    height: 60
+                    text_font: font_36
+                    styles: style_text
+                    text_align: center
+                    text: "Раздел в разработке"

@@ -18,9 +18,9 @@ esphome:
             id: rtc_chip
         - media_player.unmute:      # снять мьют принудительно — состояние в NVS бывает stale
             id: media_out
-        - media_player.volume_set:  # громкость по сохранённому значению (по умолчанию 50 %)
+        - media_player.volume_set:  # громкость = мастер × регулятор (по умолчанию 50 %)
             id: media_out
-            volume: !lambda "return id(set_volume_mic).state / 100.0f;"
+            volume: !lambda "return id(set_volume_mic).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;"
         - lvgl.label.update:        # синхронизация подписей с восстановленными значениями
             id: lbl_vol_mic_val
             text: !lambda "return to_string((int) id(set_volume_mic).state);"
@@ -36,9 +36,6 @@ esphome:
         - lvgl.label.update:
             id: lbl_bri_val
             text: !lambda "return to_string((int) id(set_brightness).state);"
-        - lvgl.label.update:
-            id: lbl_night_bri_val
-            text: !lambda "return to_string((int) id(set_night_brightness).state);"
         - lvgl.label.update:
             id: lbl_standby_bri_val
             text: !lambda "return to_string((int) id(set_standby_brightness).state);"

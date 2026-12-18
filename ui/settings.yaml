@@ -146,7 +146,7 @@ lvgl:
                 - label:
                     id: lbl_standby_on_caption
                     x: 24
-                    y: 824
+                    y: 584
                     width: 800
                     height: 52
                     text_font: font_36
@@ -156,7 +156,7 @@ lvgl:
                 - label:
                     id: lbl_nav_header
                     x: 24
-                    y: 1064
+                    y: 824
                     width: 1232
                     height: 42
                     text_font: font_36
@@ -291,216 +291,9 @@ lvgl:
                     knob:
                       styles: style_knob
                 - label:
-                    id: lbl_night_start_caption
-                    x: 24
-                    y: 504
-                    width: 800
-                    height: 52
-                    text_font: font_36
-                    styles: style_text
-                    text_align: left
-                    text: "Начало"
-                - dropdown:
-                    id: roller_night_start
-                    x: 840
-                    y: 500
-                    width: 400
-                    height: 56
-                    options:
-                      - "00:00"
-                      - "00:30"
-                      - "01:00"
-                      - "01:30"
-                      - "02:00"
-                      - "02:30"
-                      - "03:00"
-                      - "03:30"
-                      - "04:00"
-                      - "04:30"
-                      - "05:00"
-                      - "05:30"
-                      - "06:00"
-                      - "06:30"
-                      - "07:00"
-                      - "07:30"
-                      - "08:00"
-                      - "08:30"
-                      - "09:00"
-                      - "09:30"
-                      - "10:00"
-                      - "10:30"
-                      - "11:00"
-                      - "11:30"
-                      - "12:00"
-                      - "12:30"
-                      - "13:00"
-                      - "13:30"
-                      - "14:00"
-                      - "14:30"
-                      - "15:00"
-                      - "15:30"
-                      - "16:00"
-                      - "16:30"
-                      - "17:00"
-                      - "17:30"
-                      - "18:00"
-                      - "18:30"
-                      - "19:00"
-                      - "19:30"
-                      - "20:00"
-                      - "20:30"
-                      - "21:00"
-                      - "21:30"
-                      - "22:00"
-                      - "22:30"
-                      - "23:00"
-                      - "23:30"
-                    selected_index: 44      # 22:00
-                    text_font: font_28
-                    styles:
-                      - style_surface
-                      - style_text
-                    radius: 12
-                    border_width: 2
-                    text_align: center
-                - label:
-                    id: lbl_night_end_caption
-                    x: 24
-                    y: 584
-                    width: 800
-                    height: 52
-                    text_font: font_36
-                    styles: style_text
-                    text_align: left
-                    text: "Окончание"
-                - dropdown:
-                    id: roller_night_end
-                    x: 840
-                    y: 580
-                    width: 400
-                    height: 56
-                    options:
-                      - "00:00"
-                      - "00:30"
-                      - "01:00"
-                      - "01:30"
-                      - "02:00"
-                      - "02:30"
-                      - "03:00"
-                      - "03:30"
-                      - "04:00"
-                      - "04:30"
-                      - "05:00"
-                      - "05:30"
-                      - "06:00"
-                      - "06:30"
-                      - "07:00"
-                      - "07:30"
-                      - "08:00"
-                      - "08:30"
-                      - "09:00"
-                      - "09:30"
-                      - "10:00"
-                      - "10:30"
-                      - "11:00"
-                      - "11:30"
-                      - "12:00"
-                      - "12:30"
-                      - "13:00"
-                      - "13:30"
-                      - "14:00"
-                      - "14:30"
-                      - "15:00"
-                      - "15:30"
-                      - "16:00"
-                      - "16:30"
-                      - "17:00"
-                      - "17:30"
-                      - "18:00"
-                      - "18:30"
-                      - "19:00"
-                      - "19:30"
-                      - "20:00"
-                      - "20:30"
-                      - "21:00"
-                      - "21:30"
-                      - "22:00"
-                      - "22:30"
-                      - "23:00"
-                      - "23:30"
-                    selected_index: 14      # 07:00
-                    text_font: font_28
-                    styles:
-                      - style_surface
-                      - style_text
-                    radius: 12
-                    border_width: 2
-                    text_align: center
-                - label:
-                    id: lbl_night_bri_caption
-                    x: 24
-                    y: 664
-                    width: 800
-                    height: 52
-                    text_font: font_36
-                    styles: style_text
-                    text_align: left
-                    text: "Яркость ночи"
-                - button:
-                    id: btn_night_bri_minus
-                    x: 1000
-                    y: 664
-                    width: 64
-                    height: 52
-                    styles: style_surface
-                    pad_all: 0
-                    widgets:
-                      - label:
-                          align: LV_ALIGN_CENTER
-                          text_font: font_36
-                          styles: style_accent
-                          text_align: center
-                          text: "-"
-                    on_click:
-                      then:
-                        - number.decrement:
-                            id: set_night_brightness
-                            cycle: false
-                - label:
-                    id: lbl_night_bri_val
-                    x: 1070
-                    y: 664
-                    width: 96
-                    height: 52
-                    pad_top: 9
-                    text_font: font_28
-                    styles: style_accent
-                    text_align: center
-                    text: "20"
-                - button:
-                    id: btn_night_bri_plus
-                    x: 1174
-                    y: 664
-                    width: 64
-                    height: 52
-                    styles: style_surface
-                    pad_all: 0
-                    widgets:
-                      - label:
-                          align: LV_ALIGN_CENTER
-                          text_font: font_36
-                          styles: style_accent
-                          text_align: center
-                          text: "+"
-                    on_click:
-                      then:
-                        - number.increment:
-                            id: set_night_brightness
-                            cycle: false
-                - label:
                     id: lbl_standby_header
                     x: 24
-                    y: 744
+                    y: 504
                     width: 1232
                     height: 42
                     text_font: font_36
@@ -510,7 +303,7 @@ lvgl:
                 - switch:
                     id: sw_standby
                     x: 1060
-                    y: 828
+                    y: 588
                     width: 110
                     height: 44
                     styles: style_sw_off
@@ -521,7 +314,7 @@ lvgl:
                 - label:
                     id: lbl_standby_delay_caption
                     x: 24
-                    y: 904
+                    y: 664
                     width: 800
                     height: 52
                     text_font: font_36
@@ -531,7 +324,7 @@ lvgl:
                 - dropdown:
                     id: dd_standby_delay
                     x: 840
-                    y: 900
+                    y: 660
                     width: 400
                     height: 56
                     options:
@@ -550,7 +343,7 @@ lvgl:
                 - label:
                     id: lbl_standby_bri_caption
                     x: 24
-                    y: 984
+                    y: 744
                     width: 800
                     height: 52
                     text_font: font_36
@@ -560,7 +353,7 @@ lvgl:
                 - button:
                     id: btn_standby_bri_minus
                     x: 1000
-                    y: 984
+                    y: 744
                     width: 64
                     height: 52
                     styles: style_surface
@@ -580,7 +373,7 @@ lvgl:
                 - label:
                     id: lbl_standby_bri_val
                     x: 1070
-                    y: 984
+                    y: 744
                     width: 96
                     height: 52
                     pad_top: 9
@@ -591,7 +384,7 @@ lvgl:
                 - button:
                     id: btn_standby_bri_plus
                     x: 1174
-                    y: 984
+                    y: 744
                     width: 64
                     height: 52
                     styles: style_surface
@@ -611,7 +404,7 @@ lvgl:
                 - label:
                     id: lbl_autoret_caption
                     x: 24
-                    y: 1144
+                    y: 904
                     width: 800
                     height: 52
                     text_font: font_36
@@ -621,7 +414,7 @@ lvgl:
                 - switch:
                     id: sw_auto_return
                     x: 1060
-                    y: 1148
+                    y: 908
                     width: 110
                     height: 44
                     styles: style_sw_off
@@ -632,7 +425,7 @@ lvgl:
                 - label:
                     id: lbl_autoret_delay_caption
                     x: 24
-                    y: 1224
+                    y: 984
                     width: 800
                     height: 52
                     text_font: font_36
@@ -642,7 +435,7 @@ lvgl:
                 - dropdown:
                     id: dd_auto_return_delay
                     x: 840
-                    y: 1220
+                    y: 980
                     width: 400
                     height: 56
                     options:
@@ -780,9 +573,9 @@ lvgl:
                     height: 50
                     options:
                       - "0,5 минуты"
-                      - "1 минута"
-                      - "2 минуты"
-                      - "5 минут"
+                      - "1,5 минуты"
+                      - "2,5 минуты"
+                      - "5,5 минут"
                     selected_index: 0
                     text_font: font_28
                     styles: [style_surface, style_text]
@@ -1034,9 +827,9 @@ lvgl:
                     height: 50
                     options:
                       - "0,5 минуты"
-                      - "1 минута"
-                      - "2 минуты"
-                      - "5 минут"
+                      - "1,5 минуты"
+                      - "2,5 минуты"
+                      - "5,5 минут"
                     selected_index: 0
                     text_font: font_28
                     styles: [style_surface, style_text]

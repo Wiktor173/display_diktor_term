@@ -17,6 +17,7 @@ packages:
   ui_main: !include ui/main.yaml
   ui_settings: !include ui/settings.yaml
   ui_dictor: !include ui/dictor.yaml
+  ui_service: !include ui/service.yaml
   ui_diag: !include ui/diag.yaml
   ui_tabbar: !include ui/tabbar.yaml
   ui_banner: !include ui/banner.yaml

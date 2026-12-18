@@ -49,7 +49,7 @@ script:
           then:
             - script.execute:
                 id: play_soon
-                volume: !lambda 'return id(set_soon_volume_mic).state / 100.0f;'
+                volume: !lambda 'return id(set_soon_volume_mic).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
                 choice: !lambda 'return id(set_soon_melody_mic).current_option();'
 
   - id: play_soon_dictor         # предсигнал календаря «Диктор»
@@ -61,7 +61,7 @@ script:
           then:
             - script.execute:
                 id: play_soon
-                volume: !lambda 'return id(set_soon_volume_dictor).state / 100.0f;'
+                volume: !lambda 'return id(set_soon_volume_dictor).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
                 choice: !lambda 'return id(set_soon_melody_dictor).current_option();'
 
   - id: preview_soon_melody_mic
@@ -73,7 +73,7 @@ script:
           then:
             - script.execute:
                 id: play_soon
-                volume: !lambda 'return id(set_soon_volume_mic).state / 100.0f;'
+                volume: !lambda 'return id(set_soon_volume_mic).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
                 choice: !lambda 'return id(set_soon_melody_mic).current_option();'
 
   - id: preview_soon_melody_dictor
@@ -85,7 +85,7 @@ script:
           then:
             - script.execute:
                 id: play_soon
-                volume: !lambda 'return id(set_soon_volume_dictor).state / 100.0f;'
+                volume: !lambda 'return id(set_soon_volume_dictor).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
                 choice: !lambda 'return id(set_soon_melody_dictor).current_option();'
 
   # Общая мелодия: выбор приходит параметром (какой календарь зовёт).
@@ -186,7 +186,7 @@ script:
     then:
       - media_player.volume_set:
           id: media_out
-          volume: !lambda 'return id(set_volume_mic).state / 100.0f;'
+          volume: !lambda 'return id(set_volume_mic).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
       - script.execute:
           id: play_melody
           option: !lambda 'return id(set_melody).current_option();'
@@ -196,7 +196,7 @@ script:
     then:
       - media_player.volume_set:
           id: media_out
-          volume: !lambda 'return id(set_volume_dictor).state / 100.0f;'
+          volume: !lambda 'return id(set_volume_dictor).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
       - script.execute:
           id: play_melody
           option: !lambda 'return id(set_dictor_melody).current_option();'

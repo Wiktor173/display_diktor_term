@@ -1,4 +1,4 @@
-# Основная навигация: «Микрофон» → «Диктор» → «Настройки»
+# Основная навигация: «Микрофон» → «Диктор» → «Настройки» → «Сервис»
 
 lvgl:
   widgets:
@@ -6,7 +6,7 @@ lvgl:
         id: btn_tab_main
         x: 0
         y: 728
-        width: 426
+        width: 320
         height: 72
         styles: style_tab
         checked:
@@ -24,9 +24,9 @@ lvgl:
 
     - button:
         id: btn_tab_dictor
-        x: 426
+        x: 320
         y: 728
-        width: 427
+        width: 320
         height: 72
         styles: style_tab
         checked:
@@ -44,9 +44,9 @@ lvgl:
 
     - button:
         id: btn_tab_settings
-        x: 853
+        x: 640
         y: 728
-        width: 427
+        width: 320
         height: 72
         styles: style_tab
         checked:
@@ -61,3 +61,23 @@ lvgl:
         on_click:
           then:
             - script.execute: show_tab_settings
+
+    - button:
+        id: btn_tab_service
+        x: 960
+        y: 728
+        width: 320
+        height: 72
+        styles: style_tab
+        checked:
+          styles: style_tab_checked
+        widgets:
+          - label:
+              align: LV_ALIGN_CENTER
+              text_font: font_36
+              text_align: center
+              long_mode: wrap
+              text: "СЕРВИС"
+        on_click:
+          then:
+            - script.execute: show_tab_service

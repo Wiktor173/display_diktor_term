@@ -62,8 +62,14 @@ esphome upload p4-kalendar.yaml --device COM5
 
 ### Требования к инструментам
 
-- ESPHome — не старее `min_version` в `device/device.yaml` (сейчас 2026.12.0).
+- ESPHome — не старее `min_version` в `device/device.yaml` (сейчас 2026.12.0);
+  по требованию пользователя всегда предпринимается попытка собрать на
+  **последней доступной версии** ESPHome (текущая сборка — 2026.12.1),
+  версия указывается в чате при сборке и прошивке.
 - ESP-IDF — `framework.version` в `device/board.yaml` зафиксирован на 6.1.1.
+  Там же `advanced.flash_chip: generic`: плата использует generic-драйвер
+  флеша, явный выбор убирает предупреждение ESPHome `Set flash_chip: generic`
+  при старте и лишние вендорские драйверы из сборки (экономия IRAM).
 
 Если ESPHome установлен в окружении со встроенным Python (embeddable), который
 игнорирует `PYTHONPATH` (так устроен toolchain в AutoClaw), сборка падает на проверке
