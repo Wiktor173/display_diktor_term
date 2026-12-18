@@ -9,7 +9,7 @@ substitutions:
   name: panel-admin
   friendly_name: Панель администратора
   # 2.0.0 — переименование проекта: TERM.P4Panel / panel-admin / panel_admin_*
-  version: "2.0.0"           # 2.0.0 — «Панель администратора» (было «Панель администратора»)
+  version: "2.0.1"           # 2.0.1 — убраны устаревшие WARN-логи усилителя
   timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
 
   # Сущности Home Assistant, из которых панель читает данные

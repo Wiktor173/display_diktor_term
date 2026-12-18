@@ -381,15 +381,9 @@ switch:
     turn_on_action:
       - media_player.unmute:
           id: media_out
-      - logger.log:
-          level: WARN
-          format: "Усилитель: unmute (щелчок NS4150B подавляется только аппаратно)"
     turn_off_action:
       - media_player.mute:
           id: media_out
-      - logger.log:
-          level: WARN
-          format: "Усилитель: mute (щелчок NS4150B подавляется только аппаратно)"
   - platform: restart
     name: "Restart"
     id: sw_restart
