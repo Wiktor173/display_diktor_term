@@ -2,7 +2,7 @@
 
 sensor:
   - platform: wifi_signal
-    name: "Wi-Fi Signal"
+    name: "Wifi Signal"
     id: wifi_rssi
     update_interval: 30s       # уровень сигнала в дБм, обновление раз в 30 с
   - platform: uptime
@@ -10,7 +10,7 @@ sensor:
     id: uptime_s
     update_interval: 60s
   - platform: internal_temperature
-    name: "CPU Temperature"
+    name: "Cpu Temp"
     id: cpu_temp
     update_interval: 30s
   # ---- Диагностика: память, стек, loop time (только сущности в HA, на экран не выводятся) ----
@@ -60,10 +60,10 @@ text_sensor:
       name: "IP Address"
       id: ti_ip
     ssid:
-      name: "Wi-Fi SSID"
+      name: "Wifi SSID"
       id: ti_ssid
     bssid:
-      name: "Wi-Fi BSSID"
+      name: "Wifi BSSID"
       id: ti_bssid
     mac_address:
       name: "MAC Address"
@@ -116,7 +116,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_0
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_0
     internal: true
     on_value:
@@ -127,7 +127,7 @@ text_sensor:
             payload: !lambda "return x;"
   - platform: homeassistant
     id: ti_dictor_event_1
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_1
     internal: true
     on_value:
@@ -138,7 +138,7 @@ text_sensor:
             payload: !lambda "return x;"
   - platform: homeassistant
     id: ti_dictor_event_2
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_2
     internal: true
     on_value:
@@ -149,7 +149,7 @@ text_sensor:
             payload: !lambda "return x;"
   - platform: homeassistant
     id: ti_dictor_event_3
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_3
     internal: true
     on_value:
@@ -160,7 +160,7 @@ text_sensor:
             payload: !lambda "return x;"
   - platform: homeassistant
     id: ti_dictor_event_4
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_4
     internal: true
     on_value:
@@ -171,7 +171,7 @@ text_sensor:
             payload: !lambda "return x;"
   - platform: homeassistant
     id: ti_dictor_event_5
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_5
     internal: true
     on_value:
@@ -182,7 +182,7 @@ text_sensor:
             payload: !lambda "return x;"
   - platform: homeassistant
     id: ti_dictor_event_6
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_6
     internal: true
     on_value:
@@ -193,7 +193,7 @@ text_sensor:
             payload: !lambda "return x;"
   - platform: homeassistant
     id: ti_dictor_event_7
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_7
     internal: true
     on_value:
@@ -205,7 +205,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_8
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_8
     internal: true
     on_value:
@@ -217,7 +217,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_9
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_9
     internal: true
     on_value:
@@ -229,7 +229,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_10
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_10
     internal: true
     on_value:
@@ -241,7 +241,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_11
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_11
     internal: true
     on_value:
@@ -253,7 +253,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_12
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_12
     internal: true
     on_value:
@@ -265,7 +265,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_13
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_13
     internal: true
     on_value:
@@ -277,7 +277,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_14
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_14
     internal: true
     on_value:
@@ -289,7 +289,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_15
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_15
     internal: true
     on_value:
@@ -301,7 +301,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_16
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_16
     internal: true
     on_value:
@@ -313,7 +313,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_17
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_17
     internal: true
     on_value:
@@ -325,7 +325,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_18
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_18
     internal: true
     on_value:
@@ -337,7 +337,7 @@ text_sensor:
 
   - platform: homeassistant
     id: ti_dictor_event_19
-    entity_id: sensor.dictor_schedule
+    entity_id: sensor.panel_admin_dictor_schedule
     attribute: event_19
     internal: true
     on_value:
@@ -356,7 +356,7 @@ binary_sensor:
   # тумблере «Диагностика» (см. set_debug в settings.yaml).
   - platform: homeassistant
     id: bs_ha_debug
-    entity_id: input_boolean.switch_debug
+    entity_id: input_boolean.panel_admin_debug
     on_press:
       then:
         - lambda: 'id(set_debug).publish_state(true);'

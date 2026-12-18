@@ -6,7 +6,7 @@ esphome:
   name_add_mac_suffix: false
   min_version: "2026.12.0"   # требуемая минимальная версия ESPHome (beta-канал); старее — config не пройдёт
   project:
-    name: "Microphone.P4-Kalendar"
+    name: "TERM.P4Panel"
     version: "${version}"
   on_boot:
     - priority: 700.0        # включить усилитель NS4150B (PA_CTRL=GPIO20, R86 10K держит его выключенным)
@@ -58,9 +58,9 @@ api:                         # API с шифрованием (ключ в secret
     key: !secret api_encryption_key
   reboot_timeout: 15min        # тихий ребут при потере связи с HA
   max_connections: 5           # ограничение одновременных клиентов API
-  actions:                   # действия, которые HA вызывает как esphome.p4_kalendar_*
+  actions:                   # действия, которые HA вызывает как esphome.panel_admin_*
     # В HA имя сервиса = esphome.<имя_устройства>_<action>, поэтому action
-    # задаётся БЕЗ префикса p4_kalendar: esphome.p4_kalendar_say_event_soon.
+    # задаётся БЕЗ префикса panel_admin: esphome.panel_admin_say_event_soon.
     - action: say_event_soon
       then:
         - script.execute: play_soon_mic

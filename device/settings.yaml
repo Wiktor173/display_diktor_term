@@ -2,7 +2,7 @@
 
 number:
   # Мастер-регуляторы яркости и громкости (0–100 %, шаг 5).
-  # Виджета на экране нет — задаются только из HA (number.p4_kalendar_*),
+  # Виджета на экране нет — задаются только из HA (number.panel_admin_*),
   # состояние сохраняется в NVS (restore_value). Итог = мастер × регулятор:
   # при снижении мастера значения регуляторов на панели не меняются.
   - platform: template
@@ -31,7 +31,7 @@ number:
   # template number сохраняет состояние в NVS и остаётся доступен в HA.
   - platform: template
     id: set_volume_mic
-    name: "Microphone Volume"
+    name: "Main Vol Mic"
     min_value: 0
     max_value: 100
     step: 1
@@ -48,7 +48,7 @@ number:
             volume: !lambda "return x * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;"
   - platform: template
     id: set_volume_dictor
-    name: "Dictor Volume"
+    name: "Main Vol Dictor"
     min_value: 0
     max_value: 100
     step: 1
@@ -65,7 +65,7 @@ number:
             volume: !lambda "return x * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;"
   - platform: template
     id: set_brightness
-    name: "Set Brightness"
+    name: "Brightness"
     min_value: 30
     max_value: 100
     step: 1
@@ -90,7 +90,7 @@ number:
   # Громкость предсигнала — отдельная для каждого календаря.
   - platform: template
     id: set_soon_volume_mic
-    name: "Microphone Prealarm Volume"
+    name: "Beep Vol Mic"
     min_value: 0
     max_value: 100
     step: 1
@@ -104,7 +104,7 @@ number:
             text: !lambda "return to_string((int) x);"
   - platform: template
     id: set_soon_volume_dictor
-    name: "Dictor Prealarm Volume"
+    name: "Beep Vol Dictor"
     min_value: 0
     max_value: 100
     step: 1
@@ -136,7 +136,7 @@ number:
 select:
   - platform: lvgl
     id: set_melody
-    name: "Melody"
+    name: "Main Melody Mic"
     widget: dd_melody
     restore_value: true
     on_value:
@@ -145,7 +145,7 @@ select:
 
   - platform: lvgl
     id: set_dictor_melody
-    name: "Dictor Melody"
+    name: "Main Melody Dictor"
     widget: dd_dictor_melody
     restore_value: true
     on_value:
@@ -154,17 +154,17 @@ select:
 
   - platform: lvgl
     id: set_soon_time_mic
-    name: "Microphone Prealarm Time"
+    name: "Beep Time Mic"
     widget: dd_soon_time_mic
     restore_value: true
   - platform: lvgl
     id: set_soon_time_dictor
-    name: "Dictor Prealarm Time"
+    name: "Beep Time Dictor"
     widget: dd_soon_time_dictor
     restore_value: true
   - platform: lvgl
     id: set_soon_melody_mic
-    name: "Microphone Prealarm Melody"
+    name: "Beep Melody Mic"
     widget: dd_soon_melody_mic
     restore_value: true
     on_value:
@@ -172,7 +172,7 @@ select:
         - script.execute: preview_soon_melody_mic
   - platform: lvgl
     id: set_soon_melody_dictor
-    name: "Dictor Prealarm Melody"
+    name: "Beep Melody Dictor"
     widget: dd_soon_melody_dictor
     restore_value: true
     on_value:
@@ -236,7 +236,7 @@ switch:
     widget: sw_standby
     restore_state: all
   # Debug-режим: тумблер на «Диагностике». Состояние приходит из HA
-  # (input_boolean.switch_debug, см. bs_ha_debug в sensors.yaml),
+  # (input_boolean.panel_admin_debug, см. bs_ha_debug в sensors.yaml),
   # переключение идёт в HA сервисом input_boolean.turn_on/off.
   - platform: lvgl
     id: set_debug
@@ -248,13 +248,13 @@ switch:
         - homeassistant.service:
             service: input_boolean.turn_on
             data:
-              entity_id: input_boolean.switch_debug
+              entity_id: input_boolean.panel_admin_debug
     on_turn_off:
       then:
         - homeassistant.service:
             service: input_boolean.turn_off
             data:
-              entity_id: input_boolean.switch_debug
+              entity_id: input_boolean.panel_admin_debug
   - platform: lvgl
     id: set_auto_return
     name: "Auto Return Home"
@@ -263,25 +263,25 @@ switch:
   # Независимые переключатели сигналов для каждого календаря.
   - platform: lvgl
     id: set_soon_enabled_mic
-    name: "Microphone Prealarm Enabled"
+    name: "Beep Mic"
     widget: sw_soon_mic
     initial_state: true
     restore_state: all
   - platform: lvgl
     id: set_main_enabled_mic
-    name: "Microphone Main Signal Enabled"
+    name: "Main Signal Mic"
     widget: sw_main_mic
     initial_state: true
     restore_state: all
   - platform: lvgl
     id: set_soon_enabled_dictor
-    name: "Dictor Prealarm Enabled"
+    name: "Beep Dictor"
     widget: sw_soon_dictor
     initial_state: true
     restore_state: all
   - platform: lvgl
     id: set_main_enabled_dictor
-    name: "Dictor Main Signal Enabled"
+    name: "Main Signal Dictor"
     widget: sw_main_dictor
     initial_state: true
     restore_state: all
