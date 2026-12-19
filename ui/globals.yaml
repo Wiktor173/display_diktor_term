@@ -5,6 +5,15 @@ globals:
     type: bool
     initial_value: "false"
     restore_value: no
+  # Диагностика Ф-017: длительность кадра LVGL (ui/lvgl.yaml)
+  - id: draw_t0
+    type: uint32_t
+    initial_value: '0'
+    restore_value: no
+  - id: draw_active
+    type: bool
+    initial_value: "false"
+    restore_value: no
   # Текущая вкладка — для авто-возврата на главную (logic/modes.yaml)
   - id: active_tab
     type: std::string
@@ -50,6 +59,24 @@ globals:
     initial_value: '""'
     restore_value: no
   - id: selected_dictor_summary
+    type: std::string
+    initial_value: '""'
+    restore_value: no
+  # Ф-018/Ф-019: описание, время и ссылка на файл выбранного события — для
+  # переноса в «Микрофон» и прослушивания.
+  - id: selected_dictor_description
+    type: std::string
+    initial_value: '""'
+    restore_value: no
+  - id: selected_dictor_start
+    type: std::string
+    initial_value: '""'
+    restore_value: no
+  - id: selected_dictor_end
+    type: std::string
+    initial_value: '""'
+    restore_value: no
+  - id: selected_dictor_location
     type: std::string
     initial_value: '""'
     restore_value: no

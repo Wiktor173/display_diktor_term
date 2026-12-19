@@ -209,6 +209,48 @@ script:
       - delay: !lambda 'return ms;'
       - output.turn_off: pa_ctrl
 
+  # Ф-019: прослушивание MP3-файла события диктора (поле location события).
+  # В location — ссылка вида http://127.0.0.1:8123/local/...; для панели берётся
+  # путь /local/... и дополняется адресом сервера из substitution ${ha_url}.
+  - id: play_event_file
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: "return id(ui_ready) && !id(selected_dictor_location).empty();"
+          then:
+            - output.turn_on: pa_ctrl    # усилитель — на время прослушивания (выключают СТОП/on_idle)
+            - media_player.volume_set:   # итог = мастер × «Громкость файла»
+                id: media_out
+                volume: !lambda 'return id(set_volume_file).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+            - media_player.play_media:
+                id: media_out
+                media_url: !lambda |-
+                  std::string u = id(selected_dictor_location);
+                  size_t p = u.find("/local/");
+                  if (p == std::string::npos) return std::string("");
+                  return std::string("${ha_url}") + u.substr(p);
+            - lambda: 'id(modal_action) = "playing";'
+            - lvgl.label.update:
+                id: lbl_modal_listen
+                text: "СТОП"
+          else:
+            - script.execute:
+                id: show_modal_info
+                title: "Прослушивание"
+                message: "К событию не прикреплён файл."
+
+  - id: stop_event_file         # Ф-019: остановить прослушивание (кнопка «СТОП»)
+    mode: single
+    then:
+      - media_player.stop:
+          id: media_out
+      - output.turn_off: pa_ctrl
+      - lambda: 'if (id(modal_action) == "playing") id(modal_action) = "ask_delete";'
+      - lvgl.label.update:
+          id: lbl_modal_listen
+          text: "ПРОСЛУШАТЬ"
+
 # -----------------------------------------------------------------------------
 # Настройки: см. device/settings.yaml — громкости, яркость, мелодии
 # -----------------------------------------------------------------------------

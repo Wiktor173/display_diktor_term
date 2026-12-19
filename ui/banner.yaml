@@ -167,6 +167,50 @@ lvgl:
                       on_click:
                         then:
                           - script.execute: confirm_modal
+                  # Ф-019: прослушивание MP3-файла события диктора
+                  - button:
+                      id: btn_modal_listen
+                      x: 10
+                      y: 428
+                      width: 220
+                      height: 64
+                      styles: style_surface
+                      border_width: 0
+                      pad_all: 0
+                      hidden: true
+                      widgets:
+                        - label:
+                            id: lbl_modal_listen
+                            align: LV_ALIGN_CENTER
+                            text_font: font_28
+                            styles: style_text
+                            text_align: center
+                            text: "ПРОСЛУШАТЬ"
+                      on_click:
+                        then:
+                          - script.execute: listen_toggle
+                  # Ф-018: перенос события диктора в календарь «Микрофон»
+                  - button:
+                      id: btn_modal_move
+                      x: 240
+                      y: 428
+                      width: 220
+                      height: 64
+                      styles: style_accent_bg
+                      border_width: 0
+                      pad_all: 0
+                      hidden: true
+                      widgets:
+                        - label:
+                            id: lbl_modal_move
+                            align: LV_ALIGN_CENTER
+                            text_font: font_28
+                            text_color: 0xFFFFFF
+                            text_align: center
+                            text: "В МИКРОФОН"
+                      on_click:
+                        then:
+                          - script.execute: confirm_modal
 
 # -----------------------------------------------------------------------------
 # Скрипты модалок, уведомления и подсветки
@@ -236,6 +280,12 @@ script:
           id: btn_modal_delete
           hidden: true
       - lvgl.widget.update:
+          id: btn_modal_listen
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_move
+          hidden: true
+      - lvgl.widget.update:
           id: modal_overlay
           hidden: false
 
@@ -243,6 +293,7 @@ script:
     mode: restart
     then:
       - lambda: 'id(modal_action) = "restart";'
+      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 230);'   # пара кнопок «ОТМЕНА | ПОДТВЕРДИТЬ»
       - lvgl.label.update:
           id: lbl_modal_title
           text: "Перезагрузка"
@@ -268,6 +319,12 @@ script:
           id: btn_modal_delete
           hidden: true
       - lvgl.widget.update:
+          id: btn_modal_listen
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_move
+          hidden: true
+      - lvgl.widget.update:
           id: modal_overlay
           hidden: false
 
@@ -275,6 +332,7 @@ script:
     mode: restart
     then:
       - lambda: 'id(modal_action) = "delete_dictor";'
+      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 230);'   # пара кнопок «ОТМЕНА | ДА, УДАЛИТЬ»
       - lvgl.label.update:
           id: lbl_modal_title
           text: "Удалить событие?"
@@ -301,12 +359,63 @@ script:
           id: btn_modal_delete
           hidden: false
       - lvgl.widget.update:
+          id: btn_modal_listen
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_move
+          hidden: true
+      - lvgl.widget.update:
+          id: modal_overlay
+          hidden: false
+
+  - id: show_move_confirm         # Ф-018: шаг 2 переноса события диктора в «Микрофон»
+    mode: restart
+    then:
+      - lambda: 'id(modal_action) = "move_dictor";'
+      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 230);'   # пара кнопок «ОТМЕНА | ДА, ПЕРЕНЕСТИ»
+      - lvgl.label.update:
+          id: lbl_modal_title
+          text: "Перенести в микрофон?"
+      - lvgl.label.update:
+          id: lbl_modal_body
+          text: !lambda |-
+            return id(selected_dictor_summary) + "\n\nСобытие перейдёт в расписание микрофона; ссылка на файл не переносится.";
+      - lvgl.label.update:
+          id: lbl_modal_cancel
+          text: "ОТМЕНА"
+      - lvgl.label.update:
+          id: lbl_modal_confirm
+          text: "ДА, ПЕРЕНЕСТИ"
+      - lvgl.widget.update:
+          id: btn_modal_ok
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_cancel
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_modal_confirm
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_modal_delete
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_listen
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_move
+          hidden: true
+      - lvgl.widget.update:
           id: modal_overlay
           hidden: false
 
   - id: close_modal
     mode: restart
     then:
+      - if:                       # Ф-019: закрытие окна останавливает прослушивание
+          condition:
+            lambda: 'return id(modal_action) == "playing";'
+          then:
+            - script.execute: stop_event_file
       - lvgl.widget.update:
           id: modal_overlay
           hidden: true
@@ -335,6 +444,34 @@ script:
                     recurrence_id: !lambda 'return id(selected_dictor_recurrence_id);'
                     summary: !lambda 'return id(selected_dictor_summary);'
               - script.execute: close_modal
+          - if:                   # Ф-018: шаг 1 — показать подтверждение переноса
+              lambda: 'return id(modal_action) == "ask_move";'
+            then:
+              - script.execute: show_move_confirm
+          - if:                   # Ф-018: шаг 2 — перенести событие в «Микрофон»
+              lambda: 'return id(modal_action) == "move_dictor";'
+            then:
+              - homeassistant.event:
+                  event: esphome.panel_admin_move_dictor_event
+                  data:
+                    uid: !lambda 'return id(selected_dictor_uid);'
+                    recurrence_id: !lambda 'return id(selected_dictor_recurrence_id);'
+                    summary: !lambda 'return id(selected_dictor_summary);'
+                    description: !lambda 'return id(selected_dictor_description);'
+                    start_datetime: !lambda 'return id(selected_dictor_start);'
+                    end_datetime: !lambda 'return id(selected_dictor_end);'
+              - script.execute: close_modal
+
+  - id: listen_toggle            # Ф-019: «ПРОСЛУШАТЬ» ↔ «СТОП»
+    mode: restart
+    then:
+      - choose:
+          - if:
+              lambda: 'return id(modal_action) == "playing";'
+            then:
+              - script.execute: stop_event_file
+          - else:
+              - script.execute: play_event_file
 
   - id: blink_backlight        # четыре «дыхания» подсветкой (как ALERT_BLINKS)
     mode: single

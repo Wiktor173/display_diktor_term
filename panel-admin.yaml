@@ -9,8 +9,9 @@ substitutions:
   name: panel-admin
   friendly_name: Панель администратора
   # 2.0.0 — переименование проекта: TERM.P4Panel / panel-admin / panel_admin_*
-  version: "2.0.4"           # 2.0.4 — blackout в ожидании при выключенном режиме работы (switch_power_music OFF)
+  version: "2.0.8"           # 2.0.8 — «В микрофон» + «Прослушать» в модалке диктора, «Громкость файла» (Ф-018/Ф-019)
   timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
+  ha_url: "http://192.168.3.58:8123"   # базовый адрес HA для файлов /local/ (прослушивание, Ф-019)
 
   # Сущности Home Assistant, из которых панель читает данные
   ev_entity_start: sensor.panel_admin_event_start

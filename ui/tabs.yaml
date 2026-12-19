@@ -4,6 +4,8 @@ script:
   - id: show_tab_main
     mode: restart
     then:
+      - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_tab_main");
       - lambda: 'id(active_tab) = "main";'
       # Плавное проявление: затухание содержимого за 150 мс вместо резкой смены
       - lambda: |-
@@ -66,6 +68,8 @@ script:
   - id: show_tab_dictor
     mode: restart
     then:
+      - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_tab_dictor");
       - lambda: 'id(active_tab) = "dictor";'
       - lambda: 'lv_obj_scroll_to_y(id(cont_dictor_list), 0, LV_ANIM_OFF);'   # всегда с начала списка
       - lambda: |-
@@ -128,6 +132,8 @@ script:
   - id: show_tab_settings
     mode: restart
     then:
+      - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_tab_settings");
       - lambda: 'id(active_tab) = "settings";'
       - lambda: |-
           lv_obj_t *c = id(cont_settings);
@@ -181,6 +187,8 @@ script:
   - id: show_tab_service
     mode: restart
     then:
+      - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_tab_service");
       - lambda: 'id(active_tab) = "service";'
       - lambda: |-
           lv_obj_t *c = id(cont_service);
@@ -245,6 +253,8 @@ script:
     mode: restart
     then:
       - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_service_tv");
+      - lambda: |-
           lv_obj_t *c = id(cont_service_tv);
           lv_anim_delete(c, nullptr);
           lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
@@ -275,6 +285,8 @@ script:
   - id: show_sub_service_music
     mode: restart
     then:
+      - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_service_music");
       - lambda: |-
           lv_obj_t *c = id(cont_service_music);
           lv_anim_delete(c, nullptr);
@@ -307,6 +319,8 @@ script:
   - id: show_sub_sound
     mode: restart
     then:
+      - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_sound");
       - lambda: 'lv_obj_scroll_to_y(id(cont_set_sound), 0, LV_ANIM_OFF);'   # всегда с начала
       - lambda: |-
           lv_obj_t *c = id(cont_set_sound);
@@ -346,6 +360,8 @@ script:
   - id: show_sub_screen
     mode: restart
     then:
+      - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_screen");
       - lambda: 'lv_obj_scroll_to_y(id(cont_set_screen), 0, LV_ANIM_OFF);'  # всегда с начала
       - lambda: |-
           lv_obj_t *c = id(cont_set_screen);
@@ -385,6 +401,8 @@ script:
   - id: show_sub_diag
     mode: restart
     then:
+      - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_diag");
       - lambda: |-
           lv_obj_t *c = id(cont_diag);
           lv_anim_delete(c, nullptr);

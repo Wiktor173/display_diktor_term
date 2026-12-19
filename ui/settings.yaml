@@ -976,3 +976,73 @@ lvgl:
                     radius: 10
                     border_width: 2
                     text_align: center
+                # --------------------- ФАЙЛЫ СОБЫТИЙ (Ф-019) --------------------
+                - label:
+                    id: lbl_file_header
+                    x: 24
+                    y: 1292
+                    width: 1232
+                    height: 42
+                    text_font: font_36
+                    styles: style_accent
+                    text_align: center
+                    text: "ФАЙЛЫ СОБЫТИЙ"
+                - label:
+                    x: 24
+                    y: 1372
+                    width: 800
+                    height: 48
+                    text_font: font_36
+                    styles: style_text
+                    text: "Громкость файла"
+                - button:
+                    id: btn_vol_file_minus
+                    x: 1000
+                    y: 1372
+                    width: 64
+                    height: 48
+                    styles: style_surface
+                    pad_all: 0
+                    widgets:
+                      - label:
+                          align: LV_ALIGN_CENTER
+                          text_font: font_36
+                          styles: style_accent
+                          text_align: center
+                          text: "-"
+                    on_click:
+                      then:
+                        - number.decrement:
+                            id: set_volume_file
+                            cycle: false
+                - label:
+                    id: lbl_vol_file_val
+                    x: 1070
+                    y: 1372
+                    width: 96
+                    height: 48
+                    pad_top: 7
+                    text_font: font_28
+                    styles: style_accent
+                    text_align: center
+                    text: "50"
+                - button:
+                    id: btn_vol_file_plus
+                    x: 1174
+                    y: 1372
+                    width: 64
+                    height: 48
+                    styles: style_surface
+                    pad_all: 0
+                    widgets:
+                      - label:
+                          align: LV_ALIGN_CENTER
+                          text_font: font_36
+                          styles: style_accent
+                          text_align: center
+                          text: "+"
+                    on_click:
+                      then:
+                        - number.increment:
+                            id: set_volume_file
+                            cycle: false

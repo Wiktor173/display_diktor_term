@@ -15,6 +15,8 @@ script:
   - id: theme_light
     mode: restart
     then:
+      - lambda: |-
+          if (id(ui_ready) && id(set_verbose_log).state) ESP_LOGW("ui", "theme_light");
       - if:
           condition:
             lambda: "return id(ui_ready);"
@@ -72,6 +74,8 @@ script:
   - id: theme_dark
     mode: restart
     then:
+      - lambda: |-
+          if (id(ui_ready) && id(set_verbose_log).state) ESP_LOGW("ui", "theme_dark");
       - if:
           condition:
             lambda: "return id(ui_ready);"
@@ -134,6 +138,8 @@ script:
           condition:
             lambda: 'return id(standby_active);'
           then:
+            - lambda: |-
+                if (id(set_verbose_log).state) ESP_LOGW("ui", "wake_screen_touch: wake from standby");
             # сбросить счётчик бездействия LVGL — интервал не вернёт сон обратно
             - lambda: |-
                 if (lv_display_t *d = lv_display_get_default()) lv_display_trigger_activity(d);
@@ -151,6 +157,7 @@ script:
       seconds: int
     then:
       - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "wake_screen(%d): standby=%d", seconds, (int) id(standby_active));
           // не сокращаем уже открытое окно (баннер 30 с + короткий бип 10 с)
           const uint32_t until = millis() + (uint32_t) seconds * 1000u;
           if (until > id(event_awake_until)) id(event_awake_until) = until;
@@ -249,6 +256,7 @@ interval:
 
           static float applied = -1.0f;
           if (fabsf(desired - applied) > 0.001f) {
+            if (id(set_verbose_log).state) ESP_LOGW("modes", "backlight %.3f -> %.3f (standby=%d)", applied, desired, (int) standby);
             applied = desired;
             if (desired <= 0.001f) {
               // blackout — подсветка полностью (ESPHome 2026.12: turn_off() возвращает LightCall — нужен perform())

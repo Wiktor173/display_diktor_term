@@ -39,6 +39,9 @@ esphome:
         - lvgl.label.update:
             id: lbl_standby_bri_val
             text: !lambda "return to_string((int) id(set_standby_brightness).state);"
+        - lvgl.label.update:
+            id: lbl_vol_file_val
+            text: !lambda "return to_string((int) id(set_volume_file).state);"
     - priority: -150.0       # плавный ramp громкости DAC — смена громкости на ходу без щелчка
       then:
         - lambda: |-

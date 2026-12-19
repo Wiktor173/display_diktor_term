@@ -771,10 +771,18 @@ script:
           id(selected_dictor_uid).clear();
           id(selected_dictor_recurrence_id).clear();
           id(selected_dictor_summary).clear();
+          id(selected_dictor_description).clear();
+          id(selected_dictor_start).clear();
+          id(selected_dictor_end).clear();
+          id(selected_dictor_location).clear();
           json::parse_json(raw, [&](JsonObject root) -> bool {
             id(selected_dictor_uid) = root["uid"].as<std::string>();
             id(selected_dictor_recurrence_id) = root["recurrence_id"].as<std::string>();
             id(selected_dictor_summary) = root["summary"].as<std::string>();
+            id(selected_dictor_description) = root["description"].as<std::string>();
+            id(selected_dictor_start) = root["start_datetime"].as<std::string>();
+            id(selected_dictor_end) = root["end"].as<std::string>();
+            id(selected_dictor_location) = root["location"].as<std::string>();
             for (char &c : id(selected_dictor_summary)) {
               if (c == '\r' || c == '\n' || c == '\t') c = ' ';
             }
@@ -818,13 +826,18 @@ script:
             if (description.empty()) description = id(selected_dictor_summary);
             if (description.empty()) description = "Описание отсутствует";
             return description;
-      - lambda: 'id(modal_action) = "ask_delete";'
+      - lambda: |-
+          id(modal_action) = "ask_delete";
+          lv_obj_set_x(id(btn_modal_cancel), 700);   // 4 кнопки: ПРОСЛУШАТЬ | В МИКРОФОН | УДАЛИТЬ | ОК
       - lvgl.label.update:
           id: lbl_modal_cancel
           text: "ОК"
       - lvgl.label.update:
           id: lbl_modal_delete
           text: "УДАЛИТЬ"
+      - lvgl.label.update:
+          id: lbl_modal_listen
+          text: "ПРОСЛУШАТЬ"
       - lvgl.widget.update:
           id: btn_modal_ok
           hidden: true
@@ -836,6 +849,12 @@ script:
           hidden: true
       - lvgl.widget.update:
           id: btn_modal_delete
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_modal_listen
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_modal_move
           hidden: false
       - lvgl.widget.update:
           id: modal_overlay

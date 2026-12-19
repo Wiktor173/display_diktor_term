@@ -116,6 +116,22 @@ number:
         - lvgl.label.update:
             id: lbl_soon_dictor_val
             text: !lambda "return to_string((int) x);"
+  # Громкость файла — прослушивание MP3-файла события диктора (Ф-019);
+  # итог = мастер × регулятор / 10000, применяется при старте прослушивания.
+  - platform: template
+    id: set_volume_file
+    name: "File Volume"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 50
+    restore_value: true
+    optimistic: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_vol_file_val
+            text: !lambda "return to_string((int) x);"
   # Яркость ожидания (применяется логикой modes.yaml; ночной blackout — без
   # собственной яркости: экран гаснет полностью).
   - platform: template
