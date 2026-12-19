@@ -404,7 +404,7 @@ script:
             - lvgl.label.update:
                 id: lbl_modal_body
                 text: !lambda |-
-                  return id(selected_dictor_summary) + "\n\nСобытие перейдёт в расписание микрофона; ссылка на файл не переносится.";
+                  return id(selected_dictor_summary) + "\n\nСобытие перенесётся в расписание \"Микрофон\", из расписания \"Диктор\" событие удалится.";
             - lvgl.label.update:
                 id: lbl_modal_cancel
                 text: "ОТМЕНА"
@@ -440,7 +440,7 @@ script:
             - script.execute:
                 id: show_modal_info
                 title: "Перенос невозможен"
-                message: "Перенос доступен только не ближе 15 минут до начала события."
+                message: "Осталось меньше 15 минут, только удаление."
 
   - id: close_modal
     mode: restart

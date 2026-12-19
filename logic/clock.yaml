@@ -12,18 +12,28 @@ interval:
           else if (id(rtc_chip).now().is_valid()) { now = id(rtc_chip).now(); valid = true; }
           if (!valid) return;
           static const char *DAYS[] = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};
-          const int dow = (now.day_of_week + 6) % 7;  // Пн = 0
+          // ESPHome ESPTime::day_of_week: 1 = Вс, 2 = Пн, …, 7 = Сб (tm_wday + 1) → Пн = 0
+          const int dow = (now.day_of_week + 5) % 7;  // Пн = 0, Вс = 6
           char buf[80];
-          // часы и дата: «12:34» и «Чт, 12.12.2026»
+          // Ф-017: текст ставим, только если он изменился (часы — раз в минуту, дата — раз в сутки),
+          // иначе lv_label_set_text каждый раз инвалидирует область и даёт 37-мс кадр каждую секунду
+          static char time_txt[8] = "";
           snprintf(buf, sizeof(buf), "%02d:%02d", now.hour, now.minute);
-          lv_label_set_text(id(lbl_time), buf);
-          // маленькие часы на вкладках без главных часов
-          lv_label_set_text(id(lbl_time_microphone), buf);
-          lv_label_set_text(id(lbl_time_settings), buf);
-          lv_label_set_text(id(lbl_time_dictor), buf);
-          lv_label_set_text(id(lbl_time_service), buf);
+          if (strcmp(buf, time_txt) != 0) {
+            strlcpy(time_txt, buf, sizeof(time_txt));
+            lv_label_set_text(id(lbl_time), buf);
+            // маленькие часы на вкладках без главных часов
+            lv_label_set_text(id(lbl_time_microphone), buf);
+            lv_label_set_text(id(lbl_time_settings), buf);
+            lv_label_set_text(id(lbl_time_dictor), buf);
+            lv_label_set_text(id(lbl_time_service), buf);
+          }
+          static char date_txt[40] = "";
           snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
-          lv_label_set_text(id(lbl_date), buf);
+          if (strcmp(buf, date_txt) != 0) {
+            strlcpy(date_txt, buf, sizeof(date_txt));
+            lv_label_set_text(id(lbl_date), buf);
+          }
           // значки статуса на «Главной»: Wi-Fi (есть RSSI) и HA (флаг подключения)
           static bool wifi_was = false;
           static bool ha_was = false;
