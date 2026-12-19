@@ -206,6 +206,12 @@ select:
     name: "Auto Return Delay"
     widget: dd_auto_return_delay
     restore_value: true
+  # Страница авто-возврата: «Главная» / «Микрофон» / «Диктор» (logic/modes.yaml)
+  - platform: lvgl
+    id: set_auto_return_page
+    name: "Auto Return Page"
+    widget: dd_auto_return_page
+    restore_value: true
 
 switch:
   # Переключатели подвкладки «Экран». Состояние сохраняется (restore_state),

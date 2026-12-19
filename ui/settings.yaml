@@ -410,7 +410,7 @@ lvgl:
                     text_font: font_36
                     styles: style_text
                     text_align: left
-                    text: "Авто-возврат на главную"
+                    text: "Авто-возврат"
                 - switch:
                     id: sw_auto_return
                     x: 1060
@@ -423,7 +423,7 @@ lvgl:
                     knob:
                       styles: style_knob
                 - label:
-                    id: lbl_autoret_delay_caption
+                    id: lbl_autoret_page_caption
                     x: 24
                     y: 984
                     width: 800
@@ -431,11 +431,39 @@ lvgl:
                     text_font: font_36
                     styles: style_text
                     text_align: left
-                    text: "Задержка"
+                    text: "Страница возврата"
+                - dropdown:
+                    id: dd_auto_return_page
+                    x: 840
+                    y: 980
+                    width: 400
+                    height: 56
+                    options:
+                      - "Главная"
+                      - "Микрофон"
+                      - "Диктор"
+                    selected_index: 0
+                    text_font: font_28
+                    styles:
+                      - style_surface
+                      - style_text
+                    radius: 12
+                    border_width: 2
+                    text_align: center
+                - label:
+                    id: lbl_autoret_delay_caption
+                    x: 24
+                    y: 1064
+                    width: 800
+                    height: 52
+                    text_font: font_36
+                    styles: style_text
+                    text_align: left
+                    text: "Задержка возврата"
                 - dropdown:
                     id: dd_auto_return_delay
                     x: 840
-                    y: 980
+                    y: 1060
                     width: 400
                     height: 56
                     options:

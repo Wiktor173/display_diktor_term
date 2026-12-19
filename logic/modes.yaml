@@ -7,7 +7,8 @@
 #     «Режим ожидания» выключен; при выключении — возвращает его и будит экран;
 #   - яркость сна: «Ночной режим» + режим работы устройства → backlight off
 #     (полностью), иначе — «Яркость ожидания»;
-#   - авто-возврат на «Главную» по бездействию.
+#   - авто-возврат на выбранную страницу («Главная»/«Микрофон»/«Диктор»)
+#     по бездействию.
 
 script:
   # Светлая тема (вызывается переключателем и при старте, если он включён).
@@ -272,8 +273,11 @@ interval:
             }
           }
 
-          // ---- авто-возврат на «Главную» ----
-          if (id(set_auto_return).state && id(active_tab) != "home" &&
+          // ---- авто-возврат на выбранную страницу ----
+          if (id(set_auto_return).state &&
               idle_over((uint32_t) secs(id(set_auto_return_delay).current_option()) * 1000)) {
-            id(show_tab_home).execute();
+            const std::string ret = id(set_auto_return_page).current_option();
+            const std::string target = ret == "Микрофон" ? "microphone"
+                                     : ret == "Диктор"    ? "dictor" : "home";
+            if (id(active_tab) != target) id(show_page).execute(target);
           }
