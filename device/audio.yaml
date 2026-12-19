@@ -20,6 +20,9 @@ media_player:
             condition:
               lambda: 'return id(modal_action) == "playing";'
             then:
+              - lambda: |-
+                  if (id(set_verbose_log).state)
+                    ESP_LOGW("audio", "file playback finished (on_idle)");
               - output.turn_off: pa_ctrl
               - lambda: 'id(modal_action) = "ask_delete";'
               - lvgl.label.update:

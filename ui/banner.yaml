@@ -166,6 +166,9 @@ lvgl:
                             text: "УДАЛИТЬ"
                       on_click:
                         then:
+                          # Режим задаётся кнопкой явно — диспетчер confirm_modal
+                          # не должен полагаться на состояние модалки (2.0.9).
+                          - lambda: 'id(modal_action) = "ask_delete";'
                           - script.execute: confirm_modal
                   # Ф-019: прослушивание MP3-файла события диктора
                   - button:
@@ -210,6 +213,9 @@ lvgl:
                             text: "В МИКРОФОН"
                       on_click:
                         then:
+                          # Явный режим «ask_move»: кнопка всегда ведёт только
+                          # к вопросу «Перенести в микрофон?» (2.0.9, защита).
+                          - lambda: 'id(modal_action) = "ask_move";'
                           - script.execute: confirm_modal
 
 # -----------------------------------------------------------------------------
@@ -424,6 +430,9 @@ script:
   - id: confirm_modal
     mode: restart
     then:
+      - lambda: |-
+          if (id(set_verbose_log).state)   // подробный лог: какой режим подтверждения
+            ESP_LOGW("banner", "confirm_modal: action=[%s]", id(modal_action).c_str());
       - choose:
           - if:
               lambda: 'return id(modal_action) == "restart";'
@@ -433,10 +442,17 @@ script:
           - if:
               lambda: 'return id(modal_action) == "ask_delete";'
             then:
+              - lambda: |-
+                  if (id(set_verbose_log).state)
+                    ESP_LOGW("banner", "confirm_modal: -> show_delete_confirm [%s]", id(selected_dictor_summary).c_str());
               - script.execute: show_delete_confirm
           - if:
               lambda: 'return id(modal_action) == "delete_dictor";'
             then:
+              - lambda: |-
+                  if (id(modal_action) == "delete_dictor" && id(set_verbose_log).state)
+                    ESP_LOGW("banner", "delete_dictor: uid=[%s] summary=[%s] -> esphome.panel_admin_delete_dictor_event",
+                             id(selected_dictor_uid).c_str(), id(selected_dictor_summary).c_str());
               - homeassistant.event:
                   event: esphome.panel_admin_delete_dictor_event
                   data:
@@ -447,10 +463,18 @@ script:
           - if:                   # Ф-018: шаг 1 — показать подтверждение переноса
               lambda: 'return id(modal_action) == "ask_move";'
             then:
+              - lambda: |-
+                  if (id(set_verbose_log).state)
+                    ESP_LOGW("banner", "confirm_modal: -> show_move_confirm [%s]", id(selected_dictor_summary).c_str());
               - script.execute: show_move_confirm
           - if:                   # Ф-018: шаг 2 — перенести событие в «Микрофон»
               lambda: 'return id(modal_action) == "move_dictor";'
             then:
+              - lambda: |-
+                  if (id(set_verbose_log).state)
+                    ESP_LOGW("banner", "move_dictor: uid=[%s] summary=[%s] start=[%s] end=[%s] -> esphome.panel_admin_move_dictor_event",
+                             id(selected_dictor_uid).c_str(), id(selected_dictor_summary).c_str(),
+                             id(selected_dictor_start).c_str(), id(selected_dictor_end).c_str());
               - homeassistant.event:
                   event: esphome.panel_admin_move_dictor_event
                   data:

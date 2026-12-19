@@ -788,6 +788,11 @@ script:
             }
             return true;
           });
+      - lambda: |-
+          if (id(set_verbose_log).state)   // Ф-018/Ф-019: подробный лог выбранного события
+            ESP_LOGW("ui", "event_info: idx=%d uid=[%s] loc=[%s] start=[%s] end=[%s]",
+                     index, id(selected_dictor_uid).c_str(), id(selected_dictor_location).c_str(),
+                     id(selected_dictor_start).c_str(), id(selected_dictor_end).c_str());
       - lvgl.label.update:
           id: lbl_modal_title
           text: !lambda 'return id(selected_dictor_summary);'

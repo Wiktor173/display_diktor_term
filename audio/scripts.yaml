@@ -219,6 +219,16 @@ script:
           condition:
             lambda: "return id(ui_ready) && !id(selected_dictor_location).empty();"
           then:
+            - lambda: |-
+                if (id(set_verbose_log).state) {   // Ф-019: подробный лог прослушивания
+                  std::string u = id(selected_dictor_location);
+                  size_t p = u.find("/local/");
+                  ESP_LOGW("audio", "play_event_file: loc=[%s] url=[%s] vol_file=%.0f master=%.0f",
+                           u.c_str(),
+                           (p == std::string::npos ? std::string("<нет /local/>")
+                                                   : std::string("${ha_url}") + u.substr(p)).c_str(),
+                           id(set_volume_file).state, id(max_volume).state);
+                }
             - output.turn_on: pa_ctrl    # усилитель — на время прослушивания (выключают СТОП/on_idle)
             - media_player.volume_set:   # итог = мастер × «Громкость файла»
                 id: media_out
@@ -235,6 +245,10 @@ script:
                 id: lbl_modal_listen
                 text: "СТОП"
           else:
+            - lambda: |-
+                if (id(set_verbose_log).state)
+                  ESP_LOGW("audio", "play_event_file: нет файла (ui_ready=%d loc_len=%d)",
+                           (int) id(ui_ready), (int) id(selected_dictor_location).size());
             - script.execute:
                 id: show_modal_info
                 title: "Прослушивание"
@@ -243,6 +257,9 @@ script:
   - id: stop_event_file         # Ф-019: остановить прослушивание (кнопка «СТОП»)
     mode: single
     then:
+      - lambda: |-
+          if (id(set_verbose_log).state)
+            ESP_LOGW("audio", "stop_event_file: loc=[%s]", id(selected_dictor_location).c_str());
       - media_player.stop:
           id: media_out
       - output.turn_off: pa_ctrl
