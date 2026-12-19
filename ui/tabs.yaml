@@ -7,20 +7,9 @@ script:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_tab_main");
       - lambda: 'id(active_tab) = "main";'
-      # Плавное проявление: затухание содержимого за 150 мс вместо резкой смены
-      - lambda: |-
-          lv_obj_t *c = id(cont_main);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+      # Переключение мгновенное, без анимации прозрачности: при затухании от 0
+      # на доли секунды виден только фон экрана (вспышка, Ф-017)
+      - lambda: 'lv_obj_set_style_opa(id(cont_main), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_main
           hidden: false
@@ -72,19 +61,9 @@ script:
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_tab_dictor");
       - lambda: 'id(active_tab) = "dictor";'
       - lambda: 'lv_obj_scroll_to_y(id(cont_dictor_list), 0, LV_ANIM_OFF);'   # всегда с начала списка
-      - lambda: |-
-          lv_obj_t *c = id(cont_dictor);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+      # Переключение мгновенное, без анимации прозрачности: при затухании от 0
+      # на доли секунды виден только фон экрана (вспышка, Ф-017)
+      - lambda: 'lv_obj_set_style_opa(id(cont_dictor), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_main
           hidden: true
@@ -135,19 +114,9 @@ script:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_tab_settings");
       - lambda: 'id(active_tab) = "settings";'
-      - lambda: |-
-          lv_obj_t *c = id(cont_settings);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+      # Переключение мгновенное, без анимации прозрачности: при затухании от 0
+      # на доли секунды виден только фон экрана (вспышка, Ф-017)
+      - lambda: 'lv_obj_set_style_opa(id(cont_settings), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_main
           hidden: true
@@ -190,19 +159,9 @@ script:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_tab_service");
       - lambda: 'id(active_tab) = "service";'
-      - lambda: |-
-          lv_obj_t *c = id(cont_service);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+      # Переключение мгновенное, без анимации прозрачности: при затухании от 0
+      # на доли секунды виден только фон экрана (вспышка, Ф-017)
+      - lambda: 'lv_obj_set_style_opa(id(cont_service), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_main
           hidden: true
@@ -254,19 +213,9 @@ script:
     then:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_service_tv");
-      - lambda: |-
-          lv_obj_t *c = id(cont_service_tv);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+      # Переключение мгновенное, без анимации прозрачности: при затухании от 0
+      # на доли секунды виден только фон экрана (вспышка, Ф-017)
+      - lambda: 'lv_obj_set_style_opa(id(cont_service_tv), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_service_tv
           hidden: false
@@ -287,19 +236,9 @@ script:
     then:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_service_music");
-      - lambda: |-
-          lv_obj_t *c = id(cont_service_music);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+      # Переключение мгновенное, без анимации прозрачности: при затухании от 0
+      # на доли секунды виден только фон экрана (вспышка, Ф-017)
+      - lambda: 'lv_obj_set_style_opa(id(cont_service_music), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_service_tv
           hidden: true
@@ -322,19 +261,9 @@ script:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_sound");
       - lambda: 'lv_obj_scroll_to_y(id(cont_set_sound), 0, LV_ANIM_OFF);'   # всегда с начала
-      - lambda: |-
-          lv_obj_t *c = id(cont_set_sound);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+      # Переключение мгновенное, без анимации прозрачности: при затухании от 0
+      # на доли секунды виден только фон экрана (вспышка, Ф-017)
+      - lambda: 'lv_obj_set_style_opa(id(cont_set_sound), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_set_sound
           hidden: false
@@ -363,19 +292,9 @@ script:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_screen");
       - lambda: 'lv_obj_scroll_to_y(id(cont_set_screen), 0, LV_ANIM_OFF);'  # всегда с начала
-      - lambda: |-
-          lv_obj_t *c = id(cont_set_screen);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+      # Переключение мгновенное, без анимации прозрачности: при затухании от 0
+      # на доли секунды виден только фон экрана (вспышка, Ф-017)
+      - lambda: 'lv_obj_set_style_opa(id(cont_set_screen), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_set_sound
           hidden: true
@@ -403,19 +322,9 @@ script:
     then:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_diag");
-      - lambda: |-
-          lv_obj_t *c = id(cont_diag);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+      # Переключение мгновенное, без анимации прозрачности: при затухании от 0
+      # на доли секунды виден только фон экрана (вспышка, Ф-017)
+      - lambda: 'lv_obj_set_style_opa(id(cont_diag), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_set_sound
           hidden: true
