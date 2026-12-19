@@ -199,6 +199,7 @@ interval:
             if (id(set_dark_theme).state) id(theme_dark).execute();
             else id(theme_light).execute();
             id(lvgl_ui).set_rotation(id(set_screen_flip).state ? 270 : 90);
+            id(init_event_lists).execute();   // строки списков создаются один раз
           }
 
           // Мастер-регулятор яркости (значение из NVS; NaN — 100 %).
@@ -272,7 +273,7 @@ interval:
           }
 
           // ---- авто-возврат на «Главную» ----
-          if (id(set_auto_return).state && id(active_tab) != "main" &&
+          if (id(set_auto_return).state && id(active_tab) != "home" &&
               idle_over((uint32_t) secs(id(set_auto_return_delay).current_option()) * 1000)) {
-            id(show_tab_main).execute();
+            id(show_tab_home).execute();
           }

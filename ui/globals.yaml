@@ -14,10 +14,15 @@ globals:
     type: bool
     initial_value: "false"
     restore_value: no
-  # Текущая вкладка — для авто-возврата на главную (logic/modes.yaml)
+  # Текущая вкладка — для авто-возврата на «Главную» (logic/modes.yaml)
   - id: active_tab
     type: std::string
-    initial_value: '"main"'
+    initial_value: '"home"'
+    restore_value: no
+  # Признак подключения Home Assistant (значок HA на «Главной»)
+  - id: ha_connected
+    type: bool
+    initial_value: "false"
     restore_value: no
   # Яркость до мигания подсветки баннера (ui/banner.yaml)
   - id: blink_saved_bri
@@ -80,84 +85,13 @@ globals:
     type: std::string
     initial_value: '""'
     restore_value: no
-  # Сырые JSON-объекты до 20 событий диктора; нужны для описания и удаления по UID.
-  - id: dictor_event_json_0
-    type: std::string
-    initial_value: '""'
+  # Номер последнего запроса деталей события (защита от устаревших ответов HA)
+  - id: detail_req_id
+    type: uint32_t
+    initial_value: '0'
     restore_value: no
-  - id: dictor_event_json_1
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_2
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_3
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_4
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_5
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_6
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_7
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_8
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_9
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_10
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_11
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_12
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_13
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_14
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_15
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_16
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_17
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_18
-    type: std::string
-    initial_value: '""'
-    restore_value: no
-  - id: dictor_event_json_19
+  # Сырой JSON баннера ближайшего события (парсится по тапу)
+  - id: home_banner_json
     type: std::string
     initial_value: '""'
     restore_value: no

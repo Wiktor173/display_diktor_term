@@ -1,4 +1,4 @@
-# Часы, дата, таймер события (1 раз в секунду)
+# Часы, дата, значки статуса (1 раз в секунду)
 
 interval:
   - interval: 1s
@@ -18,45 +18,25 @@ interval:
           snprintf(buf, sizeof(buf), "%02d:%02d", now.hour, now.minute);
           lv_label_set_text(id(lbl_time), buf);
           // маленькие часы на вкладках без главных часов
+          lv_label_set_text(id(lbl_time_microphone), buf);
           lv_label_set_text(id(lbl_time_settings), buf);
           lv_label_set_text(id(lbl_time_dictor), buf);
           lv_label_set_text(id(lbl_time_service), buf);
           snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
           lv_label_set_text(id(lbl_date), buf);
-          // обратный отсчёт: минуты с округлением вверх; «--:--», если события нет
-          std::string st = id(ev_start).state;
-          std::string cnt = "--:--";
-          if (!st.empty() && st != "unavailable" && st != "unknown") {
-            time_t ev_ts = 0;
-            bool numeric = true;
-            for (char c : st) {
-              if (c < '0' || c > '9') { numeric = false; break; }
-            }
-            if (numeric) {
-              ev_ts = (time_t) strtoll(st.c_str(), nullptr, 10);  // unix-время старта события из HA
-            } else {
-              int y, mo, d, h, mi, s = 0;
-              if (sscanf(st.c_str(), "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &h, &mi, &s) >= 5) {
-                struct tm evtm = {};
-                evtm.tm_year = y - 1900; evtm.tm_mon = mo - 1; evtm.tm_mday = d;
-                evtm.tm_hour = h; evtm.tm_min = mi; evtm.tm_sec = s;
-                evtm.tm_isdst = -1;
-                ev_ts = mktime(&evtm);
-              }
-            }
-            if (ev_ts > 0) {
-              if (now.timestamp >= ev_ts) {
-                cnt = "идёт";
-              } else {
-                const int mins = (int) ((ev_ts - now.timestamp + 59) / 60);
-                cnt = "через " + std::to_string(mins) + " мин";
-              }
-            }
+          // значки статуса на «Главной»: Wi-Fi (есть RSSI) и HA (флаг подключения)
+          static bool wifi_was = false;
+          static bool ha_was = false;
+          const bool wifi_ok = !isnan(id(wifi_rssi).state);
+          if (wifi_ok != wifi_was) {
+            wifi_was = wifi_ok;
+            lv_obj_set_hidden(id(img_wifi_on), !wifi_ok);
+            lv_obj_set_hidden(id(img_wifi_off), wifi_ok);
           }
-          lv_label_set_text(id(lbl_countdown), cnt.c_str());
-          // уровень Wi-Fi в дБм (обновляется сенсором раз в 30 с)
-          if (!isnan(id(wifi_rssi).state)) {
-            snprintf(buf, sizeof(buf), "Wi-Fi: %d дБм", (int) id(wifi_rssi).state);
-            lv_label_set_text(id(lbl_wifi), buf);
+          const bool ha_ok = id(ha_connected);
+          if (ha_ok != ha_was) {
+            ha_was = ha_ok;
+            lv_obj_set_hidden(id(img_ha_on), !ha_ok);
+            lv_obj_set_hidden(id(img_ha_off), ha_ok);
           }
           id(diag_loop)->publish_state((float) ((micros() - t0) / 1000.0f));  // мс этой UI-лямбды (сенсор «UI Tick»), не цикл loop

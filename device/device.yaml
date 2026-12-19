@@ -8,6 +8,8 @@ esphome:
   project:
     name: "TERM.P4Panel"
     version: "${version}"
+  includes:
+    - ui/event_list.h        # общий механизм списков событий (40 строк)
   on_boot:
     - priority: 700.0        # включить усилитель NS4150B (PA_CTRL=GPIO20, R86 10K держит его выключенным)
       then:
@@ -93,28 +95,50 @@ api:                         # API с шифрованием (ключ в secret
             id: show_banner
             message: !lambda 'return message;'
             summary: !lambda 'return summary;'
+    # Ответ на запрос деталей события по тапу (см. panel_admin_event_details
+    # в пакете HA): description/location/end/uid и т.д.
+    - action: show_event_details
+      variables:
+        request_id: string
+        found: string
+        source: string
+        summary: string
+        description: string
+        location: string
+        start_time: string
+        end_time: string
+        uid: string
+        recurrence_id: string
+      then:
+        - script.execute:
+            id: handle_event_details
+            request_id: !lambda 'return atoi(request_id.c_str());'
+            found: !lambda 'return found == "1" || found == "true";'
+            source: !lambda 'return source;'
+            summary: !lambda 'return summary;'
+            description: !lambda 'return description;'
+            location: !lambda 'return location;'
+            start_time: !lambda 'return start_time;'
+            end_time: !lambda 'return end_time;'
+            uid: !lambda 'return uid;'
+            recurrence_id: !lambda 'return recurrence_id;'
   # Реагируем только на клиента Home Assistant ("Home Assistant <версия>").
   # Иначе любой сторонний API-клиент (например, `esphome logs`) рисует ложное предупреждение.
+  # Значок связи HA на «Главной» обновляется по флагу ha_connected (logic/clock.yaml).
   on_client_connected:
     then:
       - if:
           condition:
             lambda: 'return client_info.find("Home Assistant") != std::string::npos;'
           then:
-            - lvgl.label.update:
-                id: lbl_ha_status
-                text: "Home Assistant: подключено"
-                styles: style_accent
+            - lambda: 'id(ha_connected) = true;'
   on_client_disconnected:
     then:
       - if:
           condition:
             lambda: 'return client_info.find("Home Assistant") != std::string::npos;'
           then:
-            - lvgl.label.update:
-                id: lbl_ha_status
-                text: "Home Assistant: нет связи"
-                styles: style_text
+            - lambda: 'id(ha_connected) = false;'
 
 ota:                         # OTA с шифрованием, ключ наследуется от api.encryption
   - platform: esphome

@@ -9,17 +9,14 @@ substitutions:
   name: panel-admin
   friendly_name: Панель администратора
   # 2.0.0 — переименование проекта: TERM.P4Panel / panel-admin / panel_admin_*
-  version: "2.0.13"          # 2.0.13 — Ф-022: None-батчи игнорируются молча (без спама в логе)
+  version: "2.0.14"          # 2.0.14 — Главная, списки 40 строк (Микрофон/Диктор/Главная), детали по тапу
   timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
   ha_url: "http://192.168.3.58:8123"   # базовый адрес HA для файлов /local/ (прослушивание, Ф-019)
 
-  # Сущности Home Assistant, из которых панель читает данные
-  ev_entity_start: sensor.panel_admin_event_start
-  ev_entity_name: sensor.panel_admin_event_name
-  ev_entity_time: sensor.panel_admin_event_time
-  ev_entity_desc: sensor.panel_admin_event_description
-  sch_entity_microphone: sensor.panel_admin_mic_schedule
-  sch_entity_dictor: sensor.panel_admin_dictor_schedule
+  # Сущности Home Assistant, из которых панель читает данные списков
+  home_events_entity: sensor.panel_admin_home_events
+  mic_events_entity: sensor.panel_admin_microphone_events
+  dictor_events_entity: sensor.panel_admin_dictor_schedule
 
 # -----------------------------------------------------------------------------
 # Аппаратная конфигурация платы вынесена в отдельный файл.

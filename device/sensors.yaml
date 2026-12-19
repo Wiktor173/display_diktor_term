@@ -77,274 +77,50 @@ text_sensor:
     id: ti_esphome_ver
     hide_timestamp: true
     internal: true
-  - platform: homeassistant          # unix-время старта события (приходит строкой из HA)
-    id: ev_start
-    entity_id: ${ev_entity_start}
-    internal: true
-  - platform: homeassistant          # название ближайшего события
-    id: ev_name
-    entity_id: ${ev_entity_name}
-    on_value:
-      then:
-        - script.execute:
-            id: ui_ev_title
-            value: !lambda "return x;"
-  - platform: homeassistant          # время начала ближайшего события (готовая строка из HA)
-    id: ev_time
-    entity_id: ${ev_entity_time}
-    on_value:
-      then:
-        - script.execute:
-            id: ui_ev_time
-            value: !lambda "return x;"
-  - platform: homeassistant          # описание ближайшего события
-    id: ev_desc
-    entity_id: ${ev_entity_desc}
-    on_value:
-      then:
-        - script.execute:
-            id: ui_ev_desc
-            value: !lambda "return x;"
-  - platform: homeassistant          # расписание календаря «Микрофон» (текст для вкладки «Главная»)
-    id: sch_microphone
-    entity_id: ${sch_entity_microphone}
-    on_value:
-      then:
-        - script.execute:
-            id: ui_schedule_microphone
-            value: !lambda "return x;"
-
+  # ---- Списки событий (новый механизм): по одной подписке на список ----
+  # Формат payload: {"pad": false, "events": [{src,u,r,s,st}, ...]} (JSON-строка).
   - platform: homeassistant
-    id: ti_dictor_event_0
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_0
+    id: home_events_attr
+    entity_id: ${home_events_entity}
+    attribute: events
     internal: true
     on_value:
       then:
         - script.execute:
-            id: update_dictor_event
-            index: 0
+            id: update_event_list
+            list_id: 0
             payload: !lambda "return x;"
   - platform: homeassistant
-    id: ti_dictor_event_1
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_1
+    id: home_banner_attr
+    entity_id: ${home_events_entity}
+    attribute: banner
     internal: true
     on_value:
       then:
         - script.execute:
-            id: update_dictor_event
-            index: 1
+            id: update_home_banner
             payload: !lambda "return x;"
   - platform: homeassistant
-    id: ti_dictor_event_2
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_2
+    id: mic_events_attr
+    entity_id: ${mic_events_entity}
+    attribute: events
     internal: true
     on_value:
       then:
         - script.execute:
-            id: update_dictor_event
-            index: 2
+            id: update_event_list
+            list_id: 1
             payload: !lambda "return x;"
   - platform: homeassistant
-    id: ti_dictor_event_3
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_3
+    id: dictor_events_attr
+    entity_id: ${dictor_events_entity}
+    attribute: events
     internal: true
     on_value:
       then:
         - script.execute:
-            id: update_dictor_event
-            index: 3
-            payload: !lambda "return x;"
-  - platform: homeassistant
-    id: ti_dictor_event_4
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_4
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 4
-            payload: !lambda "return x;"
-  - platform: homeassistant
-    id: ti_dictor_event_5
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_5
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 5
-            payload: !lambda "return x;"
-  - platform: homeassistant
-    id: ti_dictor_event_6
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_6
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 6
-            payload: !lambda "return x;"
-  - platform: homeassistant
-    id: ti_dictor_event_7
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_7
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 7
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_8
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_8
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 8
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_9
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_9
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 9
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_10
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_10
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 10
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_11
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_11
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 11
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_12
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_12
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 12
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_13
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_13
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 13
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_14
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_14
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 14
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_15
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_15
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 15
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_16
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_16
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 16
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_17
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_17
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 17
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_18
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_18
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 18
-            payload: !lambda "return x;"
-
-  - platform: homeassistant
-    id: ti_dictor_event_19
-    entity_id: sensor.panel_admin_dictor_schedule
-    attribute: event_19
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_dictor_event
-            index: 19
+            id: update_event_list
+            list_id: 2
             payload: !lambda "return x;"
 
 binary_sensor:

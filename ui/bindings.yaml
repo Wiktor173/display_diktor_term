@@ -1,42 +1,339 @@
-# Обновление виджетов из данных Home Assistant.
-# Слой device/ публикует значения; форматирование и виджеты — только здесь.
+# Списки событий и детали по тапу.
+#
+# Строки списков создаются общим механизмом panel_ui (ui/event_list.h) один раз
+# при первом тике после ui_ready. Данные приходят компактным JSON-массивом из HA
+# (одна подписка на список). Описание/локация/end и прочие поля запрашиваются
+# у HA по тапу (событие esphome.panel_admin_event_details_request) — офлайн-кэш
+# деталей не требуется.
+
 script:
-  - id: ui_ev_title
-    parameters:
-      value: string
+  - id: init_event_lists
+    mode: single
     then:
-      - lvgl.label.update:
-          id: lbl_ev_title
-          text: !lambda |-
-            if (value.empty() || value == "unknown" || value == "unavailable") return std::string("Нет событий");
-            return value;
+      - lambda: |-
+          // Геометрия строк: «Главная» компактнее, «Микрофон»/«Диктор» — как раньше
+          panel_ui::list_init(panel_ui::LIST_HOME, id(cont_home_list), id(style_text), id(font_28)->get_lv_font(),
+                              8, 8, 1232, 56, 60, 16, 8, 1200, 40);
+          panel_ui::list_init(panel_ui::LIST_MIC, id(cont_microphone_list), id(style_text), id(font_28)->get_lv_font(),
+                              8, 8, 1232, 76, 82, 16, 18, 1200, 40);
+          panel_ui::list_init(panel_ui::LIST_DICTOR, id(cont_dictor_list), id(style_text), id(font_28)->get_lv_font(),
+                              8, 8, 1232, 76, 82, 16, 18, 1028, 40);
+          panel_ui::g_lists[panel_ui::LIST_HOME].on_click = [](int row) {
+            if (millis() - id(last_scroll_end) > 250)
+              id(list_row_tap).execute(panel_ui::LIST_HOME, row);
+          };
+          panel_ui::g_lists[panel_ui::LIST_MIC].on_click = [](int row) {
+            if (millis() - id(last_scroll_end) > 250)
+              id(list_row_tap).execute(panel_ui::LIST_MIC, row);
+          };
+          panel_ui::g_lists[panel_ui::LIST_DICTOR].on_click = [](int row) {
+            if (millis() - id(last_scroll_end) > 250)
+              id(list_row_tap).execute(panel_ui::LIST_DICTOR, row);
+          };
+      - script.execute: show_tab_home
 
-  - id: ui_ev_time
+  - id: update_event_list
+    mode: restart
     parameters:
-      value: string
+      list_id: int
+      payload: string
     then:
-      - lvgl.label.update:
-          id: lbl_ev_time
-          text: !lambda |-
-            if (value.empty() || value == "unknown" || value == "unavailable") return std::string("Начало: --:--");
-            return "Начало: " + value;
+      - lambda: |-
+          if (list_id < 0 || list_id >= panel_ui::LIST_COUNT) return;
+          auto &L = panel_ui::g_lists[list_id];
+          auto show_empty = [](int lid, bool empty) {
+            if (lid == panel_ui::LIST_HOME) lv_obj_set_hidden(id(lbl_home_empty), !empty);
+            else if (lid == panel_ui::LIST_MIC) lv_obj_set_hidden(id(lbl_microphone_empty), !empty);
+            else lv_obj_set_hidden(id(lbl_dictor_empty), !empty);
+          };
+          if (payload.empty() || payload == "unknown" || payload == "unavailable") {
+            panel_ui::list_clear(list_id);
+            panel_ui::list_finish(list_id);
+            L.last_payload.clear();
+            show_empty(list_id, true);
+            return;
+          }
+          if (payload == "None" || payload == "null" || payload[0] != '{') {
+            // Ф-022: транзиентные None/не-JSON не сбрасывают строки.
+            if (id(set_verbose_log).state && payload != "None" && payload != "null")
+              ESP_LOGW("ui", "update_event_list[%d]: не-JSON payload=[%.60s] — игнор", list_id, payload.c_str());
+            return;
+          }
+          if (payload == L.last_payload) return;
+          bool parsed = json::parse_json(payload, [&](JsonObject root) -> bool {
+            if (!root["events"].is<JsonArray>()) return false;
+            panel_ui::list_clear(list_id);
+            JsonArray arr = root["events"].as<JsonArray>();
+            for (JsonObject o : arr) {
+              std::string s = o["s"].as<std::string>();
+              std::string st = o["st"].as<std::string>();
+              std::string u = o["u"].as<std::string>();
+              std::string r = o["r"].as<std::string>();
+              std::string src = o["src"].as<std::string>();
+              if (s.empty()) continue;
+              panel_ui::list_add(list_id, src, u, r, s, st);
+              if (L.count >= panel_ui::LIST_MAX_ROWS) break;
+            }
+            return true;
+          });
+          if (!parsed) {
+            if (id(set_verbose_log).state)
+              ESP_LOGW("ui", "update_event_list[%d]: parse failed len=%d", list_id, (int) payload.size());
+            return;
+          }
+          L.last_payload = payload;
+          panel_ui::list_finish(list_id);
+          show_empty(list_id, L.count == 0);
 
-  - id: ui_ev_desc
+  # Баннер ближайшего события на «Главной»: показывает оба события, если они
+  # приходятся на одно ближайшее время. Сырой JSON хранится для тапа.
+  - id: update_home_banner
+    mode: restart
     parameters:
-      value: string
+      payload: string
     then:
-      - lvgl.label.update:
-          id: lbl_ev_desc
-          text: !lambda |-
-            if (value == "unknown" || value == "unavailable") return std::string("");
-            return value;
+      - lambda: |-
+          if (payload.empty() || payload == "unknown" || payload == "unavailable") {
+            id(home_banner_json).clear();
+            lv_label_set_text(id(lbl_home_banner_title), "Нет событий");
+            lv_label_set_text(id(lbl_home_banner_body), "");
+            return;
+          }
+          if (payload == "None" || payload == "null" || payload[0] != '{') {
+            if (id(set_verbose_log).state && payload != "None" && payload != "null")
+              ESP_LOGW("ui", "update_home_banner: не-JSON payload=[%.60s] — игнор", payload.c_str());
+            return;
+          }
+          if (payload == id(home_banner_json)) return;
+          std::string title, body;
+          bool parsed = json::parse_json(payload, [&](JsonObject root) -> bool {
+            if (!root["events"].is<JsonArray>()) return false;
+            JsonArray arr = root["events"].as<JsonArray>();
+            for (JsonObject o : arr) {
+              std::string s = o["s"].as<std::string>();
+              std::string d = panel_ui::clean_text(o["d"].as<std::string>());
+              std::string loc = o["l"].as<std::string>();
+              std::string st = o["st"].as<std::string>();
+              if (s.empty()) continue;
+              const std::string tm = panel_ui::time_from_iso(st);
+              if (title.empty()) title = tm + "  " + s;
+              else title += " · " + s;
+              if (!body.empty()) body += "\n\n";
+              std::string part;
+              if (!d.empty()) part = d;
+              if (!loc.empty() && !panel_ui::is_url(loc)) {
+                if (!part.empty()) part += "\n";
+                part += loc;
+              }
+              if (part.empty()) part = "Описание отсутствует";
+              body += part;
+            }
+            return true;
+          });
+          if (!parsed) {
+            if (id(set_verbose_log).state)
+              ESP_LOGW("ui", "update_home_banner: parse failed len=%d", (int) payload.size());
+            return;
+          }
+          id(home_banner_json) = payload;
+          if (title.empty()) title = "Нет событий";
+          lv_label_set_text(id(lbl_home_banner_title), title.c_str());
+          lv_label_set_text(id(lbl_home_banner_body), body.c_str());
 
-  - id: ui_schedule_microphone
+  - id: list_row_tap
+    mode: restart
     parameters:
-      value: string
+      list_id: int
+      row: int
     then:
+      - lambda: |-
+          auto *it = panel_ui::list_row(list_id, row);
+          if (it == nullptr) return;
+          id(request_event_details).execute(it->source, it->uid, it->recurrence_id, it->summary, it->start);
+
+  - id: request_event_details
+    mode: restart
+    parameters:
+      source: string
+      uid: string
+      recurrence_id: string
+      summary: string
+      start_time: string
+    then:
+      - lambda: |-
+          id(detail_req_id) = id(detail_req_id) + 1;
+          if (id(set_verbose_log).state)
+            ESP_LOGW("ui", "request_event_details: #%u src=[%s] summary=[%s] start=[%s]",
+                     (unsigned) id(detail_req_id), source.c_str(), summary.c_str(), start_time.c_str());
+          id(modal_action) = "loading";
+          lv_label_set_text(id(lbl_modal_title), summary.empty() ? "Событие" : summary.c_str());
+          lv_label_set_text(id(lbl_modal_body), "Загрузка…");
+          lv_obj_set_hidden(id(btn_modal_ok), true);
+          lv_obj_set_hidden(id(btn_modal_cancel), true);
+          lv_obj_set_hidden(id(btn_modal_confirm), true);
+          lv_obj_set_hidden(id(btn_modal_delete), true);
+          lv_obj_set_hidden(id(btn_modal_listen), true);
+          lv_obj_set_hidden(id(btn_modal_move), true);
+          lv_obj_set_hidden(id(modal_overlay), false);
+      - homeassistant.event:
+          event: esphome.panel_admin_event_details_request
+          data:
+            request_id: !lambda 'return std::to_string(id(detail_req_id));'
+            source: !lambda 'return source;'
+            uid: !lambda 'return uid;'
+            recurrence_id: !lambda 'return recurrence_id;'
+            summary: !lambda 'return summary;'
+            start_time: !lambda 'return start_time;'
+      - delay: 5s
+      - if:
+          condition:
+            lambda: 'return id(modal_action) == "loading";'
+          then:
+            - script.execute:
+                id: show_modal_info
+                title: !lambda 'return summary.empty() ? "Событие" : summary;'
+                message: "Нет связи с Home Assistant — описание недоступно."
+
+  # Ответ HA с деталями выбранного события.
+  - id: handle_event_details
+    mode: restart
+    parameters:
+      request_id: int
+      found: bool
+      source: string
+      summary: string
+      description: string
+      location: string
+      start_time: string
+      end_time: string
+      uid: string
+      recurrence_id: string
+    then:
+      - lambda: |-
+          if (request_id != (int) id(detail_req_id)) return;   // устаревший ответ
+          if (id(modal_action) != "loading") return;           // окно закрыто/заменено
+          const std::string title = summary.empty() ? "Событие" : summary;
+          if (source == "dictor") {
+            id(selected_dictor_uid) = uid;
+            id(selected_dictor_recurrence_id) = recurrence_id;
+            id(selected_dictor_summary) = summary;
+            id(selected_dictor_description) = description;
+            id(selected_dictor_start) = start_time;
+            id(selected_dictor_end) = end_time;
+            id(selected_dictor_location) = location;
+            std::string body;
+            if (!found) body = "Событие не найдено в календаре.";
+            else body = panel_ui::clean_text(description);
+            if (body.empty()) body = summary.empty() ? "Описание отсутствует" : summary;
+            id(show_dictor_modal).execute(title, body);
+          } else {
+            std::string body;
+            if (!found) {
+              body = "Событие не найдено в календаре.";
+            } else {
+              body = panel_ui::clean_text(description);
+              if (!location.empty() && !panel_ui::is_url(location)) {
+                if (!body.empty()) body += "\n\n";
+                body += location;
+              }
+            }
+            if (body.empty()) body = "Описание отсутствует";
+            id(show_modal_info).execute(title, body);
+          }
+
+  # Модальное окно события диктора с кнопками
+  # «ПРОСЛУШАТЬ | В МИКРОФОН | УДАЛИТЬ | ОК» (дизайн прежний).
+  - id: show_dictor_modal
+    mode: restart
+    parameters:
+      title: string
+      message: string
+    then:
+      - lambda: 'id(modal_action) = "ask_delete";'
       - lvgl.label.update:
-          id: lbl_schedule
-          text: !lambda |-
-            if (value.empty() || value == "unknown" || value == "unavailable") return std::string("Событий нет");
-            return value;
+          id: lbl_modal_title
+          text: !lambda 'return title;'
+      - lvgl.label.update:
+          id: lbl_modal_body
+          text: !lambda 'return message;'
+      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 700);'
+      - lvgl.label.update:
+          id: lbl_modal_cancel
+          text: "ОК"
+      - lvgl.label.update:
+          id: lbl_modal_delete
+          text: "УДАЛИТЬ"
+      - lvgl.label.update:
+          id: lbl_modal_listen
+          text: "ПРОСЛУШАТЬ"
+      - lvgl.widget.update:
+          id: btn_modal_ok
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_cancel
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_modal_confirm
+          hidden: true
+      - lvgl.widget.update:
+          id: btn_modal_delete
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_modal_listen
+          hidden: false
+      - lvgl.widget.update:
+          id: btn_modal_move
+          hidden: false
+      - lvgl.widget.update:
+          id: modal_overlay
+          hidden: false
+
+  # Тап по баннеру на «Главной»: описание обоих ближайших событий; если среди
+  # них есть событие диктора — кнопки действий для него.
+  - id: home_banner_tap
+    mode: restart
+    then:
+      - lambda: |-
+          if (id(home_banner_json).empty()) return;
+          std::string title, body;
+          bool has_dictor = false;
+          bool parsed = json::parse_json(id(home_banner_json), [&](JsonObject root) -> bool {
+            if (!root["events"].is<JsonArray>()) return false;
+            JsonArray arr = root["events"].as<JsonArray>();
+            for (JsonObject o : arr) {
+              std::string src = o["src"].as<std::string>();
+              std::string s = o["s"].as<std::string>();
+              std::string d_raw = o["d"].as<std::string>();
+              std::string d = panel_ui::clean_text(d_raw);
+              std::string loc = o["l"].as<std::string>();
+              if (s.empty()) continue;
+              if (title.empty()) title = s;
+              else title += " · " + s;
+              if (src == "d" && !has_dictor) {
+                has_dictor = true;
+                id(selected_dictor_uid) = o["u"].as<std::string>();
+                id(selected_dictor_recurrence_id) = o["r"].as<std::string>();
+                id(selected_dictor_summary) = s;
+                id(selected_dictor_description) = d_raw;
+                id(selected_dictor_start) = o["st"].as<std::string>();
+                id(selected_dictor_end) = o["e"].as<std::string>();
+                id(selected_dictor_location) = loc;
+              }
+              if (!body.empty()) body += "\n\n";
+              std::string part;
+              if (!d.empty()) part = d;
+              if (!loc.empty() && !panel_ui::is_url(loc)) {
+                if (!part.empty()) part += "\n";
+                part += loc;
+              }
+              if (part.empty()) part = "Описание отсутствует";
+              body += part;
+            }
+            return true;
+          });
+          if (!parsed || title.empty()) return;
+          if (has_dictor) {
+            id(show_dictor_modal).execute(title, body);
+          } else {
+            id(show_modal_info).execute(title, body);
+          }

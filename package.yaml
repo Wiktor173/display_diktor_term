@@ -15,6 +15,7 @@ packages:
   ui_base: !include ui/lvgl.yaml
   ui_globals: !include ui/globals.yaml
   ui_main: !include ui/main.yaml
+  ui_microphone: !include ui/microphone.yaml
   ui_settings: !include ui/settings.yaml
   ui_dictor: !include ui/dictor.yaml
   ui_service: !include ui/service.yaml
