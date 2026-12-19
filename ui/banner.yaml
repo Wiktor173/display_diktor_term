@@ -374,45 +374,73 @@ script:
           id: modal_overlay
           hidden: false
 
-  - id: show_move_confirm         # Ф-018: шаг 2 переноса события диктора в «Микрофон»
+  - id: show_move_confirm         # Ф-018/Ф-020: шаг 2 переноса — вопрос с проверкой времени
     mode: restart
     then:
-      - lambda: 'id(modal_action) = "move_dictor";'
-      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 230);'   # пара кнопок «ОТМЕНА | ДА, ПЕРЕНЕСТИ»
-      - lvgl.label.update:
-          id: lbl_modal_title
-          text: "Перенести в микрофон?"
-      - lvgl.label.update:
-          id: lbl_modal_body
-          text: !lambda |-
-            return id(selected_dictor_summary) + "\n\nСобытие перейдёт в расписание микрофона; ссылка на файл не переносится.";
-      - lvgl.label.update:
-          id: lbl_modal_cancel
-          text: "ОТМЕНА"
-      - lvgl.label.update:
-          id: lbl_modal_confirm
-          text: "ДА, ПЕРЕНЕСТИ"
-      - lvgl.widget.update:
-          id: btn_modal_ok
-          hidden: true
-      - lvgl.widget.update:
-          id: btn_modal_cancel
-          hidden: false
-      - lvgl.widget.update:
-          id: btn_modal_confirm
-          hidden: false
-      - lvgl.widget.update:
-          id: btn_modal_delete
-          hidden: true
-      - lvgl.widget.update:
-          id: btn_modal_listen
-          hidden: true
-      - lvgl.widget.update:
-          id: btn_modal_move
-          hidden: true
-      - lvgl.widget.update:
-          id: modal_overlay
-          hidden: false
+      - if:
+          condition:
+            lambda: |-
+              // Ф-020: перенос — только не ближе 15 минут (900 с) до начала события.
+              // start_datetime — ISO с поясом MSK (как TZ панели); берём локальную часть.
+              std::string s = id(selected_dictor_start);
+              int y = 0, mo = 0, d = 0, h = 0, mi = 0;
+              if (s.find('T') == std::string::npos ||
+                  sscanf(s.c_str(), "%d-%d-%dT%d:%d", &y, &mo, &d, &h, &mi) != 5) return false;
+              struct tm tmv = {};
+              tmv.tm_year = y - 1900; tmv.tm_mon = mo - 1; tmv.tm_mday = d;
+              tmv.tm_hour = h; tmv.tm_min = mi;
+              time_t t0 = mktime(&tmv);
+              return (t0 - id(ha_time).now().timestamp) >= 900;
+          then:
+            - lambda: |-
+                if (id(set_verbose_log).state)
+                  ESP_LOGW("banner", "show_move_confirm: ok, до события >= 15 мин (start=[%s])",
+                           id(selected_dictor_start).c_str());
+            - lambda: 'id(modal_action) = "move_dictor";'
+            - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 230);'   # пара кнопок «ОТМЕНА | ДА, ПЕРЕНЕСТИ»
+            - lvgl.label.update:
+                id: lbl_modal_title
+                text: "Перенести в микрофон?"
+            - lvgl.label.update:
+                id: lbl_modal_body
+                text: !lambda |-
+                  return id(selected_dictor_summary) + "\n\nСобытие перейдёт в расписание микрофона; ссылка на файл не переносится.";
+            - lvgl.label.update:
+                id: lbl_modal_cancel
+                text: "ОТМЕНА"
+            - lvgl.label.update:
+                id: lbl_modal_confirm
+                text: "ДА, ПЕРЕНЕСТИ"
+            - lvgl.widget.update:
+                id: btn_modal_ok
+                hidden: true
+            - lvgl.widget.update:
+                id: btn_modal_cancel
+                hidden: false
+            - lvgl.widget.update:
+                id: btn_modal_confirm
+                hidden: false
+            - lvgl.widget.update:
+                id: btn_modal_delete
+                hidden: true
+            - lvgl.widget.update:
+                id: btn_modal_listen
+                hidden: true
+            - lvgl.widget.update:
+                id: btn_modal_move
+                hidden: true
+            - lvgl.widget.update:
+                id: modal_overlay
+                hidden: false
+          else:
+            - lambda: |-
+                if (id(set_verbose_log).state)
+                  ESP_LOGW("banner", "show_move_confirm: ОТКАЗ — до события < 15 мин (start=[%s])",
+                           id(selected_dictor_start).c_str());
+            - script.execute:
+                id: show_modal_info
+                title: "Перенос невозможен"
+                message: "Перенос доступен только не ближе 15 минут до начала события."
 
   - id: close_modal
     mode: restart
