@@ -1,5 +1,12 @@
 # Аудио: media_player «Announcer», файлы, скрипты звуков
 
+speaker:
+  # Ф-019: файлы событий с сервера — MP3 со своей частотой (обычно 44,1 кГц);
+  # resampler приводит поток к 16 кГц динамика speaker_out.
+  - platform: resampler
+    id: speaker_resampled
+    output_speaker: speaker_out
+
 media_player:
   - platform: speaker
     id: media_out
@@ -29,7 +36,9 @@ media_player:
                   id: lbl_modal_listen
                   text: "ПРОСЛУШАТЬ"
     announcement_pipeline:
-      speaker: speaker_out
+      speaker: speaker_resampled
+      format: MP3                # Ф-019: компилирует MP3-декодер (файлы событий играются по URL);
+                                 # без него Media reader: ESP_ERR_NOT_SUPPORTED
     files:                   # все файлы 1,35 с, 16 кГц / моно / 16 бит
       - id: file_soon
         file: sounds/event_soon.wav       # короткий звук предсигнала
