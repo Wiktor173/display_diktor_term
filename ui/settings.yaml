@@ -173,6 +173,11 @@ lvgl:
                         - number.decrement:
                             id: set_brightness
                             cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                      then:
+                        - number.decrement:
+                            id: set_brightness
+                            cycle: false
                 - label:
                     id: lbl_bri_val
                     x: 610
@@ -202,6 +207,11 @@ lvgl:
                           text_align: center
                           text: "+"
                     on_click:
+                      then:
+                        - number.increment:
+                            id: set_brightness
+                            cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
                       then:
                         - number.increment:
                             id: set_brightness
@@ -365,6 +375,11 @@ lvgl:
                         - number.decrement:
                             id: set_standby_brightness
                             cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                      then:
+                        - number.decrement:
+                            id: set_standby_brightness
+                            cycle: false
                 - label:
                     id: lbl_standby_bri_val
                     x: 610
@@ -394,6 +409,11 @@ lvgl:
                           text_align: center
                           text: "+"
                     on_click:
+                      then:
+                        - number.increment:
+                            id: set_standby_brightness
+                            cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
                       then:
                         - number.increment:
                             id: set_standby_brightness
@@ -554,6 +574,11 @@ lvgl:
                         - number.decrement:
                             id: set_soon_volume_mic
                             cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                      then:
+                        - number.decrement:
+                            id: set_soon_volume_mic
+                            cycle: false
                 - label:
                     id: lbl_soon_mic_val
                     x: 610
@@ -583,6 +608,11 @@ lvgl:
                           text_align: center
                           text: "+"
                     on_click:
+                      then:
+                        - number.increment:
+                            id: set_soon_volume_mic
+                            cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
                       then:
                         - number.increment:
                             id: set_soon_volume_mic
@@ -688,6 +718,11 @@ lvgl:
                         - number.decrement:
                             id: set_volume_mic
                             cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                      then:
+                        - number.decrement:
+                            id: set_volume_mic
+                            cycle: false
                 - label:
                     id: lbl_vol_mic_val
                     x: 610
@@ -717,6 +752,11 @@ lvgl:
                           text_align: center
                           text: "+"
                     on_click:
+                      then:
+                        - number.increment:
+                            id: set_volume_mic
+                            cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
                       then:
                         - number.increment:
                             id: set_volume_mic
@@ -810,6 +850,11 @@ lvgl:
                         - number.decrement:
                             id: set_soon_volume_dictor
                             cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                      then:
+                        - number.decrement:
+                            id: set_soon_volume_dictor
+                            cycle: false
                 - label:
                     id: lbl_soon_dictor_val
                     x: 610
@@ -839,6 +884,11 @@ lvgl:
                           text_align: center
                           text: "+"
                     on_click:
+                      then:
+                        - number.increment:
+                            id: set_soon_volume_dictor
+                            cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
                       then:
                         - number.increment:
                             id: set_soon_volume_dictor
@@ -944,6 +994,11 @@ lvgl:
                         - number.decrement:
                             id: set_volume_dictor
                             cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                      then:
+                        - number.decrement:
+                            id: set_volume_dictor
+                            cycle: false
                 - label:
                     id: lbl_vol_dictor_val
                     x: 610
@@ -973,6 +1028,11 @@ lvgl:
                           text_align: center
                           text: "+"
                     on_click:
+                      then:
+                        - number.increment:
+                            id: set_volume_dictor
+                            cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
                       then:
                         - number.increment:
                             id: set_volume_dictor
@@ -1047,6 +1107,11 @@ lvgl:
                         - number.decrement:
                             id: set_volume_file
                             cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                      then:
+                        - number.decrement:
+                            id: set_volume_file
+                            cycle: false
                 - label:
                     id: lbl_vol_file_val
                     x: 610
@@ -1076,6 +1141,11 @@ lvgl:
                           text_align: center
                           text: "+"
                     on_click:
+                      then:
+                        - number.increment:
+                            id: set_volume_file
+                            cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
                       then:
                         - number.increment:
                             id: set_volume_file

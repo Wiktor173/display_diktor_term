@@ -6,6 +6,10 @@ lvgl:
   buffer_size: 75%    # полнокадровый буфер: смена вкладок и затухания — за один проход рендера
   displays: tft
   default_font: font_32
+  touchscreens:              # автоповтор −/+ при удержании: ~5 шагов/сек
+    - touchscreen_id: tft_touch
+      long_press_time: 400ms
+      long_press_repeat_time: 200ms
   # Диагностика Ф-017 (под «Подробным логом»): длительность кадра рендера.
   # on_draw_start срабатывает только при реальной перерисовке, REFR_READY — всегда,
   # поэтому кадр считается по флагу draw_active.
