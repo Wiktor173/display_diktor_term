@@ -121,7 +121,7 @@ lvgl:
               x: 0
               y: 264
               width: ${screen_w}
-              height: 940
+              height: 916
               styles: style_screen
               scrollable: true
               clickable: true
@@ -504,7 +504,7 @@ lvgl:
               x: 0
               y: 264
               width: ${screen_w}
-              height: 940
+              height: 916
               styles: style_screen
               scrollable: true
               clickable: true
@@ -1149,4 +1149,88 @@ lvgl:
                       then:
                         - number.increment:
                             id: set_volume_file
+                            cycle: false
+                # --------------------------- ИНТЕРФЕЙС ----------------------------
+                - label:
+                    id: lbl_tick_header
+                    x: 24
+                    y: 1420
+                    width: 752
+                    height: 48
+                    text_font: font_32
+                    styles: style_accent
+                    text_align: center
+                    text: "ИНТЕРФЕЙС"
+                - label:
+                    x: 24
+                    y: 1492
+                    width: 500
+                    height: 52
+                    text_font: font_32
+                    styles: style_text
+                    text: "Громкость тика"
+                - button:
+                    id: btn_tick_vol_minus
+                    x: 540
+                    y: 1492
+                    width: 56
+                    height: 52
+                    styles: style_surface
+                    pressed:
+                      styles: [style_pressed]
+                    pad_all: 0
+                    widgets:
+                      - label:
+                          align: LV_ALIGN_CENTER
+                          text_font: font_32
+                          styles: style_accent
+                          text_align: center
+                          text: "-"
+                    on_click:
+                      then:
+                        - number.decrement:
+                            id: set_tick_volume
+                            cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                      then:
+                        - number.decrement:
+                            id: set_tick_volume
+                            cycle: false
+                - label:
+                    id: lbl_tick_vol_val
+                    x: 610
+                    y: 1492
+                    width: 96
+                    height: 52
+                    pad_top: 6
+                    text_font: font_32
+                    styles: style_accent
+                    text_align: center
+                    text: "30"
+                - button:
+                    id: btn_tick_vol_plus
+                    x: 720
+                    y: 1492
+                    width: 56
+                    height: 52
+                    styles: style_surface
+                    pressed:
+                      styles: [style_pressed]
+                    pad_all: 0
+                    widgets:
+                      - label:
+                          align: LV_ALIGN_CENTER
+                          text_font: font_32
+                          styles: style_accent
+                          text_align: center
+                          text: "+"
+                    on_click:
+                      then:
+                        - number.increment:
+                            id: set_tick_volume
+                            cycle: false
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                      then:
+                        - number.increment:
+                            id: set_tick_volume
                             cycle: false

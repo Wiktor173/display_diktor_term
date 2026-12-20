@@ -51,9 +51,9 @@ script:
             - script.execute:
                 id: amp_off_soon
                 ms: 400
-            - media_player.volume_set:
+            - media_player.volume_set:      # итог = мастер × регулятор
                 id: media_out
-                volume: 0.3     # щелчок отклика — заметно тише сигналов
+                volume: !lambda 'return id(set_tick_volume).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
             - media_player.speaker.play_on_device_media_file:
                 id: media_out
                 media_file: file_tick

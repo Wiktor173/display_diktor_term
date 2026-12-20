@@ -44,6 +44,9 @@ esphome:
         - lvgl.label.update:
             id: lbl_vol_file_val
             text: !lambda "return to_string((int) id(set_volume_file).state);"
+        - lvgl.label.update:
+            id: lbl_tick_vol_val
+            text: !lambda "return to_string((int) id(set_tick_volume).state);"
     - priority: -150.0       # плавный ramp громкости DAC — смена громкости на ходу без щелчка
       then:
         - lambda: |-

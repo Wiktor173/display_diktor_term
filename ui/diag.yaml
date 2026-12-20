@@ -10,7 +10,7 @@ lvgl:
         x: 0
         y: 264
         width: ${screen_w}
-        height: 940
+        height: 916
         styles: style_screen
         scrollable: true
         clickable: true
