@@ -78,10 +78,10 @@ lvgl:
               text: "--:--"
           - obj:
               id: home_countdown_chip
-              x: 456
-              y: 132
-              width: 304
-              height: 64
+              x: 440
+              y: 124
+              width: 336
+              height: 80
               radius: 20
               styles: style_block
               pad_all: 0
@@ -92,8 +92,8 @@ lvgl:
                 - label:
                     id: lbl_home_countdown
                     align: LV_ALIGN_CENTER
-                    width: 280
-                    text_font: font_24
+                    width: 312
+                    text_font: font_32
                     styles: style_accent
                     text_align: center
                     long_mode: dot
@@ -139,20 +139,11 @@ lvgl:
                 then:
                   - script.execute: home_banner_tap
 
-          # ---- Список событий: «сегодня», объединённый (Микрофон + Диктор) ----
-          - label:
-              x: 16
-              y: 512
-              width: ${col_w}
-              height: 44
-              text_font: font_32
-              styles: style_accent
-              text_align: left
-              text: "Сегодня"
+          # ---- Список событий: объединённый (Микрофон + Диктор), без заголовка ----
           - label:
               id: lbl_home_empty
               x: 16
-              y: 820
+              y: 816
               width: ${col_w}
               height: 60
               text_font: font_32
@@ -162,9 +153,9 @@ lvgl:
           - obj:
               id: cont_home_list
               x: 16
-              y: 568
+              y: 512
               width: ${col_w}
-              height: 604
+              height: 668
               styles: style_screen
               bg_opa: 0%
               pad_all: 0

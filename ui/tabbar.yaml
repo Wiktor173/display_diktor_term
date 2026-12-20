@@ -1,9 +1,10 @@
 # Основная навигация (портрет): иконки без подписей.
 # «Главная» → «Микрофон» → «Диктор» → «Настройки» → «Сервис»
 #
-# 5 кнопок 160x92 в нижней полосе (${tab_h}); иконки 56x56 с перекраской
-# (style_icon / style_icon_active), активная вкладка — акцентная «пилюля»
-# (style_tab_checked) + индикатор-полоска 48x4 сверху.
+# 5 кнопок в нижней полосе (${tab_h}=76): кнопка 152x76 в слоте 160 px
+# (зазор 8 px между кнопками — скругления/обводка не задевают соседей),
+# иконки 56x56 с перекраской (style_icon / style_icon_active), активная
+# вкладка — акцентная «пилюля» (style_tab_checked) + индикатор-полоска 48x4.
 # Переключение — общий show_page (ui/tabs.yaml): он же переключает
 # стили иконок и индикаторы.
 
@@ -11,9 +12,9 @@ lvgl:
   widgets:
     - button:
         id: btn_tab_home
-        x: 0
-        y: 1188
-        width: 160
+        x: 4
+        y: 1204
+        width: 152
         height: ${tab_h}
         styles: style_tab
         checked:
@@ -23,8 +24,8 @@ lvgl:
         widgets:
           - obj:
               id: ind_tab_home
-              x: 56
-              y: 10
+              x: 52
+              y: 6
               width: 48
               height: 4
               radius: 2
@@ -32,8 +33,8 @@ lvgl:
               hidden: true
           - image:
               id: img_tab_home
-              x: 52
-              y: 20
+              x: 48
+              y: 14
               width: 56
               height: 56
               src: icon_tab_home
@@ -44,9 +45,9 @@ lvgl:
 
     - button:
         id: btn_tab_microphone
-        x: 160
-        y: 1188
-        width: 160
+        x: 164
+        y: 1204
+        width: 152
         height: ${tab_h}
         styles: style_tab
         checked:
@@ -56,8 +57,8 @@ lvgl:
         widgets:
           - obj:
               id: ind_tab_microphone
-              x: 56
-              y: 10
+              x: 52
+              y: 6
               width: 48
               height: 4
               radius: 2
@@ -65,8 +66,8 @@ lvgl:
               hidden: true
           - image:
               id: img_tab_microphone
-              x: 52
-              y: 20
+              x: 48
+              y: 14
               width: 56
               height: 56
               src: icon_tab_microphone
@@ -77,9 +78,9 @@ lvgl:
 
     - button:
         id: btn_tab_dictor
-        x: 320
-        y: 1188
-        width: 160
+        x: 324
+        y: 1204
+        width: 152
         height: ${tab_h}
         styles: style_tab
         checked:
@@ -89,8 +90,8 @@ lvgl:
         widgets:
           - obj:
               id: ind_tab_dictor
-              x: 56
-              y: 10
+              x: 52
+              y: 6
               width: 48
               height: 4
               radius: 2
@@ -98,8 +99,8 @@ lvgl:
               hidden: true
           - image:
               id: img_tab_dictor
-              x: 52
-              y: 20
+              x: 48
+              y: 14
               width: 56
               height: 56
               src: icon_tab_dictor
@@ -110,9 +111,9 @@ lvgl:
 
     - button:
         id: btn_tab_settings
-        x: 480
-        y: 1188
-        width: 160
+        x: 484
+        y: 1204
+        width: 152
         height: ${tab_h}
         styles: style_tab
         checked:
@@ -122,8 +123,8 @@ lvgl:
         widgets:
           - obj:
               id: ind_tab_settings
-              x: 56
-              y: 10
+              x: 52
+              y: 6
               width: 48
               height: 4
               radius: 2
@@ -131,8 +132,8 @@ lvgl:
               hidden: true
           - image:
               id: img_tab_settings
-              x: 52
-              y: 20
+              x: 48
+              y: 14
               width: 56
               height: 56
               src: icon_tab_settings
@@ -143,9 +144,9 @@ lvgl:
 
     - button:
         id: btn_tab_service
-        x: 640
-        y: 1188
-        width: 160
+        x: 644
+        y: 1204
+        width: 152
         height: ${tab_h}
         styles: style_tab
         checked:
@@ -155,8 +156,8 @@ lvgl:
         widgets:
           - obj:
               id: ind_tab_service
-              x: 56
-              y: 10
+              x: 52
+              y: 6
               width: 48
               height: 4
               radius: 2
@@ -164,8 +165,8 @@ lvgl:
               hidden: true
           - image:
               id: img_tab_service
-              x: 52
-              y: 20
+              x: 48
+              y: 14
               width: 56
               height: 56
               src: icon_tab_service

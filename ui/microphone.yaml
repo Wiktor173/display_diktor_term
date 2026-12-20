@@ -47,7 +47,7 @@ lvgl:
           - label:
               id: lbl_microphone_empty
               x: 16
-              y: 620
+              y: 646
               width: ${col_w}
               height: 60
               text_font: font_32
@@ -59,7 +59,7 @@ lvgl:
               x: 16
               y: 172
               width: ${col_w}
-              height: 1000
+              height: 1008
               styles: style_screen
               bg_opa: 0%
               pad_all: 0
