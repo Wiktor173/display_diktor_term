@@ -1168,11 +1168,30 @@ lvgl:
                     height: 52
                     text_font: font_32
                     styles: style_text
+                    text: "Звук тика"
+                - switch:
+                    id: sw_tick_sound
+                    x: 676
+                    y: 1497
+                    width: 100
+                    height: 42
+                    styles: style_sw_off
+                    indicator:
+                      styles: style_accent_bg
+                    knob:
+                      styles: style_knob
+                - label:
+                    x: 24
+                    y: 1568
+                    width: 500
+                    height: 52
+                    text_font: font_32
+                    styles: style_text
                     text: "Громкость тика"
                 - button:
                     id: btn_tick_vol_minus
                     x: 540
-                    y: 1492
+                    y: 1568
                     width: 56
                     height: 52
                     styles: style_surface
@@ -1199,7 +1218,7 @@ lvgl:
                 - label:
                     id: lbl_tick_vol_val
                     x: 610
-                    y: 1492
+                    y: 1568
                     width: 96
                     height: 52
                     pad_top: 6
@@ -1210,7 +1229,7 @@ lvgl:
                 - button:
                     id: btn_tick_vol_plus
                     x: 720
-                    y: 1492
+                    y: 1568
                     width: 56
                     height: 52
                     styles: style_surface

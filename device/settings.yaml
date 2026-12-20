@@ -299,6 +299,13 @@ switch:
     name: "Verbose Log"
     widget: sw_verbose_log
     restore_state: all
+  # «Звук тика» — щелчок нажатия кнопок UI (гейт play_tick, локальная настройка).
+  - platform: lvgl
+    id: set_tick_sound
+    name: "Tick Sound"
+    widget: sw_tick_sound
+    initial_state: true
+    restore_state: all
   - platform: lvgl
     id: set_auto_return
     name: "Auto Return Home"

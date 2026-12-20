@@ -43,9 +43,9 @@ script:
   - id: play_tick               # «тик» — щелчок нажатия кнопок UI (~30 мс, тихо)
     mode: single                # частые нажатия не ставят очередь
     then:
-      - if:                     # не прерывать оповещения и прослушивание файла
+      - if:                     # выключатель «Звук тика»; не прерывать оповещения/прослушивание
           condition:
-            lambda: 'return id(media_out).state != media_player::MEDIA_PLAYER_STATE_PLAYING;'
+            lambda: 'return id(set_tick_sound).state && id(media_out).state != media_player::MEDIA_PLAYER_STATE_PLAYING;'
           then:
             - output.turn_on: pa_ctrl
             - script.execute:
