@@ -27,6 +27,43 @@ interval:
             lv_label_set_text(id(lbl_time_settings), buf);
             lv_label_set_text(id(lbl_time_dictor), buf);
             lv_label_set_text(id(lbl_time_service), buf);
+            // чип обратного отсчёта до ближайшего события (раз в минуту, дифф текста)
+            {
+              char cd[32] = "";
+              if (!id(home_banner_json).empty()) {
+                int y = 0, mo = 0, d = 0, h = 0, mi = 0;
+                bool found = false;
+                json::parse_json(id(home_banner_json), [&](JsonObject root) -> bool {
+                  if (!root["events"].is<JsonArray>()) return false;
+                  JsonArray arr = root["events"].as<JsonArray>();
+                  if (arr.size() == 0) return false;
+                  std::string st = arr[0]["st"].as<std::string>();
+                  if (st.find('T') == std::string::npos) return false;
+                  if (sscanf(st.c_str(), "%d-%d-%dT%d:%d", &y, &mo, &d, &h, &mi) != 5) return false;
+                  found = true;
+                  return true;
+                });
+                if (found) {
+                  struct tm tmv = {};
+                  tmv.tm_year = y - 1900; tmv.tm_mon = mo - 1; tmv.tm_mday = d;
+                  tmv.tm_hour = h; tmv.tm_min = mi;
+                  const long mins = (mktime(&tmv) - id(ha_time).now().timestamp) / 60;
+                  if (mins < 0) cd[0] = '\0';                    // событие уже идёт — чип скрыт
+                  else if (mins < 2) snprintf(cd, sizeof(cd), "сейчас");
+                  else if (mins < 60) snprintf(cd, sizeof(cd), "через %ld мин", mins);
+                  else if (mins < 1440 && mins % 60 != 0)
+                    snprintf(cd, sizeof(cd), "через %ld ч %ld мин", mins / 60, mins % 60);
+                  else if (mins < 1440) snprintf(cd, sizeof(cd), "через %ld ч", mins / 60);
+                  else snprintf(cd, sizeof(cd), "через %ld дн.", mins / 1440);
+                }
+              }
+              static char cd_txt[32] = "";
+              if (strcmp(cd, cd_txt) != 0) {
+                strlcpy(cd_txt, cd, sizeof(cd_txt));
+                lv_label_set_text(id(lbl_home_countdown), cd);
+                lv_obj_set_hidden(id(home_countdown_chip), cd[0] == '\0');
+              }
+            }
           }
           static char date_txt[40] = "";
           snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
