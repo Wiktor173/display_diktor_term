@@ -116,6 +116,22 @@ number:
         - lvgl.label.update:
             id: lbl_soon_dictor_val
             text: !lambda "return to_string((int) x);"
+  # Громкость файла — прослушивание MP3-файла события диктора (Ф-019);
+  # итог = мастер × регулятор / 10000, применяется при старте прослушивания.
+  - platform: template
+    id: set_volume_file
+    name: "File Volume"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 50
+    restore_value: true
+    optimistic: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_vol_file_val
+            text: !lambda "return to_string((int) x);"
   # Яркость ожидания (применяется логикой modes.yaml; ночной blackout — без
   # собственной яркости: экран гаснет полностью).
   - platform: template
@@ -190,6 +206,12 @@ select:
     name: "Auto Return Delay"
     widget: dd_auto_return_delay
     restore_value: true
+  # Страница авто-возврата: «Главная» / «Микрофон» / «Диктор» (logic/modes.yaml)
+  - platform: lvgl
+    id: set_auto_return_page
+    name: "Auto Return Page"
+    widget: dd_auto_return_page
+    restore_value: true
 
 switch:
   # Переключатели подвкладки «Экран». Состояние сохраняется (restore_state),
@@ -217,14 +239,14 @@ switch:
             condition:
               lambda: "return id(ui_ready);"
             then:
-              - lvgl.display.set_rotation: 270
+              - lvgl.display.set_rotation: 180
     on_turn_off:
       then:
         - if:
             condition:
               lambda: "return id(ui_ready);"
             then:
-              - lvgl.display.set_rotation: 90
+              - lvgl.display.set_rotation: 0
   - platform: lvgl
     id: set_night_mode
     name: "Night Mode"
@@ -255,6 +277,13 @@ switch:
             service: input_boolean.turn_off
             data:
               entity_id: input_boolean.panel_admin_debug
+  # Подробный лог: уведомления/события пишутся в лог только при включённом
+  # переключателе (см. ui/banner.yaml, device/audio.yaml). Локальная настройка.
+  - platform: lvgl
+    id: set_verbose_log
+    name: "Verbose Log"
+    widget: sw_verbose_log
+    restore_state: all
   - platform: lvgl
     id: set_auto_return
     name: "Auto Return Home"

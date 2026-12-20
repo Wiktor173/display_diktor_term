@@ -7,7 +7,8 @@
 #     «Режим ожидания» выключен; при выключении — возвращает его и будит экран;
 #   - яркость сна: «Ночной режим» + режим работы устройства → backlight off
 #     (полностью), иначе — «Яркость ожидания»;
-#   - авто-возврат на «Главную» по бездействию.
+#   - авто-возврат на выбранную страницу («Главная»/«Микрофон»/«Диктор»)
+#     по бездействию.
 
 script:
   # Светлая тема (вызывается переключателем и при старте, если он включён).
@@ -15,6 +16,8 @@ script:
   - id: theme_light
     mode: restart
     then:
+      - lambda: |-
+          if (id(ui_ready) && id(set_verbose_log).state) ESP_LOGW("ui", "theme_light");
       - if:
           condition:
             lambda: "return id(ui_ready);"
@@ -63,6 +66,15 @@ script:
                 id: style_block
                 bg_color: $color_light_accent_bg
                 border_color: $color_light_control
+            - lvgl.style.update:
+                id: style_pressed
+                bg_color: $color_light_accent_bg
+            - lvgl.style.update:
+                id: style_icon
+                image_recolor: $color_light_icon
+            - lvgl.style.update:
+                id: style_icon_active
+                image_recolor: $color_light_accent
             - lvgl.update:            # фон самого экрана (виден за скруглениями нижних кнопок)
                 bg_color: $color_light_bg
                 bg_opa: 100%
@@ -72,6 +84,8 @@ script:
   - id: theme_dark
     mode: restart
     then:
+      - lambda: |-
+          if (id(ui_ready) && id(set_verbose_log).state) ESP_LOGW("ui", "theme_dark");
       - if:
           condition:
             lambda: "return id(ui_ready);"
@@ -110,7 +124,7 @@ script:
                 border_color: $color_dark_border
             - lvgl.style.update:
                 id: style_tab_checked
-                bg_color: $color_dark_control
+                bg_color: $color_dark_tab_active
                 border_color: $color_dark_accent
                 text_color: $color_dark_accent
             - lvgl.style.update:
@@ -118,12 +132,44 @@ script:
                 text_color: $color_dark_danger
             - lvgl.style.update:
                 id: style_block
-                bg_color: $color_dark_card
+                bg_color: $color_dark_accent_bg
                 border_color: $color_dark_control
+            - lvgl.style.update:
+                id: style_pressed
+                bg_color: $color_dark_accent_bg
+            - lvgl.style.update:
+                id: style_icon
+                image_recolor: $color_dark_icon
+            - lvgl.style.update:
+                id: style_icon_active
+                image_recolor: $color_dark_accent
             - lvgl.update:            # фон самого экрана (виден за скруглениями нижних кнопок)
                 bg_color: $color_dark_bg
                 bg_opa: 100%
             - lambda: 'lv_obj_report_style_change(nullptr);'  # сброс кэша стилей LVGL
+
+  # Пробуждение экрана касанием (touchscreen.on_touch, device/board.yaml):
+  # подсветка возвращается сразу, не дожидаясь секундного тика.
+  - id: wake_screen_touch
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(standby_active);'
+          then:
+            - lambda: |-
+                if (id(set_verbose_log).state) ESP_LOGW("ui", "wake_screen_touch: wake from standby");
+            # сбросить счётчик бездействия LVGL — интервал не вернёт сон обратно
+            - lambda: |-
+                if (lv_display_t *d = lv_display_get_default()) lv_display_trigger_activity(d);
+            # тап-будильник не должен «протекать» на элемент под пальцем
+            - lambda: |-
+                if (auto *indev = lv_indev_active()) lv_indev_wait_release(indev);
+            - light.turn_on:
+                id: panel_backlight
+                brightness: !lambda 'return id(awake_brightness);'
+                transition_length: 0s
+            - lambda: 'id(standby_active) = false;'
 
   # Пробуждение экрана событием (оповещение о событии, баннер):
   # выйти из режима ожидания и не уходить в него ещё `seconds` секунд.
@@ -133,6 +179,7 @@ script:
       seconds: int
     then:
       - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "wake_screen(%d): standby=%d", seconds, (int) id(standby_active));
           // не сокращаем уже открытое окно (баннер 30 с + короткий бип 10 с)
           const uint32_t until = millis() + (uint32_t) seconds * 1000u;
           if (until > id(event_awake_until)) id(event_awake_until) = until;
@@ -173,7 +220,9 @@ interval:
             if (auto *indev = lv_indev_get_next(nullptr)) lv_indev_set_scroll_throw(indev, 35);
             if (id(set_dark_theme).state) id(theme_dark).execute();
             else id(theme_light).execute();
-            id(lvgl_ui).set_rotation(id(set_screen_flip).state ? 270 : 90);
+            // Портрет: 0° — нормально, 180° — «перевернуть экран»
+            id(lvgl_ui).set_rotation(id(set_screen_flip).state ? 180 : 0);
+            id(init_event_lists).execute();   // строки списков создаются один раз
           }
 
           // Мастер-регулятор яркости (значение из NVS; NaN — 100 %).
@@ -220,10 +269,10 @@ interval:
               idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000) &&
               millis() >= id(event_awake_until);
           if (standby) {
-            // «Ночной режим» + режим работы устройства (switch_power_music) —
-            // blackout: подсветка выключается полностью; тап/событие будят на
-            // «Яркость». Иначе в сне — «Яркость ожидания».
-            const bool blackout = id(set_night_mode).state && id(bs_ha_power_music).state;
+            // blackout: «Ночной режим» или выключенный режим работы устройства
+            // (switch_power_music OFF) — подсветка выключается полностью; тап/событие
+            // будят на «Яркость». Иначе в сне — «Яркость ожидания».
+            const bool blackout = id(set_night_mode).state || !id(bs_ha_power_music).state;
             desired = blackout ? 0.0f
                                : bri_pct(id(set_standby_brightness).state) / 100.0f;
           }
@@ -231,6 +280,7 @@ interval:
 
           static float applied = -1.0f;
           if (fabsf(desired - applied) > 0.001f) {
+            if (id(set_verbose_log).state) ESP_LOGW("modes", "backlight %.3f -> %.3f (standby=%d)", applied, desired, (int) standby);
             applied = desired;
             if (desired <= 0.001f) {
               // blackout — подсветка полностью (ESPHome 2026.12: turn_off() возвращает LightCall — нужен perform())
@@ -245,8 +295,11 @@ interval:
             }
           }
 
-          // ---- авто-возврат на «Главную» ----
-          if (id(set_auto_return).state && id(active_tab) != "main" &&
+          // ---- авто-возврат на выбранную страницу ----
+          if (id(set_auto_return).state &&
               idle_over((uint32_t) secs(id(set_auto_return_delay).current_option()) * 1000)) {
-            id(show_tab_main).execute();
+            const std::string ret = id(set_auto_return_page).current_option();
+            const std::string target = ret == "Микрофон" ? "microphone"
+                                     : ret == "Диктор"    ? "dictor" : "home";
+            if (id(active_tab) != target) id(show_page).execute(target);
           }

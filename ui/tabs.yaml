@@ -1,262 +1,83 @@
-# Основная навигация и подменю настроек.
+# Основная навигация и подменю настроек/сервиса.
+# Переключение страниц — через общий show_page (таблично, без дублей hide/show);
+# переключение мгновенное, без анимации прозрачности (Ф-017).
 
 script:
-  - id: show_tab_main
+  - id: show_page
+    mode: restart
+    parameters:
+      page: string
+    then:
+      - lambda: |-
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_page(%s)", page.c_str());
+          int idx = 0;
+          if (page == "microphone") idx = 1;
+          else if (page == "dictor") idx = 2;
+          else if (page == "settings") idx = 3;
+          else if (page == "service") idx = 4;
+          lv_obj_t *pages[] = {id(cont_home), id(cont_microphone), id(cont_dictor), id(cont_settings), id(cont_service)};
+          lv_obj_t *btns[] = {id(btn_tab_home), id(btn_tab_microphone), id(btn_tab_dictor), id(btn_tab_settings), id(btn_tab_service)};
+          // иконки таббара: перекраска активной/неактивной + индикатор-полоска
+          lv_obj_t *icons[] = {id(img_tab_home), id(img_tab_microphone), id(img_tab_dictor), id(img_tab_settings), id(img_tab_service)};
+          lv_obj_t *inds[] = {id(ind_tab_home), id(ind_tab_microphone), id(ind_tab_dictor), id(ind_tab_settings), id(ind_tab_service)};
+          for (int i = 0; i < 5; i++) {
+            lv_obj_set_hidden(pages[i], i != idx);
+            lv_obj_remove_state(btns[i], LV_STATE_CHECKED);
+            lv_obj_remove_style(icons[i], nullptr, 0);   // только styles:-роли, локальные стили целы
+            lv_obj_add_style(icons[i], i == idx ? id(style_icon_active) : id(style_icon), 0);
+            lv_obj_set_hidden(inds[i], i != idx);
+          }
+          lv_obj_t *subs[] = {id(cont_set_sound), id(cont_set_screen), id(cont_diag), id(cont_service_tv), id(cont_service_music)};
+          for (auto *s : subs) lv_obj_set_hidden(s, true);
+          lv_obj_set_style_opa(pages[idx], LV_OPA_COVER, LV_PART_MAIN);
+          lv_obj_add_state(btns[idx], LV_STATE_CHECKED);
+          id(active_tab) = page;
+          if (page == "home") lv_obj_scroll_to_y(id(cont_home_list), 0, LV_ANIM_OFF);
+          else if (page == "microphone") lv_obj_scroll_to_y(id(cont_microphone_list), 0, LV_ANIM_OFF);
+          else if (page == "dictor") lv_obj_scroll_to_y(id(cont_dictor_list), 0, LV_ANIM_OFF);
+      - if:
+          condition:
+            lambda: 'return page == "settings";'
+          then:
+            - script.execute: show_sub_sound
+      - if:
+          condition:
+            lambda: 'return page == "service";'
+          then:
+            - script.execute: show_sub_service_tv
+
+  - id: show_tab_home
     mode: restart
     then:
-      - lambda: 'id(active_tab) = "main";'
-      # Плавное проявление: затухание содержимого за 150 мс вместо резкой смены
-      - lambda: |-
-          lv_obj_t *c = id(cont_main);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
-      - lvgl.widget.update:
-          id: cont_main
-          hidden: false
-      - lvgl.widget.update:
-          id: cont_dictor
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_settings
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_set_sound
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_set_screen
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_diag
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_service
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_service_tv
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_service_music
-          hidden: true
-      - lvgl.widget.update:
-          id: btn_tab_main
-          state:
-            checked: true
-      - lvgl.widget.update:
-          id: btn_tab_dictor
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_settings
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_service
-          state:
-            checked: false
+      - lambda: 'id(show_page).execute("home");'
+
+  - id: show_tab_microphone
+    mode: restart
+    then:
+      - lambda: 'id(show_page).execute("microphone");'
 
   - id: show_tab_dictor
     mode: restart
     then:
-      - lambda: 'id(active_tab) = "dictor";'
-      - lambda: 'lv_obj_scroll_to_y(id(cont_dictor_list), 0, LV_ANIM_OFF);'   # всегда с начала списка
-      - lambda: |-
-          lv_obj_t *c = id(cont_dictor);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
-      - lvgl.widget.update:
-          id: cont_main
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_dictor
-          hidden: false
-      - lvgl.widget.update:
-          id: cont_settings
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_set_sound
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_set_screen
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_diag
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_service
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_service_tv
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_service_music
-          hidden: true
-      - lvgl.widget.update:
-          id: btn_tab_main
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_dictor
-          state:
-            checked: true
-      - lvgl.widget.update:
-          id: btn_tab_settings
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_service
-          state:
-            checked: false
+      - lambda: 'id(show_page).execute("dictor");'
 
   - id: show_tab_settings
     mode: restart
     then:
-      - lambda: 'id(active_tab) = "settings";'
-      - lambda: |-
-          lv_obj_t *c = id(cont_settings);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
-      - lvgl.widget.update:
-          id: cont_main
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_dictor
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_settings
-          hidden: false
-      - lvgl.widget.update:
-          id: cont_service
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_service_tv
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_service_music
-          hidden: true
-      - lvgl.widget.update:
-          id: btn_tab_main
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_dictor
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_settings
-          state:
-            checked: true
-      - lvgl.widget.update:
-          id: btn_tab_service
-          state:
-            checked: false
-      - script.execute: show_sub_sound
+      - lambda: 'id(show_page).execute("settings");'
 
   - id: show_tab_service
     mode: restart
     then:
-      - lambda: 'id(active_tab) = "service";'
-      - lambda: |-
-          lv_obj_t *c = id(cont_service);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
-      - lvgl.widget.update:
-          id: cont_main
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_dictor
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_settings
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_set_sound
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_set_screen
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_diag
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_service
-          hidden: false
-      - lvgl.widget.update:
-          id: cont_service_tv
-          hidden: true
-      - lvgl.widget.update:
-          id: cont_service_music
-          hidden: true
-      - lvgl.widget.update:
-          id: btn_tab_main
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_dictor
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_settings
-          state:
-            checked: false
-      - lvgl.widget.update:
-          id: btn_tab_service
-          state:
-            checked: true
-      - script.execute: show_sub_service_tv
+      - lambda: 'id(show_page).execute("service");'
 
   # Подвкладки «Сервиса»: порядок ТВ → Музыка.
   - id: show_sub_service_tv
     mode: restart
     then:
       - lambda: |-
-          lv_obj_t *c = id(cont_service_tv);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_service_tv");
+      - lambda: 'lv_obj_set_style_opa(id(cont_service_tv), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_service_tv
           hidden: false
@@ -276,18 +97,8 @@ script:
     mode: restart
     then:
       - lambda: |-
-          lv_obj_t *c = id(cont_service_music);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_service_music");
+      - lambda: 'lv_obj_set_style_opa(id(cont_service_music), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_service_tv
           hidden: true
@@ -307,20 +118,10 @@ script:
   - id: show_sub_sound
     mode: restart
     then:
-      - lambda: 'lv_obj_scroll_to_y(id(cont_set_sound), 0, LV_ANIM_OFF);'   # всегда с начала
       - lambda: |-
-          lv_obj_t *c = id(cont_set_sound);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_sound");
+      - lambda: 'lv_obj_scroll_to_y(id(cont_set_sound), 0, LV_ANIM_OFF);'
+      - lambda: 'lv_obj_set_style_opa(id(cont_set_sound), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_set_sound
           hidden: false
@@ -346,20 +147,10 @@ script:
   - id: show_sub_screen
     mode: restart
     then:
-      - lambda: 'lv_obj_scroll_to_y(id(cont_set_screen), 0, LV_ANIM_OFF);'  # всегда с начала
       - lambda: |-
-          lv_obj_t *c = id(cont_set_screen);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_screen");
+      - lambda: 'lv_obj_scroll_to_y(id(cont_set_screen), 0, LV_ANIM_OFF);'
+      - lambda: 'lv_obj_set_style_opa(id(cont_set_screen), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_set_sound
           hidden: true
@@ -386,18 +177,8 @@ script:
     mode: restart
     then:
       - lambda: |-
-          lv_obj_t *c = id(cont_diag);
-          lv_anim_delete(c, nullptr);
-          lv_obj_set_style_opa(c, LV_OPA_TRANSP, LV_PART_MAIN);
-          lv_anim_t a;
-          lv_anim_init(&a);
-          lv_anim_set_var(&a, c);
-          lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-          lv_anim_set_duration(&a, 80);
-          lv_anim_set_exec_cb(&a, [](void *var, int32_t v) {
-            lv_obj_set_style_opa((lv_obj_t *) var, (lv_opa_t) v, LV_PART_MAIN);
-          });
-          lv_anim_start(&a);
+          if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_diag");
+      - lambda: 'lv_obj_set_style_opa(id(cont_diag), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_set_sound
           hidden: true

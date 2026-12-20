@@ -89,6 +89,9 @@ touchscreen:
     id: tft_touch
     model: GUITION-JC8012P4A1   # при старте драйвер сам сбрасывает и перезаливает прошивку тача
     # transform не задаётся: ориентация интерфейса — только lvgl.rotation
+    on_touch:                   # мгновенное пробуждение подсветки по тапу (logic/modes.yaml)
+      then:
+        - script.execute: wake_screen_touch
 
 # --- Аудио -------------------------------------------------------------------
 

@@ -1,4 +1,4 @@
-# Часы, дата, таймер события (1 раз в секунду)
+# Часы, дата, значки статуса (1 раз в секунду)
 
 interval:
   - interval: 1s
@@ -12,51 +12,78 @@ interval:
           else if (id(rtc_chip).now().is_valid()) { now = id(rtc_chip).now(); valid = true; }
           if (!valid) return;
           static const char *DAYS[] = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};
-          const int dow = (now.day_of_week + 6) % 7;  // Пн = 0
+          // ESPHome ESPTime::day_of_week: 1 = Вс, 2 = Пн, …, 7 = Сб (tm_wday + 1) → Пн = 0
+          const int dow = (now.day_of_week + 5) % 7;  // Пн = 0, Вс = 6
           char buf[80];
-          // часы и дата: «12:34» и «Чт, 12.12.2026»
+          // Ф-017: текст ставим, только если он изменился (часы — раз в минуту, дата — раз в сутки),
+          // иначе lv_label_set_text каждый раз инвалидирует область и даёт 37-мс кадр каждую секунду
+          static char time_txt[8] = "";
           snprintf(buf, sizeof(buf), "%02d:%02d", now.hour, now.minute);
-          lv_label_set_text(id(lbl_time), buf);
-          // маленькие часы на вкладках без главных часов
-          lv_label_set_text(id(lbl_time_settings), buf);
-          lv_label_set_text(id(lbl_time_dictor), buf);
-          lv_label_set_text(id(lbl_time_service), buf);
-          snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
-          lv_label_set_text(id(lbl_date), buf);
-          // обратный отсчёт: минуты с округлением вверх; «--:--», если события нет
-          std::string st = id(ev_start).state;
-          std::string cnt = "--:--";
-          if (!st.empty() && st != "unavailable" && st != "unknown") {
-            time_t ev_ts = 0;
-            bool numeric = true;
-            for (char c : st) {
-              if (c < '0' || c > '9') { numeric = false; break; }
-            }
-            if (numeric) {
-              ev_ts = (time_t) strtoll(st.c_str(), nullptr, 10);  // unix-время старта события из HA
-            } else {
-              int y, mo, d, h, mi, s = 0;
-              if (sscanf(st.c_str(), "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &h, &mi, &s) >= 5) {
-                struct tm evtm = {};
-                evtm.tm_year = y - 1900; evtm.tm_mon = mo - 1; evtm.tm_mday = d;
-                evtm.tm_hour = h; evtm.tm_min = mi; evtm.tm_sec = s;
-                evtm.tm_isdst = -1;
-                ev_ts = mktime(&evtm);
+          if (strcmp(buf, time_txt) != 0) {
+            strlcpy(time_txt, buf, sizeof(time_txt));
+            lv_label_set_text(id(lbl_time), buf);
+            // маленькие часы на вкладках без главных часов
+            lv_label_set_text(id(lbl_time_microphone), buf);
+            lv_label_set_text(id(lbl_time_settings), buf);
+            lv_label_set_text(id(lbl_time_dictor), buf);
+            lv_label_set_text(id(lbl_time_service), buf);
+            // чип обратного отсчёта до ближайшего события (раз в минуту, дифф текста)
+            {
+              char cd[32] = "";
+              if (!id(home_banner_json).empty()) {
+                int y = 0, mo = 0, d = 0, h = 0, mi = 0;
+                bool found = false;
+                json::parse_json(id(home_banner_json), [&](JsonObject root) -> bool {
+                  if (!root["events"].is<JsonArray>()) return false;
+                  JsonArray arr = root["events"].as<JsonArray>();
+                  if (arr.size() == 0) return false;
+                  std::string st = arr[0]["st"].as<std::string>();
+                  if (st.find('T') == std::string::npos) return false;
+                  if (sscanf(st.c_str(), "%d-%d-%dT%d:%d", &y, &mo, &d, &h, &mi) != 5) return false;
+                  found = true;
+                  return true;
+                });
+                if (found) {
+                  struct tm tmv = {};
+                  tmv.tm_year = y - 1900; tmv.tm_mon = mo - 1; tmv.tm_mday = d;
+                  tmv.tm_hour = h; tmv.tm_min = mi;
+                  const long mins = (mktime(&tmv) - id(ha_time).now().timestamp) / 60;
+                  if (mins < 0) cd[0] = '\0';                    // событие уже идёт — чип скрыт
+                  else if (mins < 2) snprintf(cd, sizeof(cd), "сейчас");
+                  else if (mins < 60) snprintf(cd, sizeof(cd), "через %ld мин", mins);
+                  else if (mins < 1440 && mins % 60 != 0)
+                    snprintf(cd, sizeof(cd), "через %ld ч %ld мин", mins / 60, mins % 60);
+                  else if (mins < 1440) snprintf(cd, sizeof(cd), "через %ld ч", mins / 60);
+                  else snprintf(cd, sizeof(cd), "через %ld дн.", mins / 1440);
+                }
               }
-            }
-            if (ev_ts > 0) {
-              if (now.timestamp >= ev_ts) {
-                cnt = "идёт";
-              } else {
-                const int mins = (int) ((ev_ts - now.timestamp + 59) / 60);
-                cnt = "через " + std::to_string(mins) + " мин";
+              static char cd_txt[32] = "";
+              if (strcmp(cd, cd_txt) != 0) {
+                strlcpy(cd_txt, cd, sizeof(cd_txt));
+                lv_label_set_text(id(lbl_home_countdown), cd);
+                lv_obj_set_hidden(id(home_countdown_chip), cd[0] == '\0');
               }
             }
           }
-          lv_label_set_text(id(lbl_countdown), cnt.c_str());
-          // уровень Wi-Fi в дБм (обновляется сенсором раз в 30 с)
-          if (!isnan(id(wifi_rssi).state)) {
-            snprintf(buf, sizeof(buf), "Wi-Fi: %d дБм", (int) id(wifi_rssi).state);
-            lv_label_set_text(id(lbl_wifi), buf);
+          static char date_txt[40] = "";
+          snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
+          if (strcmp(buf, date_txt) != 0) {
+            strlcpy(date_txt, buf, sizeof(date_txt));
+            lv_label_set_text(id(lbl_date), buf);
+          }
+          // значки статуса на «Главной»: Wi-Fi (есть RSSI) и HA (флаг подключения)
+          static bool wifi_was = false;
+          static bool ha_was = false;
+          const bool wifi_ok = !isnan(id(wifi_rssi).state);
+          if (wifi_ok != wifi_was) {
+            wifi_was = wifi_ok;
+            lv_obj_set_hidden(id(img_wifi_on), !wifi_ok);
+            lv_obj_set_hidden(id(img_wifi_off), wifi_ok);
+          }
+          const bool ha_ok = id(ha_connected);
+          if (ha_ok != ha_was) {
+            ha_was = ha_ok;
+            lv_obj_set_hidden(id(img_ha_on), !ha_ok);
+            lv_obj_set_hidden(id(img_ha_off), ha_ok);
           }
           id(diag_loop)->publish_state((float) ((micros() - t0) / 1000.0f));  // мс этой UI-лямбды (сенсор «UI Tick»), не цикл loop

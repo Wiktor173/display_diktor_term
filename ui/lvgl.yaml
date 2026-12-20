@@ -2,18 +2,33 @@
 
 lvgl:
   id: lvgl_ui
-  rotation: 90
+  rotation: 0                # портрет 800x1280; 180 — «Перевернуть экран»
   buffer_size: 75%    # полнокадровый буфер: смена вкладок и затухания — за один проход рендера
   displays: tft
-  default_font: font_28
+  default_font: font_32
+  # Диагностика Ф-017 (под «Подробным логом»): длительность кадра рендера.
+  # on_draw_start срабатывает только при реальной перерисовке, REFR_READY — всегда,
+  # поэтому кадр считается по флагу draw_active.
+  on_draw_start:
+    - lambda: |-
+        id(draw_t0) = millis();
+        id(draw_active) = true;
+  on_draw_end:
+    - lambda: |-
+        if (!id(draw_active)) return;
+        id(draw_active) = false;
+        const uint32_t ms = millis() - id(draw_t0);
+        // порог 90 мс: обычный кадр часов 36–42 мс, прокрутка до ~86, полный кадр 150–260
+        if (id(set_verbose_log).state && ms >= 90)
+          ESP_LOGW("ui", "frame render %lu ms (tab=%s, standby=%d)", (unsigned long) ms, id(active_tab).c_str(), (int) id(standby_active));
   bg_color: $color_bg          # начальный фон; тема меняет его через style_screen ниже
   bottom_layer:                # темо-зависимая подложка на весь экран
     widgets:                   # (за скруглениями кнопок не должен виднеться белый фон)
       - obj:
           x: 0
           y: 0
-          width: 1280
-          height: 800
+          width: ${screen_w}
+          height: ${screen_h}
           styles: style_screen
           bg_opa: 100%
           pad_all: 0

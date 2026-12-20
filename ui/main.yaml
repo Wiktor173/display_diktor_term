@@ -1,161 +1,184 @@
-# Вкладка «Главная»
+# Вкладка «Главная» (портрет 800x1280):
+# статус-бар (логотип, дата, Wi-Fi/HA) → крупные часы + чип обратного отсчёта →
+# карточка ближайшего события (Микрофон + Диктор) → список событий на сегодня.
 
 lvgl:
   widgets:
-    # ------------------------- Вкладка «ГЛАВНАЯ» ----------------------------
     - obj:
-        id: cont_main
+        id: cont_home
         x: 0
         y: 0
-        width: 1280
-        height: 728
+        width: ${screen_w}
+        height: ${content_h}
         styles: style_screen
         scrollable: false
         clickable: false
         widgets:
-          - label:
-              id: lbl_time
-              x: 240
-              y: 20
-              width: 344
-              height: 140
-              text_font: font_96_digits
-              styles: style_text
-              text_align: center
-              long_mode: wrap
-              text: "--:--"
-          - label:
-              id: lbl_date
-              x: 240
-              y: 166
-              width: 344
-              height: 60
-              text_font: font_36
-              styles: style_text
-              text_align: center
-              long_mode: wrap
-              text: "--"
-          # Логотип Aeroterms
+          # ---- Статус-бар: логотип слева, дата и значки справа ----
           - image:
-              id: img_logo_main
-              x: 24
-              y: 20
+              id: img_logo_home
+              x: 16
+              y: 14
               width: 188
               height: 57
               src: logo_aeroterms
-          # Статусы Wi-Fi и Home Assistant — в общей карточке
-          - obj:
+          - label:
+              id: lbl_date
+              x: 320
+              y: 26
+              width: 336
+              height: 36
+              text_font: font_24
+              styles: style_text
+              text_align: right
+              long_mode: dot
+              text: "--"
+          - image:
+              id: img_wifi_on
+              x: 668
+              y: 18
+              width: 48
+              height: 48
+              src: icon_wifi_on_img
+              hidden: true
+          - image:
+              id: img_wifi_off
+              x: 668
+              y: 18
+              width: 48
+              height: 48
+              src: icon_wifi_off_img
+          - image:
+              id: img_ha_on
+              x: 728
+              y: 18
+              width: 48
+              height: 48
+              src: icon_ha_on_img
+              hidden: true
+          - image:
+              id: img_ha_off
+              x: 728
+              y: 18
+              width: 48
+              height: 48
+              src: icon_ha_off_img
+
+          # ---- Крупные часы + чип обратного отсчёта до события ----
+          - label:
+              id: lbl_time
               x: 16
-              y: 580
-              width: 576
-              height: 116
-              styles: style_card
-              bg_opa: 100%
-              pad_all: 0
-              clickable: false
-          - label:
-              id: lbl_wifi
-              x: 24
-              y: 590
-              width: 560
-              height: 44
-              text_font: font_28
+              y: 88
+              width: 420
+              height: 144
+              text_font: font_120_digits
               styles: style_text
               text_align: left
-              text: "Wi-Fi: -- дБм"
-          - label:
-              id: lbl_ha_status
-              x: 24
-              y: 644
-              width: 560
-              height: 44
-              text_font: font_28
-              styles: style_text
-              text_align: left
-              text: "Home Assistant: нет связи"
+              long_mode: wrap
+              text: "--:--"
           - obj:
-              id: event_card
-              x: 620
-              y: 20
-              width: 636
-              height: 420
-              styles: style_card
-              bg_opa: 100%
+              id: home_countdown_chip
+              x: 456
+              y: 132
+              width: 304
+              height: 64
+              radius: 20
+              styles: style_block
+              pad_all: 0
+              scrollable: false
+              clickable: false
+              hidden: true        # включается clock.yaml при непустом отсчёте
               widgets:
                 - label:
-                    id: lbl_ev_title
-                    x: 20
-                    y: 16
-                    width: 596
-                    height: 100
-                    text_font: font_48
-                    styles: style_text
-                    text_align: center
-                    long_mode: wrap
-                    text: "Нет событий"
-                - label:
-                    id: lbl_ev_time
-                    x: 20
-                    y: 124
-                    width: 596
-                    height: 52
-                    text_font: font_36
-                    styles: style_accent   # статус HA — акцентным цветом
-                    text_align: center
-                    long_mode: wrap
-                    text: "Начало: --:--"
-                - label:
-                    id: lbl_countdown
-                    x: 20
-                    y: 184
-                    width: 596
-                    height: 52
-                    text_font: font_36
+                    id: lbl_home_countdown
+                    align: LV_ALIGN_CENTER
+                    width: 280
+                    text_font: font_24
                     styles: style_accent
                     text_align: center
-                    long_mode: wrap
-                    text: "--:--"
+                    long_mode: dot
+                    text: ""
+
+          # ---- Карточка ближайшего события (тап — описание) ----
+          - obj:
+              id: home_banner
+              x: 16
+              y: 248
+              width: ${col_w}
+              height: 236
+              styles: style_card
+              pad_all: 0
+              scrollable: false
+              clickable: true
+              pressed:
+                styles: [style_pressed]
+              widgets:
                 - label:
-                    id: lbl_ev_desc
-                    x: 20
-                    y: 244
-                    width: 596
-                    height: 160
-                    text_font: font_28
+                    id: lbl_home_banner_title
+                    x: 24
+                    y: 16
+                    width: 720
+                    height: 60
+                    text_font: font_44
+                    styles: style_accent
+                    text_align: left
+                    long_mode: dot
+                    text: "Нет событий"
+                - label:
+                    id: lbl_home_banner_body
+                    x: 24
+                    y: 88
+                    width: 720
+                    height: 132
+                    text_font: font_32
                     styles: style_text
                     text_align: left
                     long_mode: wrap
                     text: ""
-          # Расписание — в общей карточке (по образцу события)
-          - obj:
-              x: 620
-              y: 448
-              width: 636
-              height: 246
-              styles: style_card
-              bg_opa: 100%
-              pad_all: 0
-              clickable: false
+              on_click:
+                then:
+                  - script.execute: home_banner_tap
+
+          # ---- Список событий: «сегодня», объединённый (Микрофон + Диктор) ----
           - label:
-              id: lbl_schedule_caption
-              x: 628
-              y: 456
-              width: 620
-              height: 40
-              text_font: font_28
+              x: 16
+              y: 512
+              width: ${col_w}
+              height: 44
+              text_font: font_32
               styles: style_accent
               text_align: left
-              text: "Расписание:"
+              text: "Сегодня"
           - label:
-              id: lbl_schedule
-              x: 628
-              y: 500
-              width: 620
-              height: 186
-              text_font: font_28
+              id: lbl_home_empty
+              x: 16
+              y: 820
+              width: ${col_w}
+              height: 60
+              text_font: font_32
               styles: style_text
-              text_align: left
-              long_mode: wrap
+              text_align: center
               text: "Событий нет"
-
-    # ------------------------- Вкладка «НАСТРОЙКИ» --------------------------
+          - obj:
+              id: cont_home_list
+              x: 16
+              y: 568
+              width: ${col_w}
+              height: 604
+              styles: style_screen
+              bg_opa: 0%
+              pad_all: 0
+              scrollable: true
+              clickable: false
+              scroll_dir: VER
+              scroll_elastic: false
+              scrollbar_mode: auto
+              scroll_momentum: true
+              on_scroll_end:
+                then:
+                  - lambda: 'id(last_scroll_end) = millis();'
+              on_gesture:            # свайп — никогда не тап: гасим до отпускания
+                then:
+                  - lambda: |-
+                      id(last_scroll_end) = millis();
+                      if (auto *indev = lv_indev_active()) lv_indev_wait_release(indev);

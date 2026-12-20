@@ -1,5 +1,12 @@
 # Аудио: media_player «Announcer», файлы, скрипты звуков
 
+speaker:
+  # Ф-019: файлы событий с сервера — MP3 со своей частотой (обычно 44,1 кГц);
+  # resampler приводит поток к 16 кГц динамика speaker_out.
+  - platform: resampler
+    id: speaker_resampled
+    output_speaker: speaker_out
+
 media_player:
   - platform: speaker
     id: media_out
@@ -14,9 +21,24 @@ media_player:
           id(dac_out).set_volume(0.75f * reg); // 0,75 = 0xBF = 0 дБ
     on_idle:                   # звук закончился — усилитель выключаем (нет фона в динамике)
       then:
-        - lambda: 'ESP_LOGW("audio", "media idle");'
+        - lambda: |-
+            if (id(set_verbose_log).state) ESP_LOGW("audio", "media idle");
+        - if:                  # Ф-019: прослушивание файла завершено — вернуть кнопку
+            condition:
+              lambda: 'return id(modal_action) == "playing";'
+            then:
+              - lambda: |-
+                  if (id(set_verbose_log).state)
+                    ESP_LOGW("audio", "file playback finished (on_idle)");
+              - output.turn_off: pa_ctrl
+              - lambda: 'id(modal_action) = "ask_delete";'
+              - lvgl.label.update:
+                  id: lbl_modal_listen
+                  text: "ПРОСЛУШАТЬ"
     announcement_pipeline:
-      speaker: speaker_out
+      speaker: speaker_resampled
+      format: MP3                # Ф-019: компилирует MP3-декодер (файлы событий играются по URL);
+                                 # без него Media reader: ESP_ERR_NOT_SUPPORTED
     files:                   # все файлы 1,35 с, 16 кГц / моно / 16 бит
       - id: file_soon
         file: sounds/event_soon.wav       # короткий звук предсигнала

@@ -209,6 +209,65 @@ script:
       - delay: !lambda 'return ms;'
       - output.turn_off: pa_ctrl
 
+  # Ф-019: прослушивание MP3-файла события диктора (поле location события).
+  # В location — ссылка вида http://127.0.0.1:8123/local/...; для панели берётся
+  # путь /local/... и дополняется адресом сервера из substitution ${ha_url}.
+  - id: play_event_file
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: "return id(ui_ready) && !id(selected_dictor_location).empty();"
+          then:
+            - lambda: |-
+                if (id(set_verbose_log).state) {   // Ф-019: подробный лог прослушивания
+                  std::string u = id(selected_dictor_location);
+                  size_t p = u.find("/local/");
+                  ESP_LOGW("audio", "play_event_file: loc=[%s] url=[%s] vol_file=%.0f master=%.0f",
+                           u.c_str(),
+                           (p == std::string::npos ? std::string("<нет /local/>")
+                                                   : std::string("${ha_url}") + u.substr(p)).c_str(),
+                           id(set_volume_file).state, id(max_volume).state);
+                }
+            - output.turn_on: pa_ctrl    # усилитель — на время прослушивания (выключают СТОП/on_idle)
+            - media_player.volume_set:   # итог = мастер × «Громкость файла»
+                id: media_out
+                volume: !lambda 'return id(set_volume_file).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+            - media_player.play_media:
+                id: media_out
+                media_url: !lambda |-
+                  std::string u = id(selected_dictor_location);
+                  size_t p = u.find("/local/");
+                  if (p == std::string::npos) return std::string("");
+                  return std::string("${ha_url}") + u.substr(p);
+            - lambda: 'id(modal_action) = "playing";'
+            - lvgl.label.update:
+                id: lbl_modal_listen
+                text: "СТОП"
+          else:
+            - lambda: |-
+                if (id(set_verbose_log).state)
+                  ESP_LOGW("audio", "play_event_file: нет файла (ui_ready=%d loc_len=%d)",
+                           (int) id(ui_ready), (int) id(selected_dictor_location).size());
+            - script.execute:
+                id: show_modal_info
+                title: "Прослушивание"
+                message: "К событию не прикреплён файл."
+
+  - id: stop_event_file         # Ф-019: остановить прослушивание (кнопка «СТОП»)
+    mode: single
+    then:
+      - lambda: |-
+          if (id(set_verbose_log).state)
+            ESP_LOGW("audio", "stop_event_file: loc=[%s]", id(selected_dictor_location).c_str());
+      - media_player.stop:
+          id: media_out
+      - output.turn_off: pa_ctrl
+      - lambda: 'if (id(modal_action) == "playing") id(modal_action) = "ask_delete";'
+      - lvgl.label.update:
+          id: lbl_modal_listen
+          text: "ПРОСЛУШАТЬ"
+
 # -----------------------------------------------------------------------------
 # Настройки: см. device/settings.yaml — громкости, яркость, мелодии
 # -----------------------------------------------------------------------------
