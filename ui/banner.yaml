@@ -7,8 +7,8 @@ lvgl:
           id: banner_box
           x: 0
           y: 0
-          width: 1280
-          height: 260
+          width: ${screen_w}
+          height: 240
           styles: style_card
           bg_opa: 100%
           radius: 0
@@ -21,20 +21,23 @@ lvgl:
                 id: banner_label
                 x: 20
                 y: 20
-                width: 1240
-                height: 220
-                text_font: font_48
+                width: 760
+                height: 200
+                text_font: font_32
                 styles: style_text
                 text_align: center
                 long_mode: wrap
                 text: ""
       # Общая модалка: уведомление, описание события и подтверждения.
+      # Панель 700x620 по центру; ряд кнопок 160x64 внизу панели:
+      #   пара (ОТМЕНА|ДА): x=186 и x=354; одна (ОК): x=270;
+      #   четвёрка действий диктора: x=18/186/354/522 (позиции ставят скрипты).
       - obj:
           id: modal_overlay
           x: 0
           y: 0
-          width: 1280
-          height: 800
+          width: ${screen_w}
+          height: ${screen_h}
           bg_color: 0x000000
           bg_opa: 75%
           pad_all: 0
@@ -46,13 +49,13 @@ lvgl:
           widgets:
             - obj:
                 id: modal_panel
-                x: 180
-                y: 140
-                width: 920
-                height: 520
+                x: 50
+                y: 330
+                width: 700
+                height: 620
                 styles: style_card
                 bg_opa: 100%
-                border_width: 3
+                border_width: 2
                 border_color: $color_logo
                 radius: 20
                 pad_all: 0
@@ -63,31 +66,33 @@ lvgl:
                       id: lbl_modal_title
                       x: 32
                       y: 24
-                      width: 856
+                      width: 636
                       height: 64
-                      text_font: font_36
+                      text_font: font_44
                       styles: style_accent
                       text_align: center
                       long_mode: dot
                       text: ""
                   - label:
                       id: lbl_modal_body
-                      x: 48
-                      y: 104
-                      width: 824
-                      height: 300
-                      text_font: font_28
+                      x: 32
+                      y: 108
+                      width: 636
+                      height: 372
+                      text_font: font_32
                       styles: style_text
                       text_align: left
                       long_mode: wrap
                       text: ""
                   - button:
                       id: btn_modal_ok
-                      x: 350
-                      y: 428
-                      width: 220
+                      x: 270
+                      y: 516
+                      width: 160
                       height: 64
                       styles: style_surface
+                      pressed:
+                        styles: [style_pressed]
                       border_width: 0
                       pad_all: 0
                       hidden: true
@@ -95,7 +100,7 @@ lvgl:
                         - label:
                             id: lbl_modal_ok
                             align: LV_ALIGN_CENTER
-                            text_font: font_28
+                            text_font: font_24
                             styles: style_text
                             text_align: center
                             text: "ОК"
@@ -104,11 +109,13 @@ lvgl:
                           - script.execute: close_modal
                   - button:
                       id: btn_modal_cancel
-                      x: 230
-                      y: 428
-                      width: 220
+                      x: 186
+                      y: 516
+                      width: 160
                       height: 64
                       styles: style_surface
+                      pressed:
+                        styles: [style_pressed]
                       border_width: 0
                       pad_all: 0
                       hidden: true
@@ -116,7 +123,7 @@ lvgl:
                         - label:
                             id: lbl_modal_cancel
                             align: LV_ALIGN_CENTER
-                            text_font: font_28
+                            text_font: font_24
                             styles: style_text
                             text_align: center
                             text: "ОТМЕНА"
@@ -125,11 +132,13 @@ lvgl:
                           - script.execute: close_modal
                   - button:
                       id: btn_modal_confirm
-                      x: 470
-                      y: 428
-                      width: 220
+                      x: 354
+                      y: 516
+                      width: 160
                       height: 64
                       styles: style_accent_bg
+                      pressed:
+                        styles: [style_pressed]
                       border_width: 0
                       pad_all: 0
                       hidden: true
@@ -137,7 +146,7 @@ lvgl:
                         - label:
                             id: lbl_modal_confirm
                             align: LV_ALIGN_CENTER
-                            text_font: font_28
+                            text_font: font_24
                             text_color: 0xFFFFFF
                             text_align: center
                             text: "ПОДТВЕРДИТЬ"
@@ -146,21 +155,23 @@ lvgl:
                           - script.execute: confirm_modal
                   - button:
                       id: btn_modal_delete
-                      x: 470
-                      y: 428
-                      width: 220
+                      x: 354
+                      y: 516
+                      width: 160
                       height: 64
-                      bg_color: 0xB42318
+                      bg_color: 0xD92D20
                       bg_opa: 100%
                       border_width: 0
-                      radius: 12
+                      radius: 14
                       pad_all: 0
+                      pressed:
+                        bg_color: 0xB02218
                       hidden: true
                       widgets:
                         - label:
                             id: lbl_modal_delete
                             align: LV_ALIGN_CENTER
-                            text_font: font_28
+                            text_font: font_24
                             text_color: 0xFFFFFF
                             text_align: center
                             text: "УДАЛИТЬ"
@@ -173,11 +184,13 @@ lvgl:
                   # Ф-019: прослушивание MP3-файла события диктора
                   - button:
                       id: btn_modal_listen
-                      x: 10
-                      y: 428
-                      width: 220
+                      x: 18
+                      y: 516
+                      width: 160
                       height: 64
                       styles: style_surface
+                      pressed:
+                        styles: [style_pressed]
                       border_width: 0
                       pad_all: 0
                       hidden: true
@@ -185,7 +198,7 @@ lvgl:
                         - label:
                             id: lbl_modal_listen
                             align: LV_ALIGN_CENTER
-                            text_font: font_28
+                            text_font: font_24
                             styles: style_text
                             text_align: center
                             text: "ПРОСЛУШАТЬ"
@@ -195,11 +208,13 @@ lvgl:
                   # Ф-018: перенос события диктора в календарь «Микрофон»
                   - button:
                       id: btn_modal_move
-                      x: 240
-                      y: 428
-                      width: 220
+                      x: 186
+                      y: 516
+                      width: 160
                       height: 64
                       styles: style_accent_bg
+                      pressed:
+                        styles: [style_pressed]
                       border_width: 0
                       pad_all: 0
                       hidden: true
@@ -207,7 +222,7 @@ lvgl:
                         - label:
                             id: lbl_modal_move
                             align: LV_ALIGN_CENTER
-                            text_font: font_28
+                            text_font: font_24
                             text_color: 0xFFFFFF
                             text_align: center
                             text: "В МИКРОФОН"
@@ -299,7 +314,7 @@ script:
     mode: restart
     then:
       - lambda: 'id(modal_action) = "restart";'
-      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 230);'   # пара кнопок «ОТМЕНА | ПОДТВЕРДИТЬ»
+      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 186);'   # пара кнопок «ОТМЕНА | ПОДТВЕРДИТЬ»
       - lvgl.label.update:
           id: lbl_modal_title
           text: "Перезагрузка"
@@ -338,7 +353,7 @@ script:
     mode: restart
     then:
       - lambda: 'id(modal_action) = "delete_dictor";'
-      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 230);'   # пара кнопок «ОТМЕНА | ДА, УДАЛИТЬ»
+      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 186);'   # пара кнопок «ОТМЕНА | ДА, УДАЛИТЬ»
       - lvgl.label.update:
           id: lbl_modal_title
           text: "Удалить событие?"
@@ -397,7 +412,7 @@ script:
                   ESP_LOGW("banner", "show_move_confirm: ok, до события >= 15 мин (start=[%s])",
                            id(selected_dictor_start).c_str());
             - lambda: 'id(modal_action) = "move_dictor";'
-            - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 230);'   # пара кнопок «ОТМЕНА | ДА, ПЕРЕНЕСТИ»
+            - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 186);'   # пара кнопок «ОТМЕНА | ДА, ПЕРЕНЕСТИ»
             - lvgl.label.update:
                 id: lbl_modal_title
                 text: "Перенести в микрофон?"

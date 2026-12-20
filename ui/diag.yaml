@@ -1,219 +1,229 @@
-# Подвкладка «Диагностика» внутри «Настроек»
-# Строки: шаг 60 px, высота 60 px, text_line_space: -8 (style_diag_line) —
-# перенесённая вторая строка шрифта 28 (2×34−8 = 60) влезает целиком.
+# Подвкладка «Диагностика» (портрет 800x1280): одна колонка, карточки
+# «Сеть» / «Система» / «Отладка», кнопка перезагрузки. Контент выше вьюпорта —
+# контейнер скроллится. Строки однострочные (font_32), обновляются раз в 2 с
+# (logic/diagnostics.yaml) — только пока активна вкладка «Настройки».
 
 lvgl:
   widgets:
-    # ----------------------- Подвкладка «ДИАГНОСТИКА» -----------------------
     - obj:
         id: cont_diag
         x: 0
-        y: 176
-        width: 1280
-        height: 552
+        y: 264
+        width: ${screen_w}
+        height: 924
         styles: style_screen
-        scrollable: false
-        clickable: false
+        scrollable: true
+        clickable: true
+        scroll_dir: VER
+        scroll_elastic: false
+        scrollbar_mode: auto
+        scroll_momentum: true
         hidden: true
         widgets:
-          # Карточки-подложки под колонками (рисуются первыми — за строками)
+          # ------------------------- Карточка «Сеть» -------------------------
           - obj:
               x: 16
-              y: 0
-              width: 616
-              height: 312
-              styles: style_card
-              bg_opa: 100%
+              y: 16
+              width: ${col_w}
+              height: 376
+              styles: style_block
               pad_all: 0
               clickable: false
-          - obj:
-              x: 648
-              y: 0
-              width: 616
-              height: 496
-              styles: style_card
-              bg_opa: 100%
-              pad_all: 0
-              clickable: false
-          # ---------------- левая колонка (4 строки, шаг 60) ----------------
           - label:
-              id: lbl_diag_reset
-              x: 24
-              y: 8
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
+              x: 32
+              y: 32
+              width: 736
+              height: 44
+              text_font: font_32
+              styles: style_accent
               text_align: left
-              long_mode: wrap
-              text: "Причина сброса: --"
-          - label:
-              id: lbl_diag_ip
-              x: 24
-              y: 68
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "IP: --"
+              text: "Сеть"
           - label:
               id: lbl_diag_status
-              x: 24
-              y: 128
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
+              x: 32
+              y: 88
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
               text_align: left
-              long_mode: wrap
+              long_mode: dot
               text: "Статус: --"
           - label:
-              id: lbl_diag_version
-              x: 24
-              y: 188
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
+              id: lbl_diag_ip
+              x: 32
+              y: 144
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
               text_align: left
-              long_mode: wrap
-              text: "Версия: ${version}"
-
-          # ---------------- правая колонка (8 строк, шаг 60) ----------------
+              long_mode: dot
+              text: "IP: --"
           - label:
               id: lbl_diag_ssid
-              x: 656
-              y: 8
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
+              x: 32
+              y: 200
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
               text_align: left
-              long_mode: wrap
+              long_mode: dot
               text: "SSID: --"
           - label:
               id: lbl_diag_bssid
-              x: 656
-              y: 68
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
+              x: 32
+              y: 256
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
               text_align: left
-              long_mode: wrap
+              long_mode: dot
               text: "BSSID: --"
           - label:
               id: lbl_diag_mac
-              x: 656
-              y: 128
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
+              x: 32
+              y: 312
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
               text_align: left
-              long_mode: wrap
+              long_mode: dot
               text: "MAC: --"
-          - label:
-              id: lbl_diag_uptime
-              x: 656
-              y: 188
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "Аптайм: --"
-          - label:
-              id: lbl_diag_temp
-              x: 656
-              y: 248
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "Температура CPU: --"
-          - label:
-              id: lbl_diag_batt
-              x: 656
-              y: 308
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "Батарея: --"
-          - label:
-              id: lbl_diag_esphome
-              x: 656
-              y: 368
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "ESPHome: --"
-          - label:
-              id: lbl_diag_c6
-              x: 656
-              y: 428
-              width: 600
-              height: 60
-              text_font: font_28
-              styles: [style_text, style_diag_line]
-              text_align: left
-              long_mode: wrap
-              text: "ESP32-C6 firmware: --"
-          - button:
-              id: btn_restart_request
-              x: 24
-              y: 248
-              width: 600
-              height: 56
-              styles: style_surface
-              pad_all: 0
-              widgets:
-                - label:
-                    align: LV_ALIGN_CENTER
-                    text_font: font_28
-                    styles: style_text
-                    text_align: center
-                    text: "ПЕРЕЗАПУСК"
-              on_click:
-                then:
-                  - script.execute: show_restart_confirm
-          # ------------------- Debug-режим (синхрон с HA) -------------------
+
+          # ------------------------ Карточка «Система» ------------------------
           - obj:
               x: 16
-              y: 328
-              width: 616
-              height: 200
-              styles: style_card
-              bg_opa: 100%
+              y: 404
+              width: ${col_w}
+              height: 488
+              styles: style_block
               pad_all: 0
               clickable: false
           - label:
+              x: 32
+              y: 420
+              width: 736
+              height: 44
+              text_font: font_32
+              styles: style_accent
+              text_align: left
+              text: "Система"
+          - label:
+              id: lbl_diag_reset
+              x: 32
+              y: 476
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
+              text_align: left
+              long_mode: dot
+              text: "Причина сброса: --"
+          - label:
+              id: lbl_diag_version
+              x: 32
+              y: 532
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
+              text_align: left
+              long_mode: dot
+              text: "Версия: ${version}"
+          - label:
+              id: lbl_diag_uptime
+              x: 32
+              y: 588
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
+              text_align: left
+              long_mode: dot
+              text: "Аптайм: --"
+          - label:
+              id: lbl_diag_temp
+              x: 32
+              y: 644
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
+              text_align: left
+              long_mode: dot
+              text: "Температура CPU: --"
+          - label:
+              id: lbl_diag_batt
+              x: 32
+              y: 700
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
+              text_align: left
+              long_mode: dot
+              text: "Батарея: --"
+          - label:
+              id: lbl_diag_esphome
+              x: 32
+              y: 756
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
+              text_align: left
+              long_mode: dot
+              text: "ESPHome: --"
+          - label:
+              id: lbl_diag_c6
+              x: 32
+              y: 812
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
+              text_align: left
+              long_mode: dot
+              text: "ESP32-C6 firmware: --"
+
+          # ------------------------ Карточка «Отладка» ------------------------
+          - obj:
+              x: 16
+              y: 904
+              width: ${col_w}
+              height: 280
+              styles: style_block
+              pad_all: 0
+              clickable: false
+          - label:
+              x: 32
+              y: 920
+              width: 736
+              height: 44
+              text_font: font_32
+              styles: style_accent
+              text_align: left
+              text: "Отладка"
+          - label:
               id: lbl_diag_debug
-              x: 24
-              y: 358
-              width: 440
-              height: 60
-              text_font: font_28
+              x: 32
+              y: 976
+              width: 560
+              height: 48
+              text_font: font_32
               styles: style_text
               text_align: left
               text: "Debug-режим"
           - switch:
               id: sw_diag_debug
-              x: 498
-              y: 366
-              width: 110
-              height: 44
+              x: 664
+              y: 980
+              width: 100
+              height: 42
               styles: style_sw_off
               indicator:
                 styles: style_accent_bg
@@ -221,22 +231,42 @@ lvgl:
                 styles: style_knob
           - label:
               id: lbl_diag_verbose
-              x: 24
-              y: 428
-              width: 440
-              height: 60
-              text_font: font_28
+              x: 32
+              y: 1036
+              width: 560
+              height: 48
+              text_font: font_32
               styles: style_text
               text_align: left
               text: "Подробный лог"
           - switch:
               id: sw_verbose_log
-              x: 498
-              y: 436
-              width: 110
-              height: 44
+              x: 664
+              y: 1040
+              width: 100
+              height: 42
               styles: style_sw_off
               indicator:
                 styles: style_accent_bg
               knob:
                 styles: style_knob
+          - button:
+              id: btn_restart_request
+              x: 32
+              y: 1096
+              width: 736
+              height: 56
+              styles: style_surface
+              pressed:
+                styles: [style_pressed]
+              pad_all: 0
+              widgets:
+                - label:
+                    align: LV_ALIGN_CENTER
+                    text_font: font_32
+                    styles: style_accent
+                    text_align: center
+                    text: "Перезагрузка"
+              on_click:
+                then:
+                  - script.execute: show_restart_confirm

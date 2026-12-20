@@ -46,14 +46,14 @@ struct ListState {
   std::string last_payload;
 
   int count = 0;
-  int row_x = 8;
-  int row_y0 = 8;
-  int row_w = 1232;
-  int row_h = 60;
-  int pitch = 64;
-  int label_x = 16;
-  int label_y = 10;
-  int label_w = 1200;
+  int row_x = 4;
+  int row_y0 = 6;
+  int row_w = 760;
+  int row_h = 64;
+  int pitch = 70;
+  int label_x = 12;
+  int label_y = 12;
+  int label_w = 736;
   int label_h = 40;
 
   bool built = false;
@@ -151,7 +151,8 @@ inline void list_finish(int list_id) {
 inline void list_init(int list_id, lv_obj_t *container, lv_style_t *text_style,
                       const lv_font_t *font,
                       int row_x, int row_y0, int row_w, int row_h, int pitch,
-                      int label_x, int label_y, int label_w, int label_h) {
+                      int label_x, int label_y, int label_w, int label_h,
+                      lv_style_t *press_style = nullptr) {
   if (list_id < 0 || list_id >= LIST_COUNT) return;
   ListState &L = g_lists[list_id];
   if (L.built) return;
@@ -173,13 +174,15 @@ inline void list_init(int list_id, lv_obj_t *container, lv_style_t *text_style,
     lv_obj_set_style_bg_opa(row, 0, LV_PART_MAIN);
     lv_obj_set_style_border_width(row, 0, LV_PART_MAIN);
     lv_obj_set_style_pad_all(row, 0, LV_PART_MAIN);
-    lv_obj_set_style_radius(row, 0, LV_PART_MAIN);
+    lv_obj_set_style_radius(row, 14, LV_PART_MAIN);   // скругление видно только в pressed-подсветке
     lv_obj_set_scrollable(row, false);
     lv_obj_set_pos(row, row_x, row_y0 + i * pitch);
     lv_obj_set_size(row, row_w, row_h);
     lv_obj_set_clickable(row, true);
     lv_obj_set_gesture_bubble(row, true);
     lv_obj_set_hidden(row, true);
+    // фидбек нажатия: мягкая тонировка фона (style_pressed, переключается темой)
+    if (press_style != nullptr) lv_obj_add_style(row, press_style, LV_STATE_PRESSED);
 
     lv_obj_t *label = lv_label_create(row);
     lv_obj_add_style(label, text_style, LV_PART_MAIN);

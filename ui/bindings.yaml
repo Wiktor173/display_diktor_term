@@ -11,13 +11,14 @@ script:
     mode: single
     then:
       - lambda: |-
-          // Геометрия строк: «Главная» компактнее, «Микрофон»/«Диктор» — как раньше
-          panel_ui::list_init(panel_ui::LIST_HOME, id(cont_home_list), id(style_text), id(font_28)->get_lv_font(),
-                              8, 8, 1232, 56, 60, 16, 8, 1200, 40);
-          panel_ui::list_init(panel_ui::LIST_MIC, id(cont_microphone_list), id(style_text), id(font_28)->get_lv_font(),
-                              8, 8, 1232, 76, 82, 16, 18, 1200, 40);
-          panel_ui::list_init(panel_ui::LIST_DICTOR, id(cont_dictor_list), id(style_text), id(font_28)->get_lv_font(),
-                              8, 8, 1232, 76, 82, 16, 18, 1028, 40);
+          // Геометрия строк (портрет 800x1280, контейнер 768 px):
+          // «Главная» компактнее (шаг 62), «Микрофон»/«Диктор» — просторнее (шаг 70)
+          panel_ui::list_init(panel_ui::LIST_HOME, id(cont_home_list), id(style_text), id(font_32)->get_lv_font(),
+                              4, 6, 760, 56, 62, 12, 8, 736, 40, id(style_pressed));
+          panel_ui::list_init(panel_ui::LIST_MIC, id(cont_microphone_list), id(style_text), id(font_32)->get_lv_font(),
+                              4, 6, 760, 64, 70, 12, 12, 736, 40, id(style_pressed));
+          panel_ui::list_init(panel_ui::LIST_DICTOR, id(cont_dictor_list), id(style_text), id(font_32)->get_lv_font(),
+                              4, 6, 760, 64, 70, 12, 12, 736, 40, id(style_pressed));
           panel_ui::g_lists[panel_ui::LIST_HOME].on_click = [](int row) {
             if (millis() - id(last_scroll_end) > 250)
               id(list_row_tap).execute(panel_ui::LIST_HOME, row);
@@ -256,7 +257,7 @@ script:
       - lvgl.label.update:
           id: lbl_modal_body
           text: !lambda 'return message;'
-      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 700);'
+      - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 522);'   # четвёрка: ПРОСЛУШАТЬ|В МИКРОФОН|УДАЛИТЬ|ОК
       - lvgl.label.update:
           id: lbl_modal_cancel
           text: "ОК"
