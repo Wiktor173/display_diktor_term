@@ -2,10 +2,10 @@
 
 lvgl:
   id: lvgl_ui
-  rotation: 90
+  rotation: 0                # портрет 800x1280; 180 — «Перевернуть экран»
   buffer_size: 75%    # полнокадровый буфер: смена вкладок и затухания — за один проход рендера
   displays: tft
-  default_font: font_28
+  default_font: font_32
   # Диагностика Ф-017 (под «Подробным логом»): длительность кадра рендера.
   # on_draw_start срабатывает только при реальной перерисовке, REFR_READY — всегда,
   # поэтому кадр считается по флагу draw_active.
@@ -27,8 +27,8 @@ lvgl:
       - obj:
           x: 0
           y: 0
-          width: 1280
-          height: 800
+          width: ${screen_w}
+          height: ${screen_h}
           styles: style_screen
           bg_opa: 100%
           pad_all: 0

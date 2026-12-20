@@ -239,14 +239,14 @@ switch:
             condition:
               lambda: "return id(ui_ready);"
             then:
-              - lvgl.display.set_rotation: 270
+              - lvgl.display.set_rotation: 180
     on_turn_off:
       then:
         - if:
             condition:
               lambda: "return id(ui_ready);"
             then:
-              - lvgl.display.set_rotation: 90
+              - lvgl.display.set_rotation: 0
   - platform: lvgl
     id: set_night_mode
     name: "Night Mode"

@@ -66,6 +66,15 @@ script:
                 id: style_block
                 bg_color: $color_light_accent_bg
                 border_color: $color_light_control
+            - lvgl.style.update:
+                id: style_pressed
+                bg_color: $color_light_accent_bg
+            - lvgl.style.update:
+                id: style_icon
+                image_recolor: $color_light_icon
+            - lvgl.style.update:
+                id: style_icon_active
+                image_recolor: $color_light_accent
             - lvgl.update:            # фон самого экрана (виден за скруглениями нижних кнопок)
                 bg_color: $color_light_bg
                 bg_opa: 100%
@@ -115,7 +124,7 @@ script:
                 border_color: $color_dark_border
             - lvgl.style.update:
                 id: style_tab_checked
-                bg_color: $color_dark_control
+                bg_color: $color_dark_tab_active
                 border_color: $color_dark_accent
                 text_color: $color_dark_accent
             - lvgl.style.update:
@@ -123,8 +132,17 @@ script:
                 text_color: $color_dark_danger
             - lvgl.style.update:
                 id: style_block
-                bg_color: $color_dark_card
+                bg_color: $color_dark_accent_bg
                 border_color: $color_dark_control
+            - lvgl.style.update:
+                id: style_pressed
+                bg_color: $color_dark_accent_bg
+            - lvgl.style.update:
+                id: style_icon
+                image_recolor: $color_dark_icon
+            - lvgl.style.update:
+                id: style_icon_active
+                image_recolor: $color_dark_accent
             - lvgl.update:            # фон самого экрана (виден за скруглениями нижних кнопок)
                 bg_color: $color_dark_bg
                 bg_opa: 100%
@@ -144,6 +162,9 @@ script:
             # сбросить счётчик бездействия LVGL — интервал не вернёт сон обратно
             - lambda: |-
                 if (lv_display_t *d = lv_display_get_default()) lv_display_trigger_activity(d);
+            # тап-будильник не должен «протекать» на элемент под пальцем
+            - lambda: |-
+                if (auto *indev = lv_indev_active()) lv_indev_wait_release(indev);
             - light.turn_on:
                 id: panel_backlight
                 brightness: !lambda 'return id(awake_brightness);'
@@ -199,7 +220,8 @@ interval:
             if (auto *indev = lv_indev_get_next(nullptr)) lv_indev_set_scroll_throw(indev, 35);
             if (id(set_dark_theme).state) id(theme_dark).execute();
             else id(theme_light).execute();
-            id(lvgl_ui).set_rotation(id(set_screen_flip).state ? 270 : 90);
+            // Портрет: 0° — нормально, 180° — «перевернуть экран»
+            id(lvgl_ui).set_rotation(id(set_screen_flip).state ? 180 : 0);
             id(init_event_lists).execute();   // строки списков создаются один раз
           }
 
