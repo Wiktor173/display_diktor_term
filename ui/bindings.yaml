@@ -31,6 +31,26 @@ script:
             if (millis() - id(last_scroll_end) > 250)
               id(list_row_tap).execute(panel_ui::LIST_DICTOR, row);
           };
+      - lambda: |-
+          // «тик» — звуковой отклик нажатия: LV_EVENT_PRESSED на всех кнопках UI.
+          // Один обработчик на 31 кнопку; скрипт play_tick сам не мешает оповещениям.
+          static const lv_event_cb_t tick_cb = [](lv_event_t *e) { id(play_tick).execute(); };
+          for (lv_obj_t *b : {
+               id(btn_tab_home), id(btn_tab_microphone), id(btn_tab_dictor),
+               id(btn_tab_settings), id(btn_tab_service),
+               id(btn_sub_sound), id(btn_sub_screen), id(btn_sub_diag),
+               id(btn_sub_service_tv), id(btn_sub_service_music),
+               id(btn_bri_minus), id(btn_bri_plus),
+               id(btn_standby_bri_minus), id(btn_standby_bri_plus),
+               id(btn_soon_mic_minus), id(btn_soon_mic_plus),
+               id(btn_vol_mic_minus), id(btn_vol_mic_plus),
+               id(btn_soon_dictor_minus), id(btn_soon_dictor_plus),
+               id(btn_vol_dictor_minus), id(btn_vol_dictor_plus),
+               id(btn_vol_file_minus), id(btn_vol_file_plus),
+               id(btn_restart_request),
+               id(btn_modal_ok), id(btn_modal_cancel), id(btn_modal_confirm),
+               id(btn_modal_delete), id(btn_modal_listen), id(btn_modal_move)})
+            lv_obj_add_event_cb(b, tick_cb, LV_EVENT_PRESSED, nullptr);
       - script.execute: show_tab_home
 
   - id: update_event_list

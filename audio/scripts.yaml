@@ -40,6 +40,25 @@ script:
                   id: play_melody
                   option: !lambda 'return choice;'
 
+  - id: play_tick               # «тик» — щелчок нажатия кнопок UI (~30 мс, тихо)
+    mode: single                # частые нажатия не ставят очередь
+    then:
+      - if:                     # не прерывать оповещения и прослушивание файла
+          condition:
+            lambda: 'return id(media_out).state != media_player::MEDIA_PLAYER_STATE_PLAYING;'
+          then:
+            - output.turn_on: pa_ctrl
+            - script.execute:
+                id: amp_off_soon
+                ms: 400
+            - media_player.volume_set:
+                id: media_out
+                volume: 0.3     # щелчок отклика — заметно тише сигналов
+            - media_player.speaker.play_on_device_media_file:
+                id: media_out
+                media_file: file_tick
+                announcement: true
+
   - id: play_soon_mic            # предсигнал календаря «Микрофон»
     mode: restart
     then:
