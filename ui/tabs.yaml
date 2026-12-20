@@ -10,21 +10,27 @@ script:
     then:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_page(%s)", page.c_str());
+          int idx = 0;
+          if (page == "microphone") idx = 1;
+          else if (page == "dictor") idx = 2;
+          else if (page == "settings") idx = 3;
+          else if (page == "service") idx = 4;
           lv_obj_t *pages[] = {id(cont_home), id(cont_microphone), id(cont_dictor), id(cont_settings), id(cont_service)};
-          for (auto *p : pages) lv_obj_set_hidden(p, true);
+          lv_obj_t *btns[] = {id(btn_tab_home), id(btn_tab_microphone), id(btn_tab_dictor), id(btn_tab_settings), id(btn_tab_service)};
+          // иконки таббара: перекраска активной/неактивной + индикатор-полоска
+          lv_obj_t *icons[] = {id(img_tab_home), id(img_tab_microphone), id(img_tab_dictor), id(img_tab_settings), id(img_tab_service)};
+          lv_obj_t *inds[] = {id(ind_tab_home), id(ind_tab_microphone), id(ind_tab_dictor), id(ind_tab_settings), id(ind_tab_service)};
+          for (int i = 0; i < 5; i++) {
+            lv_obj_set_hidden(pages[i], i != idx);
+            lv_obj_remove_state(btns[i], LV_STATE_CHECKED);
+            lv_obj_remove_style(icons[i], nullptr, 0);   // только styles:-роли, локальные стили целы
+            lv_obj_add_style(icons[i], i == idx ? id(style_icon_active) : id(style_icon), 0);
+            lv_obj_set_hidden(inds[i], i != idx);
+          }
           lv_obj_t *subs[] = {id(cont_set_sound), id(cont_set_screen), id(cont_diag), id(cont_service_tv), id(cont_service_music)};
           for (auto *s : subs) lv_obj_set_hidden(s, true);
-          lv_obj_t *btns[] = {id(btn_tab_home), id(btn_tab_microphone), id(btn_tab_dictor), id(btn_tab_settings), id(btn_tab_service)};
-          for (auto *b : btns) lv_obj_remove_state(b, LV_STATE_CHECKED);
-          lv_obj_t *target = id(cont_home);
-          lv_obj_t *btn = id(btn_tab_home);
-          if (page == "microphone") { target = id(cont_microphone); btn = id(btn_tab_microphone); }
-          else if (page == "dictor") { target = id(cont_dictor); btn = id(btn_tab_dictor); }
-          else if (page == "settings") { target = id(cont_settings); btn = id(btn_tab_settings); }
-          else if (page == "service") { target = id(cont_service); btn = id(btn_tab_service); }
-          lv_obj_set_style_opa(target, LV_OPA_COVER, LV_PART_MAIN);
-          lv_obj_set_hidden(target, false);
-          lv_obj_add_state(btn, LV_STATE_CHECKED);
+          lv_obj_set_style_opa(pages[idx], LV_OPA_COVER, LV_PART_MAIN);
+          lv_obj_add_state(btns[idx], LV_STATE_CHECKED);
           id(active_tab) = page;
           if (page == "home") lv_obj_scroll_to_y(id(cont_home_list), 0, LV_ANIM_OFF);
           else if (page == "microphone") lv_obj_scroll_to_y(id(cont_microphone_list), 0, LV_ANIM_OFF);

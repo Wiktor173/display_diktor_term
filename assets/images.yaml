@@ -9,6 +9,33 @@ image:
     file: images/aeroterms_logo_188.png
     type: RGB565
     transparency: alpha_channel
+  # Иконки таббара: белые силуэты 56x56 (outline), цвет даёт перекраска
+  # image_recolor (style_icon / style_icon_active, theme/theme.yaml).
+  - platform: file
+    id: icon_tab_home
+    file: images/tab_home.png
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    id: icon_tab_microphone
+    file: images/tab_mic.png
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    id: icon_tab_dictor
+    file: images/tab_dictor.png
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    id: icon_tab_settings
+    file: images/tab_settings.png
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    id: icon_tab_service
+    file: images/tab_service.png
+    type: RGB565
+    transparency: alpha_channel
   - platform: file
     id: icon_wifi_on_img
     file: images/icon_wifi_on.png
