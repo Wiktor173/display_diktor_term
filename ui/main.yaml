@@ -1,6 +1,7 @@
 # Вкладка «Главная» (портрет 800x1280):
 # статус-бар (логотип, дата, Wi-Fi/HA) → крупные часы + чип обратного отсчёта →
-# карточка ближайшего события (Микрофон + Диктор) → список событий на сегодня.
+# карточка ближайшего события (Микрофон + Диктор) → окно «Очередь сообщений»
+# (Ф-031, видно при непустой очереди) → список событий на сегодня.
 
 lvgl:
   widgets:
@@ -138,6 +139,193 @@ lvgl:
               on_click:
                 then:
                   - script.execute: home_banner_tap
+
+          # ---- Окно «Очередь сообщений» (Ф-031): кликабельный список summary,
+          #      тап — описание и кнопки «ОК»/«УДАЛИТЬ»; видно при непустой очереди
+          - obj:
+              id: cont_air_queue
+              x: 16
+              y: ${air_queue_y}
+              width: ${col_w}
+              height: ${air_queue_h}
+              styles: style_card
+              pad_all: 0
+              scrollable: false
+              clickable: false
+              hidden: true        # показывается air_queue_render при непустой очереди
+              widgets:
+                - label:
+                    id: lbl_air_title
+                    x: 24
+                    y: 8
+                    width: 720
+                    height: 28
+                    text_font: font_24
+                    styles: style_accent
+                    text_align: left
+                    long_mode: dot
+                    text: "ОЧЕРЕДЬ СООБЩЕНИЙ"
+                # строки: шаг ${air_queue_row_h}, текст — диффом (air_queue_render)
+                - obj:
+                    id: air_row_0
+                    x: 8
+                    y: 40
+                    width: 752
+                    height: 52
+                    radius: 14
+                    pad_all: 0
+                    border_width: 0
+                    bg_opa: 0%
+                    scrollable: false
+                    clickable: true
+                    hidden: true
+                    pressed:
+                      styles: [style_pressed]
+                    widgets:
+                      - label:
+                          id: air_row_lbl_0
+                          x: 12
+                          y: 6
+                          width: 728
+                          height: 40
+                          text_font: font_32
+                          styles: style_text
+                          text_align: left
+                          long_mode: dot
+                          text: ""
+                    on_click:
+                      then:
+                        - script.execute:
+                            id: air_row_tap
+                            row: 0
+                - obj:
+                    id: air_row_1
+                    x: 8
+                    y: 96
+                    width: 752
+                    height: 52
+                    radius: 14
+                    pad_all: 0
+                    border_width: 0
+                    bg_opa: 0%
+                    scrollable: false
+                    clickable: true
+                    hidden: true
+                    pressed:
+                      styles: [style_pressed]
+                    widgets:
+                      - label:
+                          id: air_row_lbl_1
+                          x: 12
+                          y: 6
+                          width: 728
+                          height: 40
+                          text_font: font_32
+                          styles: style_text
+                          text_align: left
+                          long_mode: dot
+                          text: ""
+                    on_click:
+                      then:
+                        - script.execute:
+                            id: air_row_tap
+                            row: 1
+                - obj:
+                    id: air_row_2
+                    x: 8
+                    y: 152
+                    width: 752
+                    height: 52
+                    radius: 14
+                    pad_all: 0
+                    border_width: 0
+                    bg_opa: 0%
+                    scrollable: false
+                    clickable: true
+                    hidden: true
+                    pressed:
+                      styles: [style_pressed]
+                    widgets:
+                      - label:
+                          id: air_row_lbl_2
+                          x: 12
+                          y: 6
+                          width: 728
+                          height: 40
+                          text_font: font_32
+                          styles: style_text
+                          text_align: left
+                          long_mode: dot
+                          text: ""
+                    on_click:
+                      then:
+                        - script.execute:
+                            id: air_row_tap
+                            row: 2
+                - obj:
+                    id: air_row_3
+                    x: 8
+                    y: 208
+                    width: 752
+                    height: 52
+                    radius: 14
+                    pad_all: 0
+                    border_width: 0
+                    bg_opa: 0%
+                    scrollable: false
+                    clickable: true
+                    hidden: true
+                    pressed:
+                      styles: [style_pressed]
+                    widgets:
+                      - label:
+                          id: air_row_lbl_3
+                          x: 12
+                          y: 6
+                          width: 728
+                          height: 40
+                          text_font: font_32
+                          styles: style_text
+                          text_align: left
+                          long_mode: dot
+                          text: ""
+                    on_click:
+                      then:
+                        - script.execute:
+                            id: air_row_tap
+                            row: 3
+                - obj:
+                    id: air_row_4
+                    x: 8
+                    y: 264
+                    width: 752
+                    height: 52
+                    radius: 14
+                    pad_all: 0
+                    border_width: 0
+                    bg_opa: 0%
+                    scrollable: false
+                    clickable: true
+                    hidden: true
+                    pressed:
+                      styles: [style_pressed]
+                    widgets:
+                      - label:
+                          id: air_row_lbl_4
+                          x: 12
+                          y: 6
+                          width: 728
+                          height: 40
+                          text_font: font_32
+                          styles: style_text
+                          text_align: left
+                          long_mode: dot
+                          text: ""
+                    on_click:
+                      then:
+                        - script.execute:
+                            id: air_row_tap
+                            row: 4
 
           # ---- Список событий: объединённый (Микрофон + Диктор), без заголовка ----
           - label:

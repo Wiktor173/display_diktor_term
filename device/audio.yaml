@@ -19,6 +19,12 @@ media_player:
           float reg = (95.5f + db) / 95.5f;   // доля шкалы ES8311 (0x00…0xBF)
           if (reg < 0.0f) reg = 0.0f;
           id(dac_out).set_volume(0.75f * reg); // 0,75 = 0xBF = 0 дБ
+    on_play:                   # Ф-032: ES8311 при старте потока сбрасывает громкость
+      then:                    # — поддерживаем DAC всё время воспроизведения
+        - script.execute: dac_volume_watch
+    on_announcement:           # файлы диктора идут как «анонс» — свой триггер
+      then:
+        - script.execute: dac_volume_watch
     on_idle:                   # звук закончился — усилитель выключаем (нет фона в динамике)
       then:
         - lambda: |-

@@ -29,6 +29,7 @@ packages:
   logic_clock: !include logic/clock.yaml
   logic_diagnostics: !include logic/diagnostics.yaml
   logic_modes: !include logic/modes.yaml
+  logic_air_queue: !include logic/air_queue.yaml
 
   # Ресурсы и оформление
   fonts: !include assets/fonts.yaml

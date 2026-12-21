@@ -179,7 +179,9 @@ lvgl:
                         then:
                           # Режим задаётся кнопкой явно — диспетчер confirm_modal
                           # не должен полагаться на состояние модалки (2.0.9).
-                          - lambda: 'id(modal_action) = "ask_delete";'
+                          # Ф-031: из модалки очереди кнопка ведёт в удаление из
+                          # очереди (один шаг), иначе — в подтверждение календаря.
+                          - lambda: 'id(modal_action) = (id(modal_action) == "air_item") ? "air_delete" : "ask_delete";'
                           - script.execute: confirm_modal
                   # Ф-019: прослушивание MP3-файла события диктора
                   - button:
@@ -282,6 +284,7 @@ script:
       message: string
     then:
       - lambda: 'id(modal_action) = "close";'
+      - lambda: 'lv_obj_set_x(id(btn_modal_ok), 270);'   # одиночная кнопка «ОК» — по центру
       - lvgl.label.update:
           id: lbl_modal_title
           text: !lambda 'return title;'
@@ -457,6 +460,32 @@ script:
                 title: "Перенос невозможен"
                 message: "Осталось меньше 15 минут, только удаление."
 
+  # Ф-031: модалка события из очереди эфира — описание и кнопки
+  # «ОК | УДАЛИТЬ»; «УДАЛИТЬ» — только до начала воспроизведения.
+  - id: show_air_modal
+    mode: restart
+    then:
+      - lambda: |-
+          const int idx = id(selected_air_index);
+          if (idx < 0 || idx >= airq::g_count) return;
+          const airq::Item &it = airq::g_items[idx];
+          id(modal_action) = "air_item";
+          std::string body = panel_ui::clean_text(it.description);
+          if (body.empty()) body = "Описание отсутствует";
+          lv_label_set_text(id(lbl_modal_title), it.summary.empty() ? "Событие" : it.summary.c_str());
+          lv_label_set_text(id(lbl_modal_body), body.c_str());
+          lv_label_set_text(id(lbl_modal_delete), "УДАЛИТЬ");
+          // пара кнопок «ОК | УДАЛИТЬ» (x=186/354); при начатом воспроизведении —
+          // одна «ОК» по центру, удаление заблокировано
+          lv_obj_set_x(id(btn_modal_ok), it.playing ? 270 : 186);
+          lv_obj_set_hidden(id(btn_modal_ok), false);
+          lv_obj_set_hidden(id(btn_modal_cancel), true);
+          lv_obj_set_hidden(id(btn_modal_confirm), true);
+          lv_obj_set_hidden(id(btn_modal_delete), it.playing);
+          lv_obj_set_hidden(id(btn_modal_listen), true);
+          lv_obj_set_hidden(id(btn_modal_move), true);
+          lv_obj_set_hidden(id(modal_overlay), false);
+
   - id: close_modal
     mode: restart
     then:
@@ -527,6 +556,14 @@ script:
                     description: !lambda 'return id(selected_dictor_description);'
                     start_datetime: !lambda 'return id(selected_dictor_start);'
                     end_datetime: !lambda 'return id(selected_dictor_end);'
+              - script.execute: close_modal
+          - if:                   # Ф-031: удалить событие из очереди эфира (один шаг)
+              lambda: 'return id(modal_action) == "air_delete";'
+            then:
+              - lambda: |-
+                  if (id(set_verbose_log).state)
+                    ESP_LOGW("air", "air_delete: idx=%d", id(selected_air_index));
+              - script.execute: air_queue_delete
               - script.execute: close_modal
 
   - id: listen_toggle            # Ф-019: «ПРОСЛУШАТЬ» ↔ «СТОП»

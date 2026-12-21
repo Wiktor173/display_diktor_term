@@ -10,6 +10,7 @@ esphome:
     version: "${version}"
   includes:
     - ui/event_list.h        # общий механизм списков событий (40 строк)
+    - logic/air_queue.h      # очередь сообщений эфира: данные и функции (Ф-031)
   on_boot:
     - priority: 700.0        # включить усилитель NS4150B (PA_CTRL=GPIO20, R86 10K держит его выключенным)
       then:
@@ -125,6 +126,24 @@ api:                         # API с шифрованием (ключ в secret
             end_time: !lambda 'return end_time;'
             uid: !lambda 'return uid;'
             recurrence_id: !lambda 'return recurrence_id;'
+    # Ф-031: постановка события диктора в очередь сообщений эфира (поля события
+    # сохраняются при старте). Вызывается автоматизацией panel_admin_air_enqueue
+    # пакета HA; времена — epoch-секунды строками (без двусмысленности таймзон).
+    - action: air_enqueue
+      variables:
+        summary: string
+        description: string
+        location: string
+        start_epoch: string
+        end_epoch: string
+      then:
+        - script.execute:
+            id: air_queue_add
+            summary: !lambda 'return summary;'
+            description: !lambda 'return description;'
+            location: !lambda 'return location;'
+            start_epoch: !lambda 'return start_epoch;'
+            end_epoch: !lambda 'return end_epoch;'
   # Реагируем только на клиента Home Assistant ("Home Assistant <версия>").
   # Иначе любой сторонний API-клиент (например, `esphome logs`) рисует ложное предупреждение.
   # Значок связи HA на «Главной» обновляется по флагу ha_connected (logic/clock.yaml).

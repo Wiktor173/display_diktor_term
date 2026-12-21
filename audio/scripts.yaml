@@ -220,13 +220,38 @@ script:
           id: play_melody
           option: !lambda 'return id(set_dictor_melody).current_option();'
 
+  # Ф-032: пока идёт воспроизведение — каждые 400 мс поддерживать громкость DAC
+  # (ES8311 сбрасывает громность в минимум при конфигурации потока).
+  - id: dac_volume_watch
+    mode: restart
+    then:
+      - while:
+          condition:
+            or:
+              - lambda: 'return id(media_out).state == media_player::MEDIA_PLAYER_STATE_PLAYING;'
+              - lambda: 'return id(media_out).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING;'
+          then:
+            - lambda: |-
+                const float x = id(media_out).volume;
+                const float db = x <= 0.0001f ? -96.0f : -48.0f * (1.0f - x) - 6.0f * x;
+                float reg = (95.5f + db) / 95.5f;
+                if (reg < 0.0f) reg = 0.0f;
+                id(dac_out).set_volume(0.75f * reg);
+                if (id(set_verbose_log).state)
+                  ESP_LOGW("audio", "dac_volume_watch: x=%.2f reg=%.3f", x, reg);
+            - delay: 400ms
+
   - id: amp_off_soon           # выключить усилитель спустя ms после начала звука
     mode: restart              # каждое новое воспроизведение перезапускает таймер
     parameters:
       ms: int
     then:
       - delay: !lambda 'return ms;'
-      - output.turn_off: pa_ctrl
+      - if:                    # Ф-032: звук ещё идёт — не рубим усилитель
+          condition:           # (тик кнопки не должен гасить «ПРОСЛУШАТЬ»)
+            lambda: 'return id(media_out).state != media_player::MEDIA_PLAYER_STATE_PLAYING;'
+          then:
+            - output.turn_off: pa_ctrl
 
   # Ф-019: прослушивание MP3-файла события диктора (поле location события).
   # В location — ссылка вида http://127.0.0.1:8123/local/...; для панели берётся
@@ -249,11 +274,16 @@ script:
                            id(set_volume_file).state, id(max_volume).state);
                 }
             - output.turn_on: pa_ctrl    # усилитель — на время прослушивания (выключают СТОП/on_idle)
+            - script.execute:           # Ф-032: перезапускаем таймер тика (400 мс -> 20 с):
+                id: amp_off_soon        # он гас в зазоре «тик -> старт файла» (HTTP ~500 мс);
+                ms: 20000                # реальное выключение — on_idle по завершении файла
             - media_player.volume_set:   # итог = мастер × «Громкость файла»
                 id: media_out
                 volume: !lambda 'return id(set_volume_file).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
             - media_player.play_media:
                 id: media_out
+                announcement: true   # Ф-032: файл диктора — «анонс», иначе
+                                     # конвейер держит вывод в паузе
                 media_url: !lambda |-
                   std::string u = id(selected_dictor_location);
                   size_t p = u.find("/local/");
