@@ -9,7 +9,7 @@ substitutions:
   name: panel-admin
   friendly_name: Панель администратора
   # 2.0.0 — переименование проекта: TERM.P4Panel / panel-admin / panel_admin_*
-  version: "2.2.7"           # 2.2.7 — Ф-032: таймер тика больше не гасит усилитель в зазоре старта файла
+  version: "2.2.8"           # 2.2.8 — Ф-031: параметры эфира (play_idle/play_interval/bottom_music_clear) задаются из HA
   timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
   ha_url: "http://192.168.3.58:8123"   # базовый адрес HA для файлов /local/ (прослушивание, Ф-019)
 
@@ -33,6 +33,8 @@ substitutions:
   air_empty_y_q: "978"       # «Событий нет» — центр сдвинутого списка
 
   # --- Параметры эфира (Ф-031) ---------------------------------------------
+  # Значения по умолчанию для number-сущностей из HA (air_play_idle_num,
+  # air_play_interval_num, air_bottom_music_clear_num); дальше меняются из HA.
   air_queue_depth: "5"       # глубина очереди событий
   air_play_idle: "300"       # «Период актуальности»: дедлайн от старта события, с
   air_play_interval: "20"    # «Интервал воспроизведения»: готовность/пауза между файлами, с

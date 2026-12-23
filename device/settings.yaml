@@ -163,6 +163,47 @@ number:
         - lvgl.label.update:
             id: lbl_standby_bri_val
             text: !lambda "return to_string((int) x);"
+  # Параметры очереди эфира (Ф-031) — задаются из HA, виджетов на экране нет;
+  # значения в NVS (restore_value), по умолчанию — substitutions panel-admin.yaml.
+  - platform: template
+    id: air_play_idle_num
+    name: "Air Play Idle"
+    entity_category: config
+    icon: "mdi:timer-sand"
+    unit_of_measurement: "s"
+    mode: box
+    min_value: 1
+    max_value: 3600
+    step: 1
+    initial_value: ${air_play_idle}
+    restore_value: true
+    optimistic: true
+  - platform: template
+    id: air_play_interval_num
+    name: "Air Play Interval"
+    entity_category: config
+    icon: "mdi:timer-outline"
+    unit_of_measurement: "s"
+    mode: box
+    min_value: 1
+    max_value: 3600
+    step: 1
+    initial_value: ${air_play_interval}
+    restore_value: true
+    optimistic: true
+  - platform: template
+    id: air_bottom_music_clear_num
+    name: "Air Music Clear"
+    entity_category: config
+    icon: "mdi:music-off"
+    unit_of_measurement: "s"
+    mode: box
+    min_value: 1
+    max_value: 3600
+    step: 1
+    initial_value: ${air_bottom_music_clear}
+    restore_value: true
+    optimistic: true
 
 select:
   - platform: lvgl

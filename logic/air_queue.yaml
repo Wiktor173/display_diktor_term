@@ -23,6 +23,10 @@
 #
 # Данные очереди и чистые функции — logic/air_queue.h. Таймеры 20/120 с —
 # монотонные (millis), дедлайн события — epoch (абсолютное время).
+# Параметры (play_idle/play_interval/bottom_music_clear) — числа
+# air_play_idle_num/air_play_interval_num/air_bottom_music_clear_num
+# (device/settings.yaml, задаются из HA); substitutions panel-admin.yaml —
+# значения по умолчанию при первом запуске.
 
 script:
   # Постановка события в очередь (вызывается действием HA air_enqueue).
@@ -219,9 +223,14 @@ interval:
       - lambda: |-
           const uint32_t now_ms = millis();
           const bool verbose = id(set_verbose_log).state;
-          const uint32_t interval_ms = ${air_play_interval} * 1000UL;
-          const uint32_t clear_ms = ${air_bottom_music_clear} * 1000UL;
-          const uint32_t idle_s = ${air_play_idle};
+          // Ф-031: параметры эфира — из HA (number-сущности, NVS); при
+          // отсутствии/некорректном значении — defaults из substitutions.
+          const float f_interval = id(air_play_interval_num).state;
+          const float f_clear = id(air_bottom_music_clear_num).state;
+          const float f_idle = id(air_play_idle_num).state;
+          const uint32_t interval_ms = (uint32_t) ((isnan(f_interval) || f_interval < 1.0f ? ${air_play_interval} : f_interval) * 1000.0f);
+          const uint32_t clear_ms = (uint32_t) ((isnan(f_clear) || f_clear < 1.0f ? ${air_bottom_music_clear} : f_clear) * 1000.0f);
+          const uint32_t idle_s = (uint32_t) (isnan(f_idle) || f_idle < 1.0f ? ${air_play_idle} : f_idle);
 
           // ---- внешние состояния: инициализация от первого значения (не от boot)
           const bool music_on = id(bs_ha_bottom_music).state;
