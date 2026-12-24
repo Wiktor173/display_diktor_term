@@ -111,3 +111,18 @@ globals:
     type: uint32_t
     initial_value: '0'
     restore_value: no
+  # Ф-043: окно эфира — id играющей строки очереди, id строки, скрытой
+  # пользователем («СКРЫТЬ»), и id выбранной строки (удаление по стабильному
+  # id, а не по устаревающему индексу)
+  - id: air_playing_id
+    type: std::string
+    initial_value: '""'
+    restore_value: no
+  - id: air_hidden_id
+    type: std::string
+    initial_value: '""'
+    restore_value: no
+  - id: selected_air_id
+    type: std::string
+    initial_value: '""'
+    restore_value: no

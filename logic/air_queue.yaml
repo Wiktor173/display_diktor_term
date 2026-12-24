@@ -20,6 +20,7 @@ script:
           if (payload.empty() || payload == "unknown" || payload == "unavailable") {
             airq::clear();
             id(air_queue_render).execute();
+            id(air_airing_update).execute();   // Ф-043: эфира нет — окно эфира закрыть
             return;
           }
           if (payload == "None" || payload == "null" || payload[0] != '[') {
@@ -44,7 +45,8 @@ script:
             it.list_text = o["s"].as<std::string>();
             it.full_summary = o["f"].as<std::string>();
             it.description = o["d"].as<std::string>();
-            it.playing = o["p"].as<int>() != 0;
+            it.p = o["p"].as<int>();     // Ф-043: 1 — играет, 2 — команда отдана, 0 — ждёт
+            it.rt = o["rt"].as<int>();   // завершённые повторы (пауза: p=0, rt>0)
             if (it.list_text.empty()) it.list_text = it.full_summary;
             if (!it.id.empty()) count++;
           }
@@ -53,6 +55,7 @@ script:
           if (id(set_verbose_log).state)
             ESP_LOGW("air", "queue updated: %d item(s)", airq::g_count);
       - script.execute: air_queue_render
+      - script.execute: air_airing_update    # Ф-043: окно эфира по голове очереди
 
   # Тап по строке: описание и кнопки «ОК»/«УДАЛИТЬ».
   - id: air_row_tap
@@ -63,25 +66,29 @@ script:
       - lambda: |-
           if (row < 0 || row >= airq::g_count) return;
           id(selected_air_index) = row;
+          id(selected_air_id) = airq::g_items[row].id;   // Ф-043: удаление — по стабильному id
       - script.execute: show_air_modal
 
   # Удаление строки: только запрос в HA, локально ничего не удаляем.
+  # Ф-043: удаление по стабильному id строки — индекс устаревал, пока модалка
+  # открыта (очередь меняется во время воспроизведения, «УДАЛИТЬ» мог
+  # указать не на ту строку).
   - id: air_queue_delete
     mode: restart
+    parameters:
+      del_id: string
     then:
       - lambda: |-
-          const int idx = id(selected_air_index);
-          if (idx < 0 || idx >= airq::g_count) return;
+          if (del_id.empty()) return;
           if (id(set_verbose_log).state)
-            ESP_LOGW("air", "delete request: id=[%s]", airq::g_items[idx].id.c_str());
+            ESP_LOGW("air", "delete request: id=[%s]", del_id.c_str());
+          if (id(air_playing_id) == del_id)
+            id(air_playing_id).clear();   // удаляемая строка окном эфира больше не считается
       - homeassistant.event:
           event: esphome.panel_admin_dictor_queue_delete
           data:
-            id: !lambda |-
-              const int idx = id(selected_air_index);
-              if (idx < 0 || idx >= airq::g_count) return std::string("");
-              return airq::g_items[idx].id;
-      - lambda: 'id(selected_air_index) = -1;'
+            id: !lambda 'return del_id;'
+      - lambda: 'id(selected_air_index) = -1; id(selected_air_id).clear();'
 
   # Отрисовка окна «Очередь сообщений»: строки по диффу (Ф-017), показ/скрытие
   # окна и сдвиг списка событий под него.
@@ -122,3 +129,38 @@ script:
             lv_obj_set_y(id(lbl_home_empty), show ? ${air_empty_y_q} : 816);
             lv_obj_scroll_to_y(id(cont_home_list), 0, LV_ANIM_OFF);
           }
+
+  # Ф-043: окно эфира — показать при начале воспроизведения файла головы
+  # очереди (p=1 — подтверждённо играет; rt>0 — пауза между повторами),
+  # скрыть при окончании (строка удалена или p=0 и rt=0 — стоп/гейт).
+  # Не перебивает пользовательские модалки; после «СКРЫТЬ» та же строка
+  # окно повторно не открывает (до исчезновения из очереди).
+  - id: air_airing_update
+    mode: restart
+    then:
+      - lambda: |-
+          const bool airing = airq::g_count > 0 &&
+              (airq::g_items[0].p == 1 || airq::g_items[0].rt > 0);
+          const bool showing = id(modal_action) == "air_playing";
+          // «СКРЫТЬ» действует, пока строка в очереди
+          if (!id(air_hidden_id).empty()) {
+            bool found = false;
+            for (int i = 0; i < airq::g_count; i++)
+              if (airq::g_items[i].id == id(air_hidden_id)) { found = true; break; }
+            if (!found) id(air_hidden_id).clear();
+          }
+          // эфир этого окна закончился или голова сменилась — окно закрыть
+          if (showing && (!airing || airq::g_items[0].id != id(air_playing_id))) {
+            id(air_playing_id).clear();
+            id(close_modal).execute();
+          }
+      - if:                     # показать окно эфира для новой играющей головы
+          condition:
+            lambda: |-
+              return airq::g_count > 0 &&
+                  (airq::g_items[0].p == 1 || airq::g_items[0].rt > 0) &&
+                  airq::g_items[0].id != id(air_hidden_id) &&
+                  airq::g_items[0].id != id(air_playing_id) &&
+                  id(modal_action).empty();
+          then:
+            - script.execute: show_air_playing
