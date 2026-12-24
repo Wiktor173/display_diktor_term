@@ -123,13 +123,18 @@ text_sensor:
             list_id: 2
             payload: !lambda "return x;"
 
-  # ---- Очередь сообщений эфира (Ф-031): состояние внешнего плеера зоны ----
-  # media_player.* не импортируется напрямую (нет homeassistant-платформы для
-  # media_player) — состояние читается подпиской text_sensor (idle/playing/off).
+  # ---- Очередь воспроизведения диктора (Ф-033): HA-сенсор dictor_play_queue.
+  # Атрибут events — JSON-массив строк {id,s,f,d,p}; панель только отображает.
   - platform: homeassistant
-    id: ts_ha_air_player
-    entity_id: media_player.server_android
+    id: dictor_queue_attr
+    entity_id: sensor.dictor_play_queue
+    attribute: events
     internal: true
+    on_value:
+      then:
+        - script.execute:
+            id: update_air_queue
+            payload: !lambda "return x;"
 
 binary_sensor:
   - platform: status
@@ -154,12 +159,6 @@ binary_sensor:
   - platform: homeassistant
     id: bs_ha_power_music
     entity_id: input_boolean.switch_power_music
-
-  # Фоновая музыка зоны (Ф-031): гейт эфира — при on воспроизведение
-  # останавливается, при on дольше bottom_music_clear — очистка очереди.
-  - platform: homeassistant
-    id: bs_ha_bottom_music
-    entity_id: binary_sensor.bottom_music_all
 
 switch:
   - platform: template

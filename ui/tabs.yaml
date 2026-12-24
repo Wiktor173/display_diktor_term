@@ -23,7 +23,10 @@ script:
           for (int i = 0; i < 5; i++) {
             lv_obj_set_hidden(pages[i], i != idx);
             lv_obj_remove_state(btns[i], LV_STATE_CHECKED);
-            lv_obj_remove_style(icons[i], nullptr, 0);   // только styles:-роли, локальные стили целы
+            // Ф-039: удаляем ТОЛЬКО роли style_icon* по указателю — remove_style(nullptr, …)
+            // стирает и локальные стили геометрии (x/y/w/h), иконки съезжали в угол кнопки
+            lv_obj_remove_style(icons[i], id(style_icon), 0);
+            lv_obj_remove_style(icons[i], id(style_icon_active), 0);
             lv_obj_add_style(icons[i], i == idx ? id(style_icon_active) : id(style_icon), 0);
             lv_obj_set_hidden(inds[i], i != idx);
           }

@@ -44,8 +44,8 @@ script:
     mode: single                # частые нажатия не ставят очередь
     then:
       - if:                     # выключатель «Звук тика»; не прерывать оповещения/прослушивание
-          condition:
-            lambda: 'return id(set_tick_sound).state && id(media_out).state != media_player::MEDIA_PLAYER_STATE_PLAYING;'
+          condition:           # Ф-038: single-pipeline — во время звука состояние ANNOUNCING,
+            lambda: 'return id(set_tick_sound).state && id(media_out).state != media_player::MEDIA_PLAYER_STATE_PLAYING && id(media_out).state != media_player::MEDIA_PLAYER_STATE_ANNOUNCING;'
           then:
             - output.turn_on: pa_ctrl
             - script.execute:
@@ -247,9 +247,9 @@ script:
       ms: int
     then:
       - delay: !lambda 'return ms;'
-      - if:                    # Ф-032: звук ещё идёт — не рубим усилитель
-          condition:           # (тик кнопки не должен гасить «ПРОСЛУШАТЬ»)
-            lambda: 'return id(media_out).state != media_player::MEDIA_PLAYER_STATE_PLAYING;'
+      - if:                    # Ф-032/Ф-038: звук ещё идёт — не рубим усилитель.
+          condition:           # Single-pipeline: во время звука состояние ANNOUNCING (PLAYING
+            lambda: 'return id(media_out).state != media_player::MEDIA_PLAYER_STATE_PLAYING && id(media_out).state != media_player::MEDIA_PLAYER_STATE_ANNOUNCING;'   # недостижим) — проверяем оба
           then:
             - output.turn_off: pa_ctrl
 

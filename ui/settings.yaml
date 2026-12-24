@@ -168,8 +168,8 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_click:
-                      then:
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.decrement:
                             id: set_brightness
                             cycle: false
@@ -206,7 +206,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.increment:
                             id: set_brightness
@@ -370,7 +370,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.decrement:
                             id: set_standby_brightness
@@ -408,7 +408,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.increment:
                             id: set_standby_brightness
@@ -569,7 +569,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.decrement:
                             id: set_soon_volume_mic
@@ -607,7 +607,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.increment:
                             id: set_soon_volume_mic
@@ -713,7 +713,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.decrement:
                             id: set_volume_mic
@@ -751,7 +751,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.increment:
                             id: set_volume_mic
@@ -845,7 +845,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.decrement:
                             id: set_soon_volume_dictor
@@ -883,7 +883,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.increment:
                             id: set_soon_volume_dictor
@@ -989,7 +989,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.decrement:
                             id: set_volume_dictor
@@ -1027,7 +1027,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.increment:
                             id: set_volume_dictor
@@ -1102,7 +1102,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.decrement:
                             id: set_volume_file
@@ -1140,7 +1140,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.increment:
                             id: set_volume_file
@@ -1205,7 +1205,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.decrement:
                             id: set_tick_volume
@@ -1243,7 +1243,7 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_click:
+                    on_short_click:
                       then:
                         - number.increment:
                             id: set_tick_volume

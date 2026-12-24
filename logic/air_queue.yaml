@@ -1,95 +1,60 @@
-# Очередь сообщений эфира (Ф-031): машина воспроизведения и скрипты очереди.
+# Очередь воспроизведения диктора (Ф-033): отображение на панели.
 #
-# Событие диктора при старте попадает в очередь действием
-# esphome.panel_admin_air_enqueue (поля summary/description/location/start/end;
-# автоматизация пакета HA — panel_admin_air_enqueue). Окно «Очередь сообщений»
-# на «Главной» показывает summary (ui/main.yaml), тап — описание и кнопки
-# «ОК»/«УДАЛИТЬ» (ui/banner.yaml). Удаление — до начала воспроизведения.
+# Источник истины — Home Assistant: sensor.dictor_play_queue (атрибут events,
+# JSON-массив строк). Панель не хранит очередь и не управляет плеером:
+#   - принимает обновления атрибута и перерисовывает окно «Очередь сообщений»;
+#   - по тапу показывает описание и кнопки «ОК»/«УДАЛИТЬ»;
+#   - «УДАЛИТЬ» отправляет событие esphome.panel_admin_dictor_queue_delete с id
+#     строки; сама строка исчезает после обновления сенсора из HA.
 #
-# Эфир (воспроизведение файла URL=location на media_player.server_android):
-#   - готовность: bottom_music_all = off дольше play_interval И
-#     server_android = idle дольше play_interval;
-#   - перед пуском — флаги off→on (гарантированный фронт): dictor_file_play
-#     всегда, «Кассовая зона» в summary → + dictor_z9_holl_play,
-#     «Раздевалки» → + dictor_z9_changing_play (без учёта регистра);
-#   - файл всегда с начала: media_stop → play_media;
-#   - bottom_music_all = on при воспроизведении → стоп (строка покидает очередь);
-#   - bottom_music_all = on дольше bottom_music_clear → очистка и блокировка
-#     очереди до bottom_music_all = off;
-#   - дедлайн: период актуальности play_idle от начала события — не началось
-#     воспроизведение → событие удаляется;
-#   - выключенный режим работы (switch_power_music/debug) → очистка очереди;
-#   - без связи HA машина замирает (таймеры не накапливают просрочку).
-#
-# Данные очереди и чистые функции — logic/air_queue.h. Таймеры 20/120 с —
-# монотонные (millis), дедлайн события — epoch (абсолютное время).
-# Параметры (play_idle/play_interval/bottom_music_clear) — числа
-# air_play_idle_num/air_play_interval_num/air_bottom_music_clear_num
-# (device/settings.yaml, задаются из HA); substitutions panel-admin.yaml —
-# значения по умолчанию при первом запуске.
+# Пакет HA: includes/display/dictor_play_panel.yaml.
 
 script:
-  # Постановка события в очередь (вызывается действием HA air_enqueue).
-  - id: air_queue_add
-    mode: queued
+  # Обновление локальной копии очереди из атрибута events.
+  - id: update_air_queue
+    mode: restart
     parameters:
-      summary: string
-      description: string
-      location: string
-      start_epoch: string
-      end_epoch: string
+      payload: string
     then:
       - lambda: |-
-          const bool verbose = id(set_verbose_log).state;
-          const bool mode_on = id(bs_ha_power_music).state || id(bs_ha_debug).state || id(set_debug).state;
-          if (!mode_on) {
-            if (verbose) ESP_LOGW("air", "add [%s]: режим работы выключен — пропуск", summary.c_str());
+          if (payload.empty() || payload == "unknown" || payload == "unavailable") {
+            airq::clear();
+            id(air_queue_render).execute();
             return;
           }
-          const uint32_t start_ts = (uint32_t) strtoul(start_epoch.c_str(), nullptr, 10);
-          if (start_ts == 0) {
-            if (verbose) ESP_LOGW("air", "add [%s]: некорректный start=[%s] — пропуск",
-                                  summary.c_str(), start_epoch.c_str());
+          if (payload == "None" || payload == "null" || payload[0] != '[') {
+            if (id(set_verbose_log).state && payload != "None" && payload != "null")
+              ESP_LOGW("air", "update_air_queue: не-JSON payload=[%.60s] — игнор", payload.c_str());
             return;
           }
-          if (airq::has(start_ts, summary)) {
-            if (verbose) ESP_LOGW("air", "add [%s]: дубль — уже в очереди", summary.c_str());
-            return;
-          }
-          if (!airq::add(summary, description, location, start_ts, end_epoch)) {
-            ESP_LOGW("air", "add [%s]: очередь полна (%d) — пропуск", summary.c_str(), airq::g_count);
-            return;
-          }
-          if (verbose)
-            ESP_LOGW("air", "add #%d [%s] loc=[%s] start=%s",
-                     airq::g_count, summary.c_str(), location.c_str(), start_epoch.c_str());
-      - script.execute: air_queue_render
+          if (payload == airq::g_last_payload) return;
 
-  # Удаление события из очереди (один шаг, до начала воспроизведения).
-  # Голова с отданной, но не начавшейся командой — попытка отменяется.
-  - id: air_queue_delete
-    mode: queued
-    then:
-      - lambda: |-
-          const int idx = id(selected_air_index);
-          id(selected_air_index) = -1;
-          if (idx < 0 || idx >= airq::g_count) return;
-          if (airq::g_items[idx].playing) {
-            // воспроизведение началось — удаление заблокировано (кнопка скрыта)
+          int count = 0;
+          JsonDocument doc;
+          if (deserializeJson(doc, payload) != DeserializationError::Ok) {
             if (id(set_verbose_log).state)
-              ESP_LOGW("air", "delete [%s]: уже в эфире — удаление заблокировано",
-                       airq::g_items[idx].summary.c_str());
+              ESP_LOGW("air", "update_air_queue: parse failed len=%d", (int) payload.size());
             return;
           }
-          const bool cancel_attempt = idx == 0 && airq::g_items[0].issued;
-          const std::string s = airq::g_items[idx].summary;
-          airq::remove_at(idx);
-          if (cancel_attempt) id(air_stop_play).execute();   // отмена попытки: стоп + флаги off
+          JsonArray root = doc.as<JsonArray>();
+          for (JsonObject o : root) {
+            if (count >= airq::QUEUE_MAX) break;
+            airq::Item &it = airq::g_items[count];
+            it.id = o["id"].as<std::string>();
+            it.list_text = o["s"].as<std::string>();
+            it.full_summary = o["f"].as<std::string>();
+            it.description = o["d"].as<std::string>();
+            it.playing = o["p"].as<int>() != 0;
+            if (it.list_text.empty()) it.list_text = it.full_summary;
+            if (!it.id.empty()) count++;
+          }
+          airq::g_count = count;
+          airq::g_last_payload = payload;
           if (id(set_verbose_log).state)
-            ESP_LOGW("air", "delete [%s] (idx=%d, осталось %d)", s.c_str(), idx, airq::g_count);
+            ESP_LOGW("air", "queue updated: %d item(s)", airq::g_count);
       - script.execute: air_queue_render
 
-  # Тап по строке окна очереди: описание события и кнопки «ОК»/«УДАЛИТЬ».
+  # Тап по строке: описание и кнопки «ОК»/«УДАЛИТЬ».
   - id: air_row_tap
     mode: restart
     parameters:
@@ -100,82 +65,23 @@ script:
           id(selected_air_index) = row;
       - script.execute: show_air_modal
 
-  # Пуск файла в эфир (вызывается тиком при готовности). Всё в одном скрипте —
-  # порядок service-вызовов гарантирован: флаги (фронт off→on) → старт с начала.
-  - id: air_start_play
-    mode: single
-    parameters:
-      url: string
-      summary: string
+  # Удаление строки: только запрос в HA, локально ничего не удаляем.
+  - id: air_queue_delete
+    mode: restart
     then:
-      # Флаги: сначала гасим все — потребитель получает гарантированный фронт on
-      - homeassistant.service:
-          service: input_boolean.turn_off
+      - lambda: |-
+          const int idx = id(selected_air_index);
+          if (idx < 0 || idx >= airq::g_count) return;
+          if (id(set_verbose_log).state)
+            ESP_LOGW("air", "delete request: id=[%s]", airq::g_items[idx].id.c_str());
+      - homeassistant.event:
+          event: esphome.panel_admin_dictor_queue_delete
           data:
-            entity_id: input_boolean.dictor_file_play
-      - homeassistant.service:
-          service: input_boolean.turn_off
-          data:
-            entity_id: input_boolean.dictor_z9_holl_play
-      - homeassistant.service:
-          service: input_boolean.turn_off
-          data:
-            entity_id: input_boolean.dictor_z9_changing_play
-      - homeassistant.service:
-          service: input_boolean.turn_on
-          data:
-            entity_id: input_boolean.dictor_file_play
-      - if:                               # зона эфира по названию события
-          condition:
-            lambda: 'return airq::contains_ci(summary, "Кассовая зона");'
-          then:
-            - homeassistant.service:
-                service: input_boolean.turn_on
-                data:
-                  entity_id: input_boolean.dictor_z9_holl_play
-      - if:
-          condition:
-            lambda: 'return airq::contains_ci(summary, "Раздевалки");'
-          then:
-            - homeassistant.service:
-                service: input_boolean.turn_on
-                data:
-                  entity_id: input_boolean.dictor_z9_changing_play
-      # Файл всегда с начала: stop сбрасывает позицию, затем play_media
-      # (внешнему плееру server_android; его конвейер — вне панели)
-      - homeassistant.service:
-          service: media_player.media_stop
-          data:
-            entity_id: media_player.server_android
-      - homeassistant.service:
-          service: media_player.play_media
-          data:
-            entity_id: media_player.server_android
-            media_content_id: !lambda 'return url;'
-            media_content_type: music
-            enqueue: replace
-
-  # Остановка эфира и погашение флагов (стоп по музыке, отмена попытки,
-  # удаление головы, очистка очереди, выключенный режим работы).
-  - id: air_stop_play
-    mode: single
-    then:
-      - homeassistant.service:
-          service: media_player.media_stop
-          data:
-            entity_id: media_player.server_android
-      - homeassistant.service:
-          service: input_boolean.turn_off
-          data:
-            entity_id: input_boolean.dictor_file_play
-      - homeassistant.service:
-          service: input_boolean.turn_off
-          data:
-            entity_id: input_boolean.dictor_z9_holl_play
-      - homeassistant.service:
-          service: input_boolean.turn_off
-          data:
-            entity_id: input_boolean.dictor_z9_changing_play
+            id: !lambda |-
+              const int idx = id(selected_air_index);
+              if (idx < 0 || idx >= airq::g_count) return std::string("");
+              return airq::g_items[idx].id;
+      - lambda: 'id(selected_air_index) = -1;'
 
   # Отрисовка окна «Очередь сообщений»: строки по диффу (Ф-017), показ/скрытие
   # окна и сдвиг списка событий под него.
@@ -196,15 +102,17 @@ script:
               rendered[i].clear();
               continue;
             }
-            const std::string text = airq::g_items[i].summary;
+            const std::string text = airq::g_items[i].list_text;
             if (text != rendered[i]) {
               lv_label_set_text(labels[i], text.c_str());
               rendered[i] = text;
             }
             if (lv_obj_is_hidden(rows[i])) lv_obj_set_hidden(rows[i], false);
           }
-          // окно видно только при непустой очереди; список событий под него
-          static bool shown = true;
+          // окно видно только при непустой очереди; список событий под него.
+          // Ф-040: стартовое состояние виджета — hidden (ui/main.yaml), поэтому false;
+          // true не давал показать окно первым же непустым рендером после ребута.
+          static bool shown = false;
           const bool show = airq::g_count > 0;
           if (show != shown) {
             shown = show;
@@ -214,159 +122,3 @@ script:
             lv_obj_set_y(id(lbl_home_empty), show ? ${air_empty_y_q} : 816);
             lv_obj_scroll_to_y(id(cont_home_list), 0, LV_ANIM_OFF);
           }
-
-interval:
-  # Тик машины эфира (1 с): таймеры стабильности, остановка по фону,
-  # очистка/блокировка, дедлайны, финиш файла, повтор и пуск головы очереди.
-  - interval: 1s
-    then:
-      - lambda: |-
-          const uint32_t now_ms = millis();
-          const bool verbose = id(set_verbose_log).state;
-          // Ф-031: параметры эфира — из HA (number-сущности, NVS); при
-          // отсутствии/некорректном значении — defaults из substitutions.
-          const float f_interval = id(air_play_interval_num).state;
-          const float f_clear = id(air_bottom_music_clear_num).state;
-          const float f_idle = id(air_play_idle_num).state;
-          const uint32_t interval_ms = (uint32_t) ((isnan(f_interval) || f_interval < 1.0f ? ${air_play_interval} : f_interval) * 1000.0f);
-          const uint32_t clear_ms = (uint32_t) ((isnan(f_clear) || f_clear < 1.0f ? ${air_bottom_music_clear} : f_clear) * 1000.0f);
-          const uint32_t idle_s = (uint32_t) (isnan(f_idle) || f_idle < 1.0f ? ${air_play_idle} : f_idle);
-
-          // ---- внешние состояния: инициализация от первого значения (не от boot)
-          const bool music_on = id(bs_ha_bottom_music).state;
-          const std::string player = id(ts_ha_air_player).state;
-          if (!airq::g_have_music && id(bs_ha_bottom_music).has_state()) {
-            airq::g_have_music = true;
-            airq::g_music_on = music_on;
-            airq::g_music_since = now_ms;
-          } else if (airq::g_have_music && music_on != airq::g_music_on) {
-            airq::g_music_on = music_on;
-            airq::g_music_since = now_ms;
-            if (verbose) ESP_LOGW("air", "bottom_music_all -> %s", music_on ? "on" : "off");
-          }
-          if (!airq::g_have_player && id(ts_ha_air_player).has_state()) {
-            airq::g_have_player = true;
-            airq::g_player_state = player;
-            airq::g_player_since = now_ms;
-          } else if (airq::g_have_player && player != airq::g_player_state) {
-            airq::g_player_state = player;
-            airq::g_player_since = now_ms;
-            if (verbose) ESP_LOGW("air", "server_android -> %s", player.c_str());
-          }
-          const uint32_t music_ms = now_ms - airq::g_music_since;
-          const uint32_t player_ms = now_ms - airq::g_player_since;
-
-          // ---- без связи HA машина замирает: команды потеряются, таймеры не
-          //      накапливают просрочку (офлайн-поведение принято в TZ_LLM §13)
-          if (!id(ha_connected)) return;
-
-          // ---- режим работы устройства выключен: очередь очищается
-          const bool mode_on = id(bs_ha_power_music).state || id(bs_ha_debug).state || id(set_debug).state;
-          if (!mode_on) {
-            if (airq::g_count > 0) {
-              airq::Item *h = airq::head();
-              if (h && (h->issued || h->playing)) id(air_stop_play).execute();
-              airq::clear();
-              airq::g_locked = false;
-              if (verbose) ESP_LOGW("air", "queue cleared: режим работы выключен");
-              id(air_queue_render).execute();
-            }
-            return;
-          }
-
-          // ---- фоновая музыка: остановка эфира и очистка с блокировкой
-          if (music_on) {
-            airq::Item *h = airq::head();
-            if (h && h->playing) {
-              // музыка включена при воспроизведении — стоп, строка покидает очередь
-              const std::string s = h->summary;
-              id(air_stop_play).execute();
-              airq::remove_at(0);
-              if (verbose) ESP_LOGW("air", "stopped by music: [%s]", s.c_str());
-            } else if (h && h->issued) {
-              // команда отдана, файл не начался — попытка отменяется, событие
-              // остаётся до готовности (или дедлайна)
-              id(air_stop_play).execute();
-              h->issued = false;
-              h->playing = false;
-            }
-            if (music_ms >= clear_ms && !airq::g_locked) {
-              airq::g_locked = true;
-              airq::clear();
-              if (verbose)
-                ESP_LOGW("air", "queue cleared+locked: музыка on дольше %us", (unsigned) (clear_ms / 1000));
-            }
-          } else if (airq::g_locked) {
-            airq::g_locked = false;
-            if (verbose) ESP_LOGW("air", "queue unlocked: музыка off");
-          }
-
-          // ---- дедлайн: период актуальности play_idle от начала события
-          if (id(ha_time).now().is_valid()) {
-            const time_t now_epoch = id(ha_time).now().timestamp;
-            for (int i = 0; i < airq::g_count;) {
-              airq::Item &it = airq::g_items[i];
-              if (!it.playing && now_epoch >= (time_t) (it.start_ts + idle_s)) {
-                const std::string s = it.summary;
-                if (it.issued) id(air_stop_play).execute();
-                airq::remove_at(i);
-                if (verbose) ESP_LOGW("air", "expired (%us): [%s]", (unsigned) idle_s, s.c_str());
-                continue;
-              }
-              i++;
-            }
-          }
-
-          // ---- подтверждение: файл начал играть — удаление блокируется
-          {
-            airq::Item *h = airq::head();
-            if (h && h->issued && !h->playing && player == "playing") {
-              h->playing = true;
-              if (verbose) ESP_LOGW("air", "playing: [%s]", h->summary.c_str());
-            }
-          }
-
-          // ---- финиш: файл закончился — строка покидает очередь
-          {
-            airq::Item *h = airq::head();
-            if (h && h->playing && (player == "idle" || player == "off" || player == "standby")) {
-              const std::string s = h->summary;
-              id(air_stop_play).execute();   // флаги off (плеер уже в idle — стоп не мешает)
-              airq::remove_at(0);
-              if (verbose) ESP_LOGW("air", "played: [%s]", s.c_str());
-            }
-          }
-
-          // ---- повтор: команда не принята (плеер остался в idle/off) —
-          //      снимаем попытку, пуск разрешится при готовности снова
-          {
-            airq::Item *h = airq::head();
-            if (h && h->issued && !h->playing && now_ms - h->issue_ms >= interval_ms &&
-                (player == "idle" || player == "off")) {
-              id(air_stop_play).execute();
-              h->issued = false;
-              if (verbose) ESP_LOGW("air", "play not started: [%s] — повтор при готовности", h->summary.c_str());
-            }
-          }
-
-          // ---- пуск головы очереди при готовности
-          {
-            airq::Item *h = airq::head();
-            if (h && !h->playing && !h->issued && !h->no_file && !airq::g_locked &&
-                airq::g_have_music && airq::g_have_player) {
-              const bool ready = !music_on && music_ms >= interval_ms &&
-                                 player == "idle" && player_ms >= interval_ms;
-              if (ready) {
-                const std::string url = airq::play_url(h->location, "${ha_url}");
-                id(air_start_play).execute(url, h->summary);
-                h->issued = true;
-                h->issue_ms = now_ms;
-                h->attempts++;
-                if (verbose)
-                  ESP_LOGW("air", "play #%d: [%s] url=[%s]", h->attempts, h->summary.c_str(), url.c_str());
-              }
-            }
-          }
-
-          // ---- окно очереди (дифф-отрисовка)
-          id(air_queue_render).execute();

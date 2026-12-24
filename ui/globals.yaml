@@ -105,3 +105,9 @@ globals:
     type: int
     initial_value: '-1'
     restore_value: no
+  # Ф-042: millis открытия текущей модалки — отложенное автозакрытие баннера
+  # срабатывает только если с тех пор не открывалась другая модалка
+  - id: modal_opened_ms
+    type: uint32_t
+    initial_value: '0'
+    restore_value: no

@@ -271,9 +271,9 @@ script:
                   return message;
             - script.execute: blink_backlight   # мигание подсветкой привлекает внимание
             - delay: 30s                      # окно само закрывается через 30 секунд
-            - if:
-                condition:
-                  lambda: 'return id(modal_action) == "close";'
+            - if:                             # Ф-042: закрываем, только если это всё ещё окно баннера —
+                condition:                    # после него не открывалась другая модалка (метка ~30 с)
+                  lambda: 'return id(modal_action) == "close" && (uint32_t) (millis() - id(modal_opened_ms)) >= 29000;'
                 then:
                   - script.execute: close_modal
 
@@ -283,8 +283,11 @@ script:
       title: string
       message: string
     then:
-      - lambda: 'id(modal_action) = "close";'
+      - lambda: 'id(modal_action) = "close"; id(modal_opened_ms) = millis();'
       - lambda: 'lv_obj_set_x(id(btn_modal_ok), 270);'   # одиночная кнопка «ОК» — по центру
+      - lvgl.label.update:                              # Ф-042: после «Загрузка…» кнопка была «ОТМЕНА»
+          id: lbl_modal_ok
+          text: "ОК"
       - lvgl.label.update:
           id: lbl_modal_title
           text: !lambda 'return title;'
@@ -316,7 +319,7 @@ script:
   - id: show_restart_confirm
     mode: restart
     then:
-      - lambda: 'id(modal_action) = "restart";'
+      - lambda: 'id(modal_action) = "restart"; id(modal_opened_ms) = millis();'
       - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 186);'   # пара кнопок «ОТМЕНА | ПОДТВЕРДИТЬ»
       - lvgl.label.update:
           id: lbl_modal_title
@@ -355,7 +358,7 @@ script:
   - id: show_delete_confirm       # шаг 2 удаления события диктора
     mode: restart
     then:
-      - lambda: 'id(modal_action) = "delete_dictor";'
+      - lambda: 'id(modal_action) = "delete_dictor"; id(modal_opened_ms) = millis();'
       - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 186);'   # пара кнопок «ОТМЕНА | ДА, УДАЛИТЬ»
       - lvgl.label.update:
           id: lbl_modal_title
@@ -414,7 +417,7 @@ script:
                 if (id(set_verbose_log).state)
                   ESP_LOGW("banner", "show_move_confirm: ok, до события >= 15 мин (start=[%s])",
                            id(selected_dictor_start).c_str());
-            - lambda: 'id(modal_action) = "move_dictor";'
+            - lambda: 'id(modal_action) = "move_dictor"; id(modal_opened_ms) = millis();'
             - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 186);'   # пара кнопок «ОТМЕНА | ДА, ПЕРЕНЕСТИ»
             - lvgl.label.update:
                 id: lbl_modal_title
@@ -460,8 +463,9 @@ script:
                 title: "Перенос невозможен"
                 message: "Осталось меньше 15 минут, только удаление."
 
-  # Ф-031: модалка события из очереди эфира — описание и кнопки
-  # «ОК | УДАЛИТЬ»; «УДАЛИТЬ» — только до начала воспроизведения.
+  # Ф-033: модалка события из очереди воспроизведения — полное описание и
+  # кнопки «ОК | УДАЛИТЬ». Удаление разрешено до естественного окончания
+  # воспроизведения (включая playing и паузы) — решение принимает HA.
   - id: show_air_modal
     mode: restart
     then:
@@ -470,18 +474,20 @@ script:
           if (idx < 0 || idx >= airq::g_count) return;
           const airq::Item &it = airq::g_items[idx];
           id(modal_action) = "air_item";
+          id(modal_opened_ms) = millis();   // Ф-042: метка открытия
           std::string body = panel_ui::clean_text(it.description);
           if (body.empty()) body = "Описание отсутствует";
-          lv_label_set_text(id(lbl_modal_title), it.summary.empty() ? "Событие" : it.summary.c_str());
+          lv_label_set_text(id(lbl_modal_title), it.full_summary.empty() ? "Событие" : it.full_summary.c_str());
           lv_label_set_text(id(lbl_modal_body), body.c_str());
           lv_label_set_text(id(lbl_modal_delete), "УДАЛИТЬ");
-          // пара кнопок «ОК | УДАЛИТЬ» (x=186/354); при начатом воспроизведении —
-          // одна «ОК» по центру, удаление заблокировано
-          lv_obj_set_x(id(btn_modal_ok), it.playing ? 270 : 186);
+          // пара кнопок «ОК | УДАЛИТЬ» (x=186/354); удаление доступно и во
+          // время воспроизведения — HA сам решает, прерывать ли плеер.
+          lv_label_set_text(id(lbl_modal_ok), "ОК");   // Ф-042: после «Загрузка…» могла остаться «ОТМЕНА»
+          lv_obj_set_x(id(btn_modal_ok), 186);
           lv_obj_set_hidden(id(btn_modal_ok), false);
           lv_obj_set_hidden(id(btn_modal_cancel), true);
           lv_obj_set_hidden(id(btn_modal_confirm), true);
-          lv_obj_set_hidden(id(btn_modal_delete), it.playing);
+          lv_obj_set_hidden(id(btn_modal_delete), false);
           lv_obj_set_hidden(id(btn_modal_listen), true);
           lv_obj_set_hidden(id(btn_modal_move), true);
           lv_obj_set_hidden(id(modal_overlay), false);

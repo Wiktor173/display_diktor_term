@@ -188,9 +188,14 @@ script:
             ESP_LOGW("ui", "request_event_details: #%u src=[%s] summary=[%s] start=[%s]",
                      (unsigned) id(detail_req_id), source.c_str(), summary.c_str(), start_time.c_str());
           id(modal_action) = "loading";
+          id(modal_opened_ms) = millis();   // Ф-042: метка открытия (баннер не закроет чужую модалку)
           lv_label_set_text(id(lbl_modal_title), summary.empty() ? "Событие" : summary.c_str());
           lv_label_set_text(id(lbl_modal_body), "Загрузка…");
-          lv_obj_set_hidden(id(btn_modal_ok), true);
+          // Ф-042: окно закрывается «ОТМЕНОЙ»; поздний ответ HA игнорируется
+          // guard'ом modal_action == "loading" в handle_event_details
+          lv_label_set_text(id(lbl_modal_ok), "ОТМЕНА");
+          lv_obj_set_x(id(btn_modal_ok), 270);
+          lv_obj_set_hidden(id(btn_modal_ok), false);
           lv_obj_set_hidden(id(btn_modal_cancel), true);
           lv_obj_set_hidden(id(btn_modal_confirm), true);
           lv_obj_set_hidden(id(btn_modal_delete), true);
@@ -271,7 +276,7 @@ script:
       title: string
       message: string
     then:
-      - lambda: 'id(modal_action) = "ask_delete";'
+      - lambda: 'id(modal_action) = "ask_delete"; id(modal_opened_ms) = millis();'
       - lvgl.label.update:
           id: lbl_modal_title
           text: !lambda 'return title;'
