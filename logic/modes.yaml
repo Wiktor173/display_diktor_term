@@ -182,7 +182,8 @@ script:
           if (id(set_verbose_log).state) ESP_LOGW("ui", "wake_screen(%d): standby=%d", seconds, (int) id(standby_active));
           // не сокращаем уже открытое окно (баннер 30 с + короткий бип 10 с)
           const uint32_t until = millis() + (uint32_t) seconds * 1000u;
-          if (until > id(event_awake_until)) id(event_awake_until) = until;
+          // Ф-046: сравнение через знаковую дельту — корректно при переполнении millis() (49,7 сут)
+          if ((int32_t) (until - id(event_awake_until)) > 0) id(event_awake_until) = until;
           // сбросить счётчик бездействия LVGL — сразу работают и авто-возврат, и касания
           if (lv_display_t *d = lv_display_get_default()) lv_display_trigger_activity(d);
       - if:
@@ -255,7 +256,7 @@ interval:
             }
             const uint32_t until = millis() +
                 (uint32_t) secs(id(set_standby_delay).current_option()) * 1000u;
-            if (until > id(event_awake_until)) id(event_awake_until) = until;
+            if ((int32_t) (until - id(event_awake_until)) > 0) id(event_awake_until) = until;   // Ф-046: wrap-safe
           }
           was_night = night_on;
 
@@ -267,7 +268,7 @@ interval:
           // в ожидание не уходим, пока событие держит экран разбужённым (wake_screen)
           const bool standby = id(set_standby_mode).state &&
               idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000) &&
-              millis() >= id(event_awake_until);
+              (int32_t) (millis() - id(event_awake_until)) >= 0;   // Ф-046: wrap-safe дедлайн
           if (standby) {
             // blackout: «Ночной режим» или выключенный режим работы устройства
             // (switch_power_music OFF) — подсветка выключается полностью; тап/событие

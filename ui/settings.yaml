@@ -173,11 +173,15 @@ lvgl:
                         - number.decrement:
                             id: set_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.decrement:
-                            id: set_brightness
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_brightness).state > id(set_brightness).traits.get_min_value();'
+                            then:
+                              - number.decrement:
+                                  id: set_brightness
+                                  cycle: false
                 - label:
                     id: lbl_bri_val
                     x: 610
@@ -211,11 +215,15 @@ lvgl:
                         - number.increment:
                             id: set_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.increment:
-                            id: set_brightness
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_brightness).state < id(set_brightness).traits.get_max_value();'
+                            then:
+                              - number.increment:
+                                  id: set_brightness
+                                  cycle: false
                 - label:
                     x: 24
                     y: 164
@@ -375,11 +383,15 @@ lvgl:
                         - number.decrement:
                             id: set_standby_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.decrement:
-                            id: set_standby_brightness
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_standby_brightness).state > id(set_standby_brightness).traits.get_min_value();'
+                            then:
+                              - number.decrement:
+                                  id: set_standby_brightness
+                                  cycle: false
                 - label:
                     id: lbl_standby_bri_val
                     x: 610
@@ -413,11 +425,15 @@ lvgl:
                         - number.increment:
                             id: set_standby_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.increment:
-                            id: set_standby_brightness
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_standby_brightness).state < id(set_standby_brightness).traits.get_max_value();'
+                            then:
+                              - number.increment:
+                                  id: set_standby_brightness
+                                  cycle: false
 
                 # Навигация
                 - label:
@@ -574,11 +590,15 @@ lvgl:
                         - number.decrement:
                             id: set_soon_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.decrement:
-                            id: set_soon_volume_mic
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_soon_volume_mic).state > id(set_soon_volume_mic).traits.get_min_value();'
+                            then:
+                              - number.decrement:
+                                  id: set_soon_volume_mic
+                                  cycle: false
                 - label:
                     id: lbl_soon_mic_val
                     x: 610
@@ -612,11 +632,15 @@ lvgl:
                         - number.increment:
                             id: set_soon_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.increment:
-                            id: set_soon_volume_mic
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_soon_volume_mic).state < id(set_soon_volume_mic).traits.get_max_value();'
+                            then:
+                              - number.increment:
+                                  id: set_soon_volume_mic
+                                  cycle: false
                 - label:
                     x: 24
                     y: 240
@@ -718,11 +742,15 @@ lvgl:
                         - number.decrement:
                             id: set_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.decrement:
-                            id: set_volume_mic
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_volume_mic).state > id(set_volume_mic).traits.get_min_value();'
+                            then:
+                              - number.decrement:
+                                  id: set_volume_mic
+                                  cycle: false
                 - label:
                     id: lbl_vol_mic_val
                     x: 610
@@ -756,11 +784,15 @@ lvgl:
                         - number.increment:
                             id: set_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.increment:
-                            id: set_volume_mic
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_volume_mic).state < id(set_volume_mic).traits.get_max_value();'
+                            then:
+                              - number.increment:
+                                  id: set_volume_mic
+                                  cycle: false
                 - label:
                     x: 24
                     y: 544
@@ -850,11 +882,15 @@ lvgl:
                         - number.decrement:
                             id: set_soon_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.decrement:
-                            id: set_soon_volume_dictor
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_soon_volume_dictor).state > id(set_soon_volume_dictor).traits.get_min_value();'
+                            then:
+                              - number.decrement:
+                                  id: set_soon_volume_dictor
+                                  cycle: false
                 - label:
                     id: lbl_soon_dictor_val
                     x: 610
@@ -888,11 +924,15 @@ lvgl:
                         - number.increment:
                             id: set_soon_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.increment:
-                            id: set_soon_volume_dictor
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_soon_volume_dictor).state < id(set_soon_volume_dictor).traits.get_max_value();'
+                            then:
+                              - number.increment:
+                                  id: set_soon_volume_dictor
+                                  cycle: false
                 - label:
                     x: 24
                     y: 860
@@ -994,11 +1034,15 @@ lvgl:
                         - number.decrement:
                             id: set_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.decrement:
-                            id: set_volume_dictor
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_volume_dictor).state > id(set_volume_dictor).traits.get_min_value();'
+                            then:
+                              - number.decrement:
+                                  id: set_volume_dictor
+                                  cycle: false
                 - label:
                     id: lbl_vol_dictor_val
                     x: 610
@@ -1032,11 +1076,15 @@ lvgl:
                         - number.increment:
                             id: set_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.increment:
-                            id: set_volume_dictor
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_volume_dictor).state < id(set_volume_dictor).traits.get_max_value();'
+                            then:
+                              - number.increment:
+                                  id: set_volume_dictor
+                                  cycle: false
                 - label:
                     x: 24
                     y: 1164
@@ -1107,11 +1155,15 @@ lvgl:
                         - number.decrement:
                             id: set_volume_file
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.decrement:
-                            id: set_volume_file
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_volume_file).state > id(set_volume_file).traits.get_min_value();'
+                            then:
+                              - number.decrement:
+                                  id: set_volume_file
+                                  cycle: false
                 - label:
                     id: lbl_vol_file_val
                     x: 610
@@ -1145,11 +1197,15 @@ lvgl:
                         - number.increment:
                             id: set_volume_file
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.increment:
-                            id: set_volume_file
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_volume_file).state < id(set_volume_file).traits.get_max_value();'
+                            then:
+                              - number.increment:
+                                  id: set_volume_file
+                                  cycle: false
                 # --------------------------- ИНТЕРФЕЙС ----------------------------
                 - label:
                     id: lbl_tick_header
@@ -1210,11 +1266,15 @@ lvgl:
                         - number.decrement:
                             id: set_tick_volume
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.decrement:
-                            id: set_tick_volume
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_tick_volume).state > id(set_tick_volume).traits.get_min_value();'
+                            then:
+                              - number.decrement:
+                                  id: set_tick_volume
+                                  cycle: false
                 - label:
                     id: lbl_tick_vol_val
                     x: 610
@@ -1248,8 +1308,12 @@ lvgl:
                         - number.increment:
                             id: set_tick_volume
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек)
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
                       then:
-                        - number.increment:
-                            id: set_tick_volume
-                            cycle: false
+                        - if:
+                            condition:
+                              lambda: 'return id(set_tick_volume).state < id(set_tick_volume).traits.get_max_value();'
+                            then:
+                              - number.increment:
+                                  id: set_tick_volume
+                                  cycle: false

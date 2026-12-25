@@ -9,7 +9,7 @@ substitutions:
   name: panel-admin
   friendly_name: Панель администратора
   # 2.0.0 — переименование проекта: TERM.P4Panel / panel-admin / panel_admin_*
-  version: "2.2.11"          # 2.2.11 — Ф-043: окно эфира при воспроизведении файла из очереди
+  version: "2.2.12"          # 2.2.12 — Ф-046: оптимизации аудита (степперы, UI Tick, диагностика, millis, чистки)
   timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
   ha_url: "http://192.168.3.58:8123"   # базовый адрес HA для файлов /local/ (прослушивание, Ф-019)
 
@@ -32,6 +32,9 @@ substitutions:
   air_list_y_q: "836"        # список событий при показанном окне: air_queue_y + air_queue_h + 16
   air_list_h_q: "344"        # высота списка: до низа контента (1180)
   air_empty_y_q: "978"       # «Событий нет» — центр сдвинутого списка
+  air_list_y: "512"          # Ф-046: исходная геометрия списка (ui/main.yaml), без дублей магических чисел
+  air_list_h: "668"
+  air_empty_y: "816"
 
   # Сущности Home Assistant, из которых панель читает данные списков
   home_events_entity: sensor.panel_admin_home_events

@@ -33,7 +33,7 @@ script:
           };
       - lambda: |-
           // «тик» — звуковой отклик нажатия: LV_EVENT_PRESSED на всех кнопках UI.
-          // Один обработчик на 31 кнопку; скрипт play_tick сам не мешает оповещениям.
+          // Один обработчик на 33 кнопки (Ф-046: пересчитано); скрипт play_tick сам не мешает оповещениям.
           static const lv_event_cb_t tick_cb = [](lv_event_t *e) { id(play_tick).execute(); };
           for (lv_obj_t *b : {
                id(btn_tab_home), id(btn_tab_microphone), id(btn_tab_dictor),

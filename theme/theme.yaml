@@ -140,8 +140,3 @@ lvgl:
     - id: style_icon_active
       image_recolor: $color_accent
       image_recolor_opa: 100%
-
-    # Плотные многострочные строки (вкладка «Диагностика»):
-    # при двух строках шрифта 32 высота 2×38 = 76 px — шаг строк.
-    - id: style_diag_line
-      text_line_space: -8

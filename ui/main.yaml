@@ -331,7 +331,7 @@ lvgl:
           - label:
               id: lbl_home_empty
               x: 16
-              y: 816
+              y: ${air_empty_y}
               width: ${col_w}
               height: 60
               text_font: font_32
@@ -341,9 +341,9 @@ lvgl:
           - obj:
               id: cont_home_list
               x: 16
-              y: 512
+              y: ${air_list_y}
               width: ${col_w}
-              height: 668
+              height: ${air_list_h}
               styles: style_screen
               bg_opa: 0%
               pad_all: 0

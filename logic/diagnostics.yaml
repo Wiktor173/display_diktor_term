@@ -1,61 +1,56 @@
-# Обновление вкладки диагностики (раз в 2 секунды; лейблы трогаются только
-# когда вкладка активна — на других вкладках блок пропускается целиком)
+# Обновление вкладки диагностики (раз в 2 секунды). Ф-046: гейт — только когда
+# подвкладка «Диагностика» реально видна (lv_obj_has_flag), и каждый лейбл
+# трогается только при изменении текста (static-дифф, паттерн clock.yaml).
 
 interval:
   - interval: 2s
     then:
       - if:
           condition:
-            lambda: 'return id(active_tab) == "settings";'
+            lambda: 'return !lv_obj_has_flag(id(cont_diag), LV_OBJ_FLAG_HIDDEN);'
           then:
-            - lvgl.label.update:
-                id: lbl_diag_reset
-                text: !lambda |-
-                  return "Причина сброса: " + id(ti_reset).state;
-            - lvgl.label.update:
-                id: lbl_diag_ip
-                text: !lambda 'return "IP: " + id(ti_ip).state;'
-            - lvgl.label.update:
-                id: lbl_diag_ssid
-                text: !lambda 'return "SSID: " + id(ti_ssid).state;'
-            - lvgl.label.update:
-                id: lbl_diag_bssid
-                text: !lambda 'return "BSSID: " + id(ti_bssid).state;'
-            - lvgl.label.update:
-                id: lbl_diag_mac
-                text: !lambda 'return "MAC: " + id(ti_mac).state;'
-            - lvgl.label.update:
-                id: lbl_diag_uptime
-                text: !lambda |-
-                  if (isnan(id(uptime_s).state)) return std::string("Аптайм: --");
+            - lambda: |-
+                static char t_reset[96] = "", t_ip[96] = "", t_ssid[96] = "",
+                            t_bssid[96] = "", t_mac[96] = "", t_up[96] = "",
+                            t_temp[96] = "", t_batt[96] = "", t_status[96] = "",
+                            t_esph[96] = "", t_c6[96] = "";
+                char buf[112];
+                snprintf(buf, sizeof(buf), "Причина сброса: %s", id(ti_reset).state.c_str());
+                if (strcmp(buf, t_reset) != 0) { strlcpy(t_reset, buf, sizeof(t_reset)); lv_label_set_text(id(lbl_diag_reset), buf); }
+                snprintf(buf, sizeof(buf), "IP: %s", id(ti_ip).state.c_str());
+                if (strcmp(buf, t_ip) != 0) { strlcpy(t_ip, buf, sizeof(t_ip)); lv_label_set_text(id(lbl_diag_ip), buf); }
+                snprintf(buf, sizeof(buf), "SSID: %s", id(ti_ssid).state.c_str());
+                if (strcmp(buf, t_ssid) != 0) { strlcpy(t_ssid, buf, sizeof(t_ssid)); lv_label_set_text(id(lbl_diag_ssid), buf); }
+                snprintf(buf, sizeof(buf), "BSSID: %s", id(ti_bssid).state.c_str());
+                if (strcmp(buf, t_bssid) != 0) { strlcpy(t_bssid, buf, sizeof(t_bssid)); lv_label_set_text(id(lbl_diag_bssid), buf); }
+                snprintf(buf, sizeof(buf), "MAC: %s", id(ti_mac).state.c_str());
+                if (strcmp(buf, t_mac) != 0) { strlcpy(t_mac, buf, sizeof(t_mac)); lv_label_set_text(id(lbl_diag_mac), buf); }
+                if (isnan(id(uptime_s).state)) snprintf(buf, sizeof(buf), "Аптайм: --");
+                else {
                   const uint32_t up = (uint32_t) id(uptime_s).state;
-                  return "Аптайм: " + std::to_string(up / 3600) + " ч " + std::to_string((up % 3600) / 60) + " мин";
-            - lvgl.label.update:
-                id: lbl_diag_temp
-                text: !lambda |-
-                  if (isnan(id(cpu_temp).state)) return std::string("Температура CPU: --");
-                  return "Температура CPU: " + std::to_string((int) id(cpu_temp).state) + " °C";
-            - lvgl.label.update:
-                id: lbl_diag_batt
-                text: !lambda |-
-                  if (isnan(id(batt_v).state)) return std::string("Батарея: --");
-                  return "Батарея: " + str_sprintf("%.2f В (%d %%)", id(batt_v).state, (int) id(batt_lvl).state);
-            - lvgl.label.update:
-                id: lbl_diag_status
-                text: !lambda |-
-                  return std::string("Статус: ") + (id(bs_status).state ? "онлайн" : "оффлайн");
-            - lvgl.label.update:
-                id: lbl_diag_esphome
-                text: !lambda 'return "ESPHome: " + id(ti_esphome_ver).state;'
-            - lvgl.label.update:
-                id: lbl_diag_c6
-                text: !lambda |-
-                  const auto &info = id(c6_firmware)->update_info;
-                  if (info.current_version.empty()) return std::string("ESP32-C6 firmware: --");
+                  snprintf(buf, sizeof(buf), "Аптайм: %lu ч %lu мин",
+                           (unsigned long) (up / 3600), (unsigned long) ((up % 3600) / 60));
+                }
+                if (strcmp(buf, t_up) != 0) { strlcpy(t_up, buf, sizeof(t_up)); lv_label_set_text(id(lbl_diag_uptime), buf); }
+                if (isnan(id(cpu_temp).state)) snprintf(buf, sizeof(buf), "Температура CPU: --");
+                else snprintf(buf, sizeof(buf), "Температура CPU: %d °C", (int) id(cpu_temp).state);
+                if (strcmp(buf, t_temp) != 0) { strlcpy(t_temp, buf, sizeof(t_temp)); lv_label_set_text(id(lbl_diag_temp), buf); }
+                if (isnan(id(batt_v).state)) snprintf(buf, sizeof(buf), "Батарея: --");
+                else snprintf(buf, sizeof(buf), "Батарея: %.2f В (%d %%)", id(batt_v).state, (int) id(batt_lvl).state);
+                if (strcmp(buf, t_batt) != 0) { strlcpy(t_batt, buf, sizeof(t_batt)); lv_label_set_text(id(lbl_diag_batt), buf); }
+                snprintf(buf, sizeof(buf), "Статус: %s", id(bs_status).state ? "онлайн" : "оффлайн");
+                if (strcmp(buf, t_status) != 0) { strlcpy(t_status, buf, sizeof(t_status)); lv_label_set_text(id(lbl_diag_status), buf); }
+                snprintf(buf, sizeof(buf), "ESPHome: %s", id(ti_esphome_ver).state.c_str());
+                if (strcmp(buf, t_esph) != 0) { strlcpy(t_esph, buf, sizeof(t_esph)); lv_label_set_text(id(lbl_diag_esphome), buf); }
+                const auto &info = id(c6_firmware)->update_info;
+                if (info.current_version.empty()) snprintf(buf, sizeof(buf), "ESP32-C6 firmware: --");
+                else {
                   std::string v = info.current_version;
                   if (!info.latest_version.empty() && info.latest_version != v)
                     v += " -> " + info.latest_version;   // версия на C6 расходится с вшитой в образ
-                  return "ESP32-C6 firmware: " + v;
+                  snprintf(buf, sizeof(buf), "ESP32-C6 firmware: %s", v.c_str());
+                }
+                if (strcmp(buf, t_c6) != 0) { strlcpy(t_c6, buf, sizeof(t_c6)); lv_label_set_text(id(lbl_diag_c6), buf); }
 
 # Телеметрия здоровья для HA (утечки памяти и стека), раз в минуту
 sensor:

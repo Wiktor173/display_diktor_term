@@ -261,7 +261,8 @@ script:
     then:
       - if:
           condition:
-            lambda: "return id(ui_ready) && !id(selected_dictor_location).empty();"
+            # Ф-046: без /local/ нет пути к файлу — модалка зависала бы в «СТОП»
+            lambda: "return id(ui_ready) && !id(selected_dictor_location).empty() && id(selected_dictor_location).find(\"/local/\") != std::string::npos;"
           then:
             - lambda: |-
                 if (id(set_verbose_log).state) {   // Ф-019: подробный лог прослушивания

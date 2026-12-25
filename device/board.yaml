@@ -134,7 +134,7 @@ sensor:
   - platform: adc
     name: "Battery Voltage"
     id: batt_v
-    internal: false            # панель питается от 5 В USB; в HA не публикуем
+    internal: true            # Ф-046: панель питается от 5 В USB — в HA не публикуем (было internal: false при том же комментарии)
     pin: GPIO52
     attenuation: 12dB
     update_interval: 30s

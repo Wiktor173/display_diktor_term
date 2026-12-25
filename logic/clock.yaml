@@ -86,4 +86,11 @@ interval:
             lv_obj_set_hidden(id(img_ha_on), !ha_ok);
             lv_obj_set_hidden(id(img_ha_off), ha_ok);
           }
-          id(diag_loop)->publish_state((float) ((micros() - t0) / 1000.0f));  // мс этой UI-лямбды (сенсор «UI Tick»), не цикл loop
+          // Ф-046: публикуем «UI Tick» только при изменении (дельта ≥ 1 мс) —
+          // не дёргаем API/recorder каждый тик при стабильном кадре.
+          static float last_ms = -1.0f;
+          const float ms = (float) ((micros() - t0) / 1000.0f);
+          if (fabsf(ms - last_ms) >= 1.0f) {
+            last_ms = ms;
+            id(diag_loop)->publish_state(ms);   // мс этой UI-лямбды (сенсор «UI Tick»), не цикл loop
+          }

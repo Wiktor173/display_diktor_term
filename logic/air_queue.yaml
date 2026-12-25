@@ -124,9 +124,9 @@ script:
           if (show != shown) {
             shown = show;
             lv_obj_set_hidden(id(cont_air_queue), !show);
-            lv_obj_set_y(id(cont_home_list), show ? ${air_list_y_q} : 512);
-            lv_obj_set_height(id(cont_home_list), show ? ${air_list_h_q} : 668);
-            lv_obj_set_y(id(lbl_home_empty), show ? ${air_empty_y_q} : 816);
+            lv_obj_set_y(id(cont_home_list), show ? ${air_list_y_q} : ${air_list_y});
+            lv_obj_set_height(id(cont_home_list), show ? ${air_list_h_q} : ${air_list_h});
+            lv_obj_set_y(id(lbl_home_empty), show ? ${air_empty_y_q} : ${air_empty_y});
             lv_obj_scroll_to_y(id(cont_home_list), 0, LV_ANIM_OFF);
           }
 

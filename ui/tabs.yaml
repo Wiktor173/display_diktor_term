@@ -32,7 +32,6 @@ script:
           }
           lv_obj_t *subs[] = {id(cont_set_sound), id(cont_set_screen), id(cont_diag), id(cont_service_tv), id(cont_service_music)};
           for (auto *s : subs) lv_obj_set_hidden(s, true);
-          lv_obj_set_style_opa(pages[idx], LV_OPA_COVER, LV_PART_MAIN);
           lv_obj_add_state(btns[idx], LV_STATE_CHECKED);
           id(active_tab) = page;
           if (page == "home") lv_obj_scroll_to_y(id(cont_home_list), 0, LV_ANIM_OFF);
@@ -80,7 +79,6 @@ script:
     then:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_service_tv");
-      - lambda: 'lv_obj_set_style_opa(id(cont_service_tv), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_service_tv
           hidden: false
@@ -101,7 +99,6 @@ script:
     then:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_service_music");
-      - lambda: 'lv_obj_set_style_opa(id(cont_service_music), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_service_tv
           hidden: true
@@ -124,7 +121,6 @@ script:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_sound");
       - lambda: 'lv_obj_scroll_to_y(id(cont_set_sound), 0, LV_ANIM_OFF);'
-      - lambda: 'lv_obj_set_style_opa(id(cont_set_sound), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_set_sound
           hidden: false
@@ -153,7 +149,6 @@ script:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_screen");
       - lambda: 'lv_obj_scroll_to_y(id(cont_set_screen), 0, LV_ANIM_OFF);'
-      - lambda: 'lv_obj_set_style_opa(id(cont_set_screen), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_set_sound
           hidden: true
@@ -181,7 +176,6 @@ script:
     then:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_sub_diag");
-      - lambda: 'lv_obj_set_style_opa(id(cont_diag), LV_OPA_COVER, LV_PART_MAIN);'
       - lvgl.widget.update:
           id: cont_set_sound
           hidden: true
