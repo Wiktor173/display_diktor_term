@@ -155,9 +155,9 @@ binary_sensor:
       then:
         - lambda: 'id(set_debug).publish_state(false);'
 
-  # Режим работы устройства: мастер-переключатель из HA. Вместе с тумблером
-  # «Ночной режим» включает blackout в сне (см. logic/modes.yaml).
-  # При недоступности HA состояние off — экран не гасим вслепую.
+  # Режим работы устройства: мастер-переключатель из HA. Вместе с выключателем
+  # «Ночной режим» (сущность прошивки set_night_mode) включает режим работы
+  # «Ночной режим» и blackout в сне (см. logic/modes.yaml).
   - platform: homeassistant
     id: bs_ha_power_music
     entity_id: input_boolean.switch_power_music
@@ -177,4 +177,5 @@ switch:
           id: media_out
   - platform: restart
     name: "Restart"
+    icon: "mdi:restart"
     id: sw_restart

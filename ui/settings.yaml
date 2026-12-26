@@ -1,4 +1,4 @@
-# Вкладка «Настройки» (портрет 800x1280) — подвкладки «Звук», «Экран», «Диагностика».
+﻿# Вкладка «Настройки» (портрет 800x1280) — подвкладки «Звук», «Экран», «Диагностика».
 #
 # Шапка (логотип, заголовок, часы) общая; подвкладки — сегменты 256x64;
 # содержимое — в скроллируемых контейнерах cont_set_sound / cont_set_screen / cont_diag.
@@ -265,9 +265,9 @@ lvgl:
                     knob:
                       styles: style_knob
 
-                # Ночной режим
+                # Режим ожидания
                 - label:
-                    id: lbl_night_header
+                    id: lbl_standby_header
                     x: 24
                     y: 332
                     width: 752
@@ -275,7 +275,7 @@ lvgl:
                     text_font: font_32
                     styles: style_accent
                     text_align: center
-                    text: "Ночной режим"
+                    text: "Режим ожидания"
                 - label:
                     x: 24
                     y: 404
@@ -286,7 +286,7 @@ lvgl:
                     text_align: left
                     text: "Включён"
                 - switch:
-                    id: sw_night
+                    id: sw_standby
                     x: 676
                     y: 409
                     width: 100
@@ -296,41 +296,9 @@ lvgl:
                       styles: style_accent_bg
                     knob:
                       styles: style_knob
-
-                # Режим ожидания
-                - label:
-                    id: lbl_standby_header
-                    x: 24
-                    y: 496
-                    width: 752
-                    height: 48
-                    text_font: font_32
-                    styles: style_accent
-                    text_align: center
-                    text: "Режим ожидания"
                 - label:
                     x: 24
-                    y: 568
-                    width: 500
-                    height: 52
-                    text_font: font_32
-                    styles: style_text
-                    text_align: left
-                    text: "Включён"
-                - switch:
-                    id: sw_standby
-                    x: 676
-                    y: 573
-                    width: 100
-                    height: 42
-                    styles: style_sw_off
-                    indicator:
-                      styles: style_accent_bg
-                    knob:
-                      styles: style_knob
-                - label:
-                    x: 24
-                    y: 644
+                    y: 480
                     width: 500
                     height: 52
                     text_font: font_32
@@ -340,7 +308,7 @@ lvgl:
                 - dropdown:
                     id: dd_standby_delay
                     x: 496
-                    y: 644
+                    y: 480
                     width: 280
                     height: 52
                     options:
@@ -354,7 +322,7 @@ lvgl:
                     text_align: center
                 - label:
                     x: 24
-                    y: 720
+                    y: 556
                     width: 500
                     height: 52
                     text_font: font_32
@@ -364,7 +332,7 @@ lvgl:
                 - button:
                     id: btn_standby_bri_minus
                     x: 540
-                    y: 720
+                    y: 556
                     width: 56
                     height: 52
                     styles: style_surface
@@ -395,7 +363,7 @@ lvgl:
                 - label:
                     id: lbl_standby_bri_val
                     x: 610
-                    y: 720
+                    y: 556
                     width: 96
                     height: 52
                     pad_top: 6
@@ -406,7 +374,7 @@ lvgl:
                 - button:
                     id: btn_standby_bri_plus
                     x: 720
-                    y: 720
+                    y: 556
                     width: 56
                     height: 52
                     styles: style_surface
@@ -439,7 +407,7 @@ lvgl:
                 - label:
                     id: lbl_nav_header
                     x: 24
-                    y: 812
+                    y: 648
                     width: 752
                     height: 48
                     text_font: font_32
@@ -448,7 +416,7 @@ lvgl:
                     text: "Навигация"
                 - label:
                     x: 24
-                    y: 884
+                    y: 720
                     width: 500
                     height: 52
                     text_font: font_32
@@ -458,7 +426,7 @@ lvgl:
                 - switch:
                     id: sw_auto_return
                     x: 676
-                    y: 889
+                    y: 725
                     width: 100
                     height: 42
                     styles: style_sw_off
@@ -468,7 +436,7 @@ lvgl:
                       styles: style_knob
                 - label:
                     x: 24
-                    y: 960
+                    y: 796
                     width: 500
                     height: 52
                     text_font: font_32
@@ -478,7 +446,7 @@ lvgl:
                 - dropdown:
                     id: dd_auto_return_page
                     x: 496
-                    y: 960
+                    y: 796
                     width: 280
                     height: 52
                     options:
@@ -491,7 +459,7 @@ lvgl:
                     text_align: center
                 - label:
                     x: 24
-                    y: 1036
+                    y: 872
                     width: 500
                     height: 52
                     text_font: font_32
@@ -501,7 +469,7 @@ lvgl:
                 - dropdown:
                     id: dd_auto_return_delay
                     x: 496
-                    y: 1036
+                    y: 872
                     width: 280
                     height: 52
                     options:
