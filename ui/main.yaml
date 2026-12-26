@@ -34,21 +34,27 @@ lvgl:
               text_align: right
               long_mode: dot
               text: "--"
-          - image:
-              id: img_wifi_on
+          - label:
+              id: ico_wifi_on
               x: 668
-              y: 18
+              y: 13
               width: 48
               height: 48
-              src: icon_wifi_on_img
+              text_font: font_status_icons
+              text_align: center
+              text: "\uE4EA"
+              text_color: "0x00A0C0"    # цвет прежнего PNG icon_wifi_on
               hidden: true
-          - image:
-              id: img_wifi_off
+          - label:
+              id: ico_wifi_off
               x: 668
-              y: 18
+              y: 13
               width: 48
               height: 48
-              src: icon_wifi_off_img
+              text_font: font_status_icons
+              text_align: center
+              text: "\uE4F2"
+              text_color: "0xA02000"    # цвет прежнего PNG icon_wifi_off
           - image:
               id: img_ha_on
               x: 728

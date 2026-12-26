@@ -9,7 +9,7 @@ substitutions:
   name: panel-admin
   friendly_name: Панель администратора
   # 2.0.0 — переименование проекта: TERM.P4Panel / panel-admin / panel_admin_*
-  version: "2.2.16"          # 2.2.16 — иконки mdi всем выключателям в HA
+  version: "2.2.18"          # 2.2.18 — иконки Phosphor-Thin (таббар, Wi-Fi, стрелки dropdown) + таббар +2 px
   timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
   ha_url: "http://192.168.3.58:8123"   # базовый адрес HA для файлов /local/ (прослушивание, Ф-019)
 

@@ -73,10 +73,10 @@ script:
                 bg_color: $color_light_accent_bg
             - lvgl.style.update:
                 id: style_icon
-                image_recolor: $color_light_icon
+                text_color: $color_light_icon
             - lvgl.style.update:
                 id: style_icon_active
-                image_recolor: $color_light_accent
+                text_color: $color_light_accent
             - lvgl.update:            # фон самого экрана (виден за скруглениями нижних кнопок)
                 bg_color: $color_light_bg
                 bg_opa: 100%
@@ -141,10 +141,10 @@ script:
                 bg_color: $color_dark_accent_bg
             - lvgl.style.update:
                 id: style_icon
-                image_recolor: $color_dark_icon
+                text_color: $color_dark_icon
             - lvgl.style.update:
                 id: style_icon_active
-                image_recolor: $color_dark_accent
+                text_color: $color_dark_accent
             - lvgl.update:            # фон самого экрана (виден за скруглениями нижних кнопок)
                 bg_color: $color_dark_bg
                 bg_opa: 100%

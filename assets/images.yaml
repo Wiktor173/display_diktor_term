@@ -1,49 +1,13 @@
 # Логотип Aeroterms (logo_1.txt): фирменный бирюзовый #08B6CD (favicon
 # aeroterms.ru) — один вариант для обеих тем. RGB565 + alpha_channel:
 # цвет берётся из исходной картинки и сочетается с прозрачностью.
-# Значки строки состояния «Главной»: Wi-Fi и HA (есть связь / нет связи).
+# Значки Wi-Fi/таббара — глифы Phosphor Thin (assets/fonts.yaml, 2.2.18),
+# остаются PNG только логотип и иконки связи HA.
 
 image:
   - platform: file
     id: logo_aeroterms
     file: images/aeroterms_logo_188.png
-    type: RGB565
-    transparency: alpha_channel
-  # Иконки таббара: белые силуэты 56x56 (outline), цвет даёт перекраска
-  # image_recolor (style_icon / style_icon_active, theme/theme.yaml).
-  - platform: file
-    id: icon_tab_home
-    file: images/tab_home.png
-    type: RGB565
-    transparency: alpha_channel
-  - platform: file
-    id: icon_tab_microphone
-    file: images/tab_mic.png
-    type: RGB565
-    transparency: alpha_channel
-  - platform: file
-    id: icon_tab_dictor
-    file: images/tab_dictor.png
-    type: RGB565
-    transparency: alpha_channel
-  - platform: file
-    id: icon_tab_settings
-    file: images/tab_settings.png
-    type: RGB565
-    transparency: alpha_channel
-  - platform: file
-    id: icon_tab_service
-    file: images/tab_service.png
-    type: RGB565
-    transparency: alpha_channel
-  - platform: file
-    id: icon_wifi_on_img
-    file: images/icon_wifi_on.png
-    type: RGB565
-    transparency: alpha_channel
-  - platform: file
-    id: icon_wifi_off_img
-    file: images/icon_wifi_off.png
     type: RGB565
     transparency: alpha_channel
   - platform: file

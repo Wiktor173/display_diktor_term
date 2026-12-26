@@ -77,8 +77,8 @@ interval:
           const bool wifi_ok = !isnan(id(wifi_rssi).state);
           if (wifi_ok != wifi_was) {
             wifi_was = wifi_ok;
-            lv_obj_set_hidden(id(img_wifi_on), !wifi_ok);
-            lv_obj_set_hidden(id(img_wifi_off), wifi_ok);
+            lv_obj_set_hidden(id(ico_wifi_on), !wifi_ok);
+            lv_obj_set_hidden(id(ico_wifi_off), wifi_ok);
           }
           const bool ha_ok = id(ha_connected);
           if (ha_ok != ha_was) {

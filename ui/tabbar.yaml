@@ -3,7 +3,8 @@
 #
 # 5 кнопок в нижней полосе (${tab_h}=76): кнопка 152x76 в слоте 160 px
 # (зазор 8 px между кнопками — скругления/обводка не задевают соседей),
-# иконки 56x56 с перекраской (style_icon / style_icon_active), активная
+# иконки — глифы Phosphor Thin 56 px (font_tab_icons) с перекраской
+# текста (style_icon / style_icon_active), активная
 # вкладка — акцентная «пилюля» (style_tab_checked) + индикатор-полоска 48x4.
 # Переключение — общий show_page (ui/tabs.yaml): он же переключает
 # стили иконок и индикаторы.
@@ -13,7 +14,7 @@ lvgl:
     - button:
         id: btn_tab_home
         x: 4
-        y: 1204
+        y: 1202
         width: 152
         height: ${tab_h}
         styles: style_tab
@@ -31,13 +32,15 @@ lvgl:
               radius: 2
               styles: style_accent_bg
               hidden: true
-          - image:
-              id: img_tab_home
+          - label:
+              id: ico_tab_home
               x: 48
               y: 14
               width: 56
               height: 56
-              src: icon_tab_home
+              text_font: font_tab_icons
+              text_align: center
+              text: "\uE2C2"
               styles: style_icon
         on_click:
           then:
@@ -46,7 +49,7 @@ lvgl:
     - button:
         id: btn_tab_microphone
         x: 164
-        y: 1204
+        y: 1202
         width: 152
         height: ${tab_h}
         styles: style_tab
@@ -64,13 +67,15 @@ lvgl:
               radius: 2
               styles: style_accent_bg
               hidden: true
-          - image:
-              id: img_tab_microphone
+          - label:
+              id: ico_tab_microphone
               x: 48
               y: 14
               width: 56
               height: 56
-              src: icon_tab_microphone
+              text_font: font_tab_icons
+              text_align: center
+              text: "\uE326"
               styles: style_icon
         on_click:
           then:
@@ -79,7 +84,7 @@ lvgl:
     - button:
         id: btn_tab_dictor
         x: 324
-        y: 1204
+        y: 1202
         width: 152
         height: ${tab_h}
         styles: style_tab
@@ -97,13 +102,15 @@ lvgl:
               radius: 2
               styles: style_accent_bg
               hidden: true
-          - image:
-              id: img_tab_dictor
+          - label:
+              id: ico_tab_dictor
               x: 48
               y: 14
               width: 56
               height: 56
-              src: icon_tab_dictor
+              text_font: font_tab_icons
+              text_align: center
+              text: "\uE44A"
               styles: style_icon
         on_click:
           then:
@@ -112,7 +119,7 @@ lvgl:
     - button:
         id: btn_tab_settings
         x: 484
-        y: 1204
+        y: 1202
         width: 152
         height: ${tab_h}
         styles: style_tab
@@ -130,13 +137,15 @@ lvgl:
               radius: 2
               styles: style_accent_bg
               hidden: true
-          - image:
-              id: img_tab_settings
+          - label:
+              id: ico_tab_settings
               x: 48
               y: 14
               width: 56
               height: 56
-              src: icon_tab_settings
+              text_font: font_tab_icons
+              text_align: center
+              text: "\uE272"
               styles: style_icon
         on_click:
           then:
@@ -145,7 +154,7 @@ lvgl:
     - button:
         id: btn_tab_service
         x: 644
-        y: 1204
+        y: 1202
         width: 152
         height: ${tab_h}
         styles: style_tab
@@ -163,13 +172,15 @@ lvgl:
               radius: 2
               styles: style_accent_bg
               hidden: true
-          - image:
-              id: img_tab_service
+          - label:
+              id: ico_tab_service
               x: 48
               y: 14
               width: 56
               height: 56
-              src: icon_tab_service
+              text_font: font_tab_icons
+              text_align: center
+              text: "\uE5D4"
               styles: style_icon
         on_click:
           then:

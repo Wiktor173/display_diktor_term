@@ -20,6 +20,13 @@ font:                         # кириллица и ₽ (U+20BD) во всех
       - "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
       - "…–—«»“”"
       - "₽№"
+    # Стрелка dropdown: caret-down из локального Phosphor Thin
+    # (символ рисуется шрифтом основной части — text_font дропдауна, font_24;
+    #  применение — symbol: "\uE136" в самих dropdown, ui/settings.yaml).
+    extras:
+      - file: "fonts/Phosphor-Thin.ttf"
+        glyphs:
+          - "\uE136"
   - file: "gfonts://Roboto"
     id: font_32
     size: 32
@@ -36,6 +43,27 @@ font:                         # кириллица и ₽ (U+20BD) во всех
     bpp: 4
     glyphs:
       - "0123456789:.-"
+  # Иконки Phosphor Icons 2.1.1 Thin (локальный fonts/Phosphor-Thin.ttf, SIL OFL).
+  # Ровно нужные глифы — кэш в RAM минимален. Кодпоинты сверены по cmap
+  # и контрольному рендеру (house/microphone/speaker-high/gear-six/wrench).
+  - file: "fonts/Phosphor-Thin.ttf"
+    id: font_tab_icons
+    size: 56
+    bpp: 4
+    glyphs:
+      - "\uE2C2"   # house         — вкладка «Главная»
+      - "\uE326"   # microphone    — вкладка «Микрофон»
+      - "\uE44A"   # speaker-high  — вкладка «Диктор»
+      - "\uE272"   # gear-six      — вкладка «Настройки»
+      - "\uE5D4"   # wrench        — вкладка «Сервис»
+  # Статус-бар «Главной»: Wi-Fi есть/нет связи (цвета — как у прежних PNG).
+  - file: "fonts/Phosphor-Thin.ttf"
+    id: font_status_icons
+    size: 48
+    bpp: 4
+    glyphs:
+      - "\uE4EA"   # wifi-high  — связь есть
+      - "\uE4F2"   # wifi-slash — связи нет
 
 # -----------------------------------------------------------------------------
 # Интерфейс LVGL.

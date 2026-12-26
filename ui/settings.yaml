@@ -307,6 +307,7 @@ lvgl:
                     text: "Задержка"
                 - dropdown:
                     id: dd_standby_delay
+                    symbol: "\uE136"
                     x: 496
                     y: 480
                     width: 280
@@ -445,6 +446,7 @@ lvgl:
                     text: "Страница возврата"
                 - dropdown:
                     id: dd_auto_return_page
+                    symbol: "\uE136"
                     x: 496
                     y: 796
                     width: 280
@@ -468,6 +470,7 @@ lvgl:
                     text: "Задержка возврата"
                 - dropdown:
                     id: dd_auto_return_delay
+                    symbol: "\uE136"
                     x: 496
                     y: 872
                     width: 280
@@ -619,6 +622,7 @@ lvgl:
                     text: "Время до события"
                 - dropdown:
                     id: dd_soon_time_mic
+                    symbol: "\uE136"
                     x: 496
                     y: 240
                     width: 280
@@ -642,6 +646,7 @@ lvgl:
                     text: "Мелодия до события"
                 - dropdown:
                     id: dd_soon_melody_mic
+                    symbol: "\uE136"
                     x: 496
                     y: 316
                     width: 280
@@ -771,6 +776,7 @@ lvgl:
                     text: "Мелодия начала"
                 - dropdown:
                     id: dd_melody
+                    symbol: "\uE136"
                     x: 496
                     y: 544
                     width: 280
@@ -911,6 +917,7 @@ lvgl:
                     text: "Время до события"
                 - dropdown:
                     id: dd_soon_time_dictor
+                    symbol: "\uE136"
                     x: 496
                     y: 860
                     width: 280
@@ -934,6 +941,7 @@ lvgl:
                     text: "Мелодия до события"
                 - dropdown:
                     id: dd_soon_melody_dictor
+                    symbol: "\uE136"
                     x: 496
                     y: 936
                     width: 280
@@ -1063,6 +1071,7 @@ lvgl:
                     text: "Мелодия начала"
                 - dropdown:
                     id: dd_dictor_melody
+                    symbol: "\uE136"
                     x: 496
                     y: 1164
                     width: 280

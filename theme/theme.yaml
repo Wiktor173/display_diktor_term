@@ -130,13 +130,11 @@ lvgl:
       bg_color: $color_sw_off
       bg_opa: 100%
 
-    # -------- Иконки: монохромные силуэты + перекраска (image_recolor) --------
-    # PNG-иконки белые, цвет даётся перекраской: тема меняет цвет в этих стилях,
-    # show_page переключает активную/неактивную роль (ui/tabs.yaml).
+    # -------- Иконки: глифы Phosphor Thin (font_tab_icons) + перекраска -------
+    # Текстовый цвет меняет тема (theme/theme.yaml), show_page переключает
+    # активную/неактивную роль (ui/tabs.yaml).
     - id: style_icon
-      image_recolor: $color_icon
-      image_recolor_opa: 100%
+      text_color: $color_icon
 
     - id: style_icon_active
-      image_recolor: $color_accent
-      image_recolor_opa: 100%
+      text_color: $color_accent

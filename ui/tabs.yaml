@@ -18,7 +18,7 @@ script:
           lv_obj_t *pages[] = {id(cont_home), id(cont_microphone), id(cont_dictor), id(cont_settings), id(cont_service)};
           lv_obj_t *btns[] = {id(btn_tab_home), id(btn_tab_microphone), id(btn_tab_dictor), id(btn_tab_settings), id(btn_tab_service)};
           // иконки таббара: перекраска активной/неактивной + индикатор-полоска
-          lv_obj_t *icons[] = {id(img_tab_home), id(img_tab_microphone), id(img_tab_dictor), id(img_tab_settings), id(img_tab_service)};
+          lv_obj_t *icons[] = {id(ico_tab_home), id(ico_tab_microphone), id(ico_tab_dictor), id(ico_tab_settings), id(ico_tab_service)};
           lv_obj_t *inds[] = {id(ind_tab_home), id(ind_tab_microphone), id(ind_tab_dictor), id(ind_tab_settings), id(ind_tab_service)};
           for (int i = 0; i < 5; i++) {
             lv_obj_set_hidden(pages[i], i != idx);

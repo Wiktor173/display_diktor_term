@@ -32,6 +32,7 @@ number:
   - platform: template
     id: set_volume_mic
     name: "Main Vol Mic"
+    icon: "mdi:microphone"
     min_value: 0
     max_value: 100
     step: 1
@@ -49,6 +50,7 @@ number:
   - platform: template
     id: set_volume_dictor
     name: "Main Vol Dictor"
+    icon: "mdi:bullhorn"
     min_value: 0
     max_value: 100
     step: 1
@@ -66,6 +68,7 @@ number:
   - platform: template
     id: set_brightness
     name: "Brightness"
+    icon: "mdi:brightness-5"
     min_value: 30
     max_value: 100
     step: 1
@@ -91,6 +94,7 @@ number:
   - platform: template
     id: set_soon_volume_mic
     name: "Beep Vol Mic"
+    icon: "mdi:bell"
     min_value: 0
     max_value: 100
     step: 1
@@ -105,6 +109,7 @@ number:
   - platform: template
     id: set_soon_volume_dictor
     name: "Beep Vol Dictor"
+    icon: "mdi:bell"
     min_value: 0
     max_value: 100
     step: 1
@@ -121,6 +126,7 @@ number:
   - platform: template
     id: set_volume_file
     name: "File Volume"
+    icon: "mdi:file-music"
     min_value: 0
     max_value: 100
     step: 1
@@ -136,6 +142,7 @@ number:
   - platform: template
     id: set_tick_volume
     name: "Tick Volume"
+    icon: "mdi:gesture-tap"
     min_value: 0
     max_value: 100
     step: 1
@@ -152,6 +159,7 @@ number:
   - platform: template
     id: set_standby_brightness
     name: "Standby Brightness"
+    icon: "mdi:brightness-3"
     min_value: 0
     max_value: 50
     step: 1
@@ -168,6 +176,7 @@ select:
   - platform: lvgl
     id: set_melody
     name: "Main Melody Mic"
+    icon: "mdi:music"
     widget: dd_melody
     restore_value: true
     on_value:
@@ -177,6 +186,7 @@ select:
   - platform: lvgl
     id: set_dictor_melody
     name: "Main Melody Dictor"
+    icon: "mdi:music"
     widget: dd_dictor_melody
     restore_value: true
     on_value:
@@ -186,16 +196,19 @@ select:
   - platform: lvgl
     id: set_soon_time_mic
     name: "Beep Time Mic"
+    icon: "mdi:timer"
     widget: dd_soon_time_mic
     restore_value: true
   - platform: lvgl
     id: set_soon_time_dictor
     name: "Beep Time Dictor"
+    icon: "mdi:timer"
     widget: dd_soon_time_dictor
     restore_value: true
   - platform: lvgl
     id: set_soon_melody_mic
     name: "Beep Melody Mic"
+    icon: "mdi:music"
     widget: dd_soon_melody_mic
     restore_value: true
     on_value:
@@ -204,6 +217,7 @@ select:
   - platform: lvgl
     id: set_soon_melody_dictor
     name: "Beep Melody Dictor"
+    icon: "mdi:music"
     widget: dd_soon_melody_dictor
     restore_value: true
     on_value:
@@ -214,17 +228,20 @@ select:
   - platform: lvgl
     id: set_standby_delay
     name: "Standby Delay"
+    icon: "mdi:timer-sand"
     widget: dd_standby_delay
     restore_value: true
   - platform: lvgl
     id: set_auto_return_delay
     name: "Auto Return Delay"
+    icon: "mdi:timer-sand"
     widget: dd_auto_return_delay
     restore_value: true
   # Страница авто-возврата: «Главная» / «Микрофон» / «Диктор» (logic/modes.yaml)
   - platform: lvgl
     id: set_auto_return_page
     name: "Auto Return Page"
+    icon: "mdi:home"
     widget: dd_auto_return_page
     restore_value: true
 
