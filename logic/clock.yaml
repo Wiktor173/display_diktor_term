@@ -71,10 +71,11 @@ interval:
             strlcpy(date_txt, buf, sizeof(date_txt));
             lv_label_set_text(id(lbl_date), buf);
           }
-          // значки статуса на «Главной»: Wi-Fi (есть RSSI) и HA (флаг подключения)
+          // значки статуса на «Главной»: Wi-Fi (живое состояние подключения — Ф-050:
+          // wifi_rssi теперь под гейтом диагностики и не тикает каждые 30 с) и HA (флаг подключения)
           static bool wifi_was = false;
           static bool ha_was = false;
-          const bool wifi_ok = !isnan(id(wifi_rssi).state);
+          const bool wifi_ok = wifi::global_wifi_component->is_connected();
           if (wifi_ok != wifi_was) {
             wifi_was = wifi_ok;
             lv_obj_set_hidden(id(ico_wifi_on), !wifi_ok);
@@ -86,11 +87,34 @@ interval:
             lv_obj_set_hidden(id(img_ha_on), !ha_ok);
             lv_obj_set_hidden(id(img_ha_off), ha_ok);
           }
+          // Ф-050: гейт диагностики — вкладка «Диагностика» открыта ИЛИ
+          // «Подробный лог» ИЛИ Debug-режим. При открытии гейта сенсоры
+          // обновляются сразу (не дожидаясь интервалов 30/60 с из
+          // logic/diagnostics.yaml) — вкладка показывает свежие данные.
+          static bool diag_gate_was = false;
+          const bool diag_gate = !lv_obj_has_flag(id(cont_diag), LV_OBJ_FLAG_HIDDEN) ||
+                                id(set_verbose_log).state || id(set_debug).state;
+          if (diag_gate && !diag_gate_was) {
+            id(wifi_rssi).update();
+            id(cpu_temp).update();
+            id(diag_free_heap).update();
+            id(diag_min_heap).update();
+            id(diag_frag).update();
+            id(diag_psram).update();
+            id(uptime_s).update();
+            id(heap_largest).update();
+            id(psram_largest).update();
+            id(loop_stack_free).update();
+          }
+          diag_gate_was = diag_gate;
           // Ф-046: публикуем «UI Tick» только при изменении (дельта ≥ 1 мс) —
           // не дёргаем API/recorder каждый тик при стабильном кадре.
+          // Ф-050: публикация только под гейтом диагностики (в покое — 0 сообщений).
           static float last_ms = -1.0f;
           const float ms = (float) ((micros() - t0) / 1000.0f);
-          if (fabsf(ms - last_ms) >= 1.0f) {
+          if (diag_gate && fabsf(ms - last_ms) >= 1.0f) {
             last_ms = ms;
             id(diag_loop)->publish_state(ms);   // мс этой UI-лямбды (сенсор «UI Tick»), не цикл loop
+          } else if (!diag_gate) {
+            last_ms = -1.0f;   // при следующем открытии гейта первое значение опубликуется
           }

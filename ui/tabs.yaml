@@ -52,16 +52,38 @@ script:
     mode: restart
     then:
       - lambda: 'id(show_page).execute("home");'
+      - script.execute:
+          id: request_lists_refresh
+          source: "home"
 
   - id: show_tab_microphone
     mode: restart
     then:
       - lambda: 'id(show_page).execute("microphone");'
+      - script.execute:
+          id: request_lists_refresh
+          source: "microphone"
 
   - id: show_tab_dictor
     mode: restart
     then:
       - lambda: 'id(show_page).execute("dictor");'
+      - script.execute:
+          id: request_lists_refresh
+          source: "dictor"
+
+  # Ф-050: списки обновляются по тапу — панель просит HA пересчитать сенсоры
+  # списков (триггер esphome.panel_admin_refresh_lists в пакете microphone_display).
+  # Периодический опрос календарей (/5) на сервере удалён.
+  - id: request_lists_refresh
+    mode: restart
+    parameters:
+      source: string
+    then:
+      - homeassistant.event:
+          event: esphome.panel_admin_refresh_lists
+          data:
+            source: !lambda 'return source;'
 
   - id: show_tab_settings
     mode: restart

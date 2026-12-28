@@ -509,28 +509,33 @@ script:
           else:
             - script.execute: close_modal
 
-  # Ф-043: окно эфира — файл головы очереди воспроизводится в зале.
-  # Полный summary + описание, кнопки «СКРЫТЬ | УДАЛИТЬ»; экран будим на
-  # 300 с, без мигания; удаление — существующий контракт очереди (HA сам
-  # останавливает плеер и убирает строку). Вызывает air_airing_update
-  # (logic/air_queue.yaml) при изменении головы/состояния воспроизведения.
+  # Ф-053: модальное окно состояния головы очереди.
+  #   p=2/3 → заголовок «Ожидание»; p=1 или p=0 при rt>0 → «Играет + rt+1».
+  #   Тело — полный summary + описание; кнопки «Ок | УДАЛИТЬ»; экран будим
+  #   на 300 с без мигания; удаление — контракт очереди (HA останавливает
+  #   плеер и удаляет строку). Вызывает air_airing_update (logic/air_queue.yaml).
   - id: show_air_playing
     mode: restart
     then:
       - lambda: |-
           if (airq::g_count <= 0) return;
           const airq::Item &it = airq::g_items[0];
+          const bool waiting = (it.p == 2 || it.p == 3);
+          const bool playing = (it.p == 1 || (it.p == 0 && it.rt > 0));
+          if (!waiting && !playing) return;
           id(modal_action) = "air_playing";
           id(modal_opened_ms) = millis();
           id(selected_air_id) = it.id;
           id(air_playing_id) = it.id;
-          std::string body = panel_ui::clean_text(it.description);
-          if (body.empty()) body = "Описание отсутствует";
-          lv_label_set_text(id(lbl_modal_title), it.full_summary.empty() ? "Событие" : it.full_summary.c_str());
-          lv_label_set_text(id(lbl_modal_body), body.c_str());
+          const std::string title = waiting ? "Ожидание" : ("Играет + " + std::to_string(it.rt + 1));
+          std::string desc = panel_ui::clean_text(it.description);
+          if (desc.empty()) desc = "Описание отсутствует";
+          const std::string summary = it.full_summary.empty() ? "Событие" : it.full_summary;
+          lv_label_set_text(id(lbl_modal_title), title.c_str());
+          lv_label_set_text(id(lbl_modal_body), (summary + "\n\n" + desc).c_str());
           lv_label_set_text(id(lbl_modal_delete), "УДАЛИТЬ");
-          lv_label_set_text(id(lbl_modal_ok), "СКРЫТЬ");
-          // пара кнопок «СКРЫТЬ | УДАЛИТЬ» (x=186/354)
+          lv_label_set_text(id(lbl_modal_ok), "Ок");
+          // пара кнопок «Ок | УДАЛИТЬ» (x=186/354)
           lv_obj_set_x(id(btn_modal_ok), 186);
           lv_obj_set_hidden(id(btn_modal_ok), false);
           lv_obj_set_hidden(id(btn_modal_cancel), true);

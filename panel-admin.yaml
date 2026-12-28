@@ -9,7 +9,7 @@ substitutions:
   name: panel-admin
   friendly_name: Панель администратора
   # 2.0.0 — переименование проекта: TERM.P4Panel / panel-admin / panel_admin_*
-  version: "2.2.18"          # 2.2.18 — иконки Phosphor-Thin (таббар, Wi-Fi, стрелки dropdown) + таббар +2 px
+  version: "2.2.21"          # 2.2.21 — Ф-053: модальное окно головы очереди диктора (p 0/1/2/3, «Ожидание» / «Играет + №», кнопка «Ок»)
   timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
   ha_url: "http://192.168.3.58:8123"   # базовый адрес HA для файлов /local/ (прослушивание, Ф-019)
 
@@ -60,3 +60,23 @@ captive_portal:              # ввод новых Wi-Fi-кредов через
 
 packages:
   base: !include package.yaml
+
+# -----------------------------------------------------------------------------
+# Ф-017: компонент panel_dma — аппаратный авто-reload DMA панели MIPI-DSI.
+# Штатный драйвер ESP-IDF перезапускает кадр из прерывания «конец кадра»
+# (окно ~0,6 мс): при задержке прерывания панель недосылает кадр и экран
+# кратковременно вспыхивает одним цветом. Компонент один раз переводит канал
+# DW-GDMA в режим auto-reload — кадр повторяется без прерываний между кадрами.
+# Подробно: components/panel_dma/SOLUTION.md.
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [panel_dma]
+
+panel_dma:
+
+interval:
+  - interval: 50ms           # tick() применяет фикс один раз, когда панель и DMA-канал созданы
+    then:
+      - lambda: 'panel_dma::tick();'

@@ -45,8 +45,8 @@ script:
             it.list_text = o["s"].as<std::string>();
             it.full_summary = o["f"].as<std::string>();
             it.description = o["d"].as<std::string>();
-            it.p = o["p"].as<int>();     // Ф-043: 1 — играет, 2 — команда отдана, 0 — ждёт
-            it.rt = o["rt"].as<int>();   // завершённые повторы (пауза: p=0, rt>0)
+            it.p = o["p"].as<int>();     // Ф-053: 0 — не играет/старт не разрешён, 3 — ожидание, 2 — команда отдана, 1 — играет
+            it.rt = o["rt"].as<int>();   // завершённые воспроизведения (номер повтора = rt+1)
             if (it.list_text.empty()) it.list_text = it.full_summary;
             if (!it.id.empty()) count++;
           }
@@ -130,37 +130,57 @@ script:
             lv_obj_scroll_to_y(id(cont_home_list), 0, LV_ANIM_OFF);
           }
 
-  # Ф-043: окно эфира — показать при начале воспроизведения файла головы
-  # очереди (p=1 — подтверждённо играет; rt>0 — пауза между повторами),
-  # скрыть при окончании (строка удалена или p=0 и rt=0 — стоп/гейт).
-  # Не перебивает пользовательские модалки; после «СКРЫТЬ» та же строка
-  # окно повторно не открывает (до исчезновения из очереди).
+  # Ф-053: модальное окно состояния головы очереди.
+  #   p=3 (ожидание проигрывателя/подготовка/пауза после ошибки) и p=2
+  #   (команда пуска отдана) → «Ожидание»;
+  #   p=1 (играет) и p=0 при rt>0 (пауза между повторами) → «Играет + rt+1»;
+  #   p=0 и rt=0 → окно не показывать.
+  # Не перебивает пользовательские модалки; после «Ок» та же строка окно
+  # повторно не открывает до исчезновения из очереди. При смене состояния
+  # той же головы содержимое открытого окна обновляется на месте.
   - id: air_airing_update
     mode: restart
     then:
       - lambda: |-
-          const bool airing = airq::g_count > 0 &&
-              (airq::g_items[0].p == 1 || airq::g_items[0].rt > 0);
+          const bool has_head = airq::g_count > 0;
+          const std::string head_id = has_head ? airq::g_items[0].id : "";
+          const int hp = has_head ? airq::g_items[0].p : 0;
+          const int hrt = has_head ? airq::g_items[0].rt : 0;
+          int mode = 0;  // 0 — не показывать, 1 — «Ожидание», 2 — «Играет + №»
+          if (has_head && head_id != id(air_hidden_id)) {
+            if (hp == 2 || hp == 3) mode = 1;
+            else if (hp == 1 || (hp == 0 && hrt > 0)) mode = 2;
+          }
           const bool showing = id(modal_action) == "air_playing";
-          // «СКРЫТЬ» действует, пока строка в очереди
+          // «Ок» действует, пока строка в очереди
           if (!id(air_hidden_id).empty()) {
             bool found = false;
             for (int i = 0; i < airq::g_count; i++)
               if (airq::g_items[i].id == id(air_hidden_id)) { found = true; break; }
             if (!found) id(air_hidden_id).clear();
           }
-          // эфир этого окна закончился или голова сменилась — окно закрыть
-          if (showing && (!airing || airq::g_items[0].id != id(air_playing_id))) {
+          // голова сменилась или состояние требует скрыть окно — закрыть
+          if (showing && (mode == 0 || head_id != id(air_playing_id))) {
             id(air_playing_id).clear();
             id(close_modal).execute();
+          } else if (showing && mode != 0 && head_id == id(air_playing_id)) {
+            // обновить содержимое открытого окна той же головы
+            const std::string title = (mode == 1) ? "Ожидание"
+                : ("Играет + " + std::to_string(hrt + 1));
+            std::string desc = panel_ui::clean_text(airq::g_items[0].description);
+            if (desc.empty()) desc = "Описание отсутствует";
+            const std::string summary = airq::g_items[0].full_summary.empty()
+                ? "Событие" : airq::g_items[0].full_summary;
+            lv_label_set_text(id(lbl_modal_title), title.c_str());
+            lv_label_set_text(id(lbl_modal_body), (summary + "\n\n" + desc).c_str());
           }
-      - if:                     # показать окно эфира для новой играющей головы
+      - if:                     # показать окно для новой головы в состоянии ожидания/игры
           condition:
             lambda: |-
-              return airq::g_count > 0 &&
-                  (airq::g_items[0].p == 1 || airq::g_items[0].rt > 0) &&
-                  airq::g_items[0].id != id(air_hidden_id) &&
-                  airq::g_items[0].id != id(air_playing_id) &&
-                  id(modal_action).empty();
+              if (airq::g_count <= 0 || !id(modal_action).empty()) return false;
+              const airq::Item &it = airq::g_items[0];
+              const bool show = (it.p == 2 || it.p == 3 || it.p == 1 ||
+                                 (it.p == 0 && it.rt > 0));
+              return show && it.id != id(air_hidden_id) && it.id != id(air_playing_id);
           then:
             - script.execute: show_air_playing

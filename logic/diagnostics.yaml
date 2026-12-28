@@ -1,8 +1,32 @@
 # Обновление вкладки диагностики (раз в 2 секунды). Ф-046: гейт — только когда
 # подвкладка «Диагностика» реально видна (lv_obj_has_flag), и каждый лейбл
 # трогается только при изменении текста (static-дифф, паттерн clock.yaml).
+# Ф-050: сенсоры диагностики обновляются только при отладке — гейт: вкладка
+# «Диагностика» открыта ИЛИ «Подробный лог» ИЛИ Debug-режим; их собственные
+# таймеры выключены (update_interval: never в device/sensors.yaml и ниже).
 
 interval:
+  # Ф-050: гейтированные обновления диагностических сенсоров (30 с)
+  - interval: 30s
+    then:
+      - lambda: |-
+          if (lv_obj_has_flag(id(cont_diag), LV_OBJ_FLAG_HIDDEN) && !id(set_verbose_log).state && !id(set_debug).state) return;
+          id(wifi_rssi).update();
+          id(cpu_temp).update();
+          id(diag_free_heap).update();
+          id(diag_min_heap).update();
+          id(diag_frag).update();
+          id(diag_psram).update();
+  # Ф-050: гейтированные обновления диагностических сенсоров (60 с)
+  - interval: 60s
+    then:
+      - lambda: |-
+          if (lv_obj_has_flag(id(cont_diag), LV_OBJ_FLAG_HIDDEN) && !id(set_verbose_log).state && !id(set_debug).state) return;
+          id(uptime_s).update();
+          id(heap_largest).update();
+          id(psram_largest).update();
+          id(loop_stack_free).update();
+
   - interval: 2s
     then:
       - if:
@@ -52,7 +76,8 @@ interval:
                 }
                 if (strcmp(buf, t_c6) != 0) { strlcpy(t_c6, buf, sizeof(t_c6)); lv_label_set_text(id(lbl_diag_c6), buf); }
 
-# Телеметрия здоровья для HA (утечки памяти и стека), раз в минуту
+# Телеметрия здоровья для HA (утечки памяти и стека); Ф-050: обновление только
+# при отладке — из гейтированных интервалов выше (update_interval: never)
 sensor:
   - platform: template
     name: "Heap Largest Block"
@@ -60,7 +85,7 @@ sensor:
     unit_of_measurement: "B"
     state_class: measurement
     accuracy_decimals: 0
-    update_interval: 60s
+    update_interval: never
     disabled_by_default: true
     lambda: 'return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);'
   - platform: template
@@ -69,7 +94,7 @@ sensor:
     unit_of_measurement: "B"
     state_class: measurement
     accuracy_decimals: 0
-    update_interval: 60s
+    update_interval: never
     disabled_by_default: true
     lambda: 'return heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM);'
   - platform: template
@@ -78,6 +103,6 @@ sensor:
     unit_of_measurement: "B"
     state_class: measurement
     accuracy_decimals: 0
-    update_interval: 60s
+    update_interval: never
     disabled_by_default: true
     lambda: 'return (float) uxTaskGetStackHighWaterMark(NULL);'

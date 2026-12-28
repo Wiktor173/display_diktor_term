@@ -65,6 +65,8 @@ display:
   - platform: mipi_dsi
     id: tft
     model: JC8012P4A1-V2     # SKU 10153002-V2 (запасной вариант: JC8012P4A1)
+    update_interval: never   # Ф-017: без периодического update() (clear+флаш раз в 60 с не нужен — экран ведёт LVGL)
+    auto_clear_enabled: false
 
 output:
   - platform: ledc
