@@ -7,8 +7,8 @@
 #     тумблер «Режим ожидания» выключен; при выходе из режима — возвращает его
 #     и будит экран на задержку ожидания;
 #   - яркость сна: «Ночной режим» или выключенный режим работы устройства
-#     (switch_power_music OFF) → backlight off (полностью), иначе —
-#     «Яркость ожидания»;
+#     (switch_power_music OFF) → backlight off (полностью) + lvgl.pause,
+#     иначе — «Яркость ожидания»;
 #   - авто-возврат на выбранную страницу («Главная»/«Микрофон»/«Диктор»)
 #     по бездействию.
 
@@ -161,6 +161,8 @@ script:
           then:
             - lambda: |-
                 if (id(set_verbose_log).state) ESP_LOGW("ui", "wake_screen_touch: wake from standby");
+                // выйти из lvgl.pause (blackout) до обработки касания/активности
+                if (id(lvgl_ui).is_paused()) id(lvgl_ui).set_paused(false, false);
             # сбросить счётчик бездействия LVGL — интервал не вернёт сон обратно
             - lambda: |-
                 if (lv_display_t *d = lv_display_get_default()) lv_display_trigger_activity(d);
@@ -182,6 +184,8 @@ script:
     then:
       - lambda: |-
           if (id(set_verbose_log).state) ESP_LOGW("ui", "wake_screen(%d): standby=%d", seconds, (int) id(standby_active));
+          // выйти из lvgl.pause (blackout) до обновления UI/активности
+          if (id(lvgl_ui).is_paused()) id(lvgl_ui).set_paused(false, false);
           // не сокращаем уже открытое окно (баннер 30 с + короткий бип 10 с)
           const uint32_t until = millis() + (uint32_t) seconds * 1000u;
           // Ф-046: сравнение через знаковую дельту — корректно при переполнении millis() (49,7 сут)
@@ -281,15 +285,22 @@ interval:
           const bool standby = id(set_standby_mode).state &&
               idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000) &&
               (int32_t) (millis() - id(event_awake_until)) >= 0;   // Ф-046: wrap-safe дедлайн
+          // blackout: сон при «Ночном режиме» или выключенном режиме работы
+          // устройства (switch_power_music OFF) — подсветка гаснет полностью,
+          // тап/событие будят на «Яркость». Иначе в сне — «Яркость ожидания».
+          const bool blackout = standby && (night_on || !id(bs_ha_power_music).state);
           if (standby) {
-            // blackout: «Ночной режим» или выключенный режим работы устройства
-            // (switch_power_music OFF) — подсветка выключается полностью; тап/событие
-            // будят на «Яркость». Иначе в сне — «Яркость ожидания».
-            const bool blackout = night_on || !id(bs_ha_power_music).state;
             desired = blackout ? 0.0f
                                : bri_pct(id(set_standby_brightness).state) / 100.0f;
           }
           id(standby_active) = standby;
+
+          // lvgl.pause в blackout: экран погашен, рендер и таймеры LVGL не крутятся.
+          // Возобновление — в wake_screen_touch/wake_screen и здесь при выходе из blackout.
+          if (id(lvgl_ui).is_paused() != blackout) {
+            if (id(set_verbose_log).state) ESP_LOGW("modes", "lvgl %s (standby=%d)", blackout ? "pause" : "resume", (int) standby);
+            id(lvgl_ui).set_paused(blackout, false);
+          }
 
           static float applied = -1.0f;
           if (fabsf(desired - applied) > 0.001f) {

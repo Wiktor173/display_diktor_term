@@ -1,82 +1,18 @@
 # =============================================================================
 # Панель администратора — прошивка панели оповещений календарей Home Assistant
-# Плата: Guition JC8012P4A1C (ESP32-P4, дисплей 800x1280, тач GSL3670, ES8311)
-# Прошивка: ESPHome 2026.12.2 / ESP-IDF 6.1.1 (зафиксирован)
+# Точка входа для ESP32-P4 pre-rev.300 (esp32-p4).
+# Общая конфигурация — package.yaml; аппаратная часть — device/board.yaml.
 # Все секреты — только в secrets.yaml через !secret, файл в .gitignore.
 # =============================================================================
 
 substitutions:
+  board: esp32-p4
   name: panel-admin
   friendly_name: Панель администратора
-  # 2.0.0 — переименование проекта: TERM.P4Panel / panel-admin / panel_admin_*
-  version: "2.2.21"          # 2.2.21 — Ф-053: модальное окно головы очереди диктора (p 0/1/2/3, «Ожидание» / «Играет + №», кнопка «Ок»)
-  timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
-  ha_url: "http://192.168.3.58:8123"   # базовый адрес HA для файлов /local/ (прослушивание, Ф-019)
-
-  # --- Геометрия интерфейса (портрет 800x1280) ------------------------------
-  # Единый источник координат: при правке макета меняем значения здесь.
-  screen_w: "800"            # ширина логического экрана (lvgl.rotation 0/180)
-  screen_h: "1280"           # высота логического экрана
-  tab_h: "76"                # высота нижней полосы вкладок
-  content_h: "1204"          # зона контента: screen_h − tab_h
-  pad: "16"                  # поля по краям экрана
-  col_w: "768"               # ширина контента: screen_w − 2×pad
-
-  # --- Очередь воспроизведения диктора (Ф-033) -------------------------------
-  # Окно «Очередь сообщений» на «Главной» — выше списка событий; при показе
-  # список сдвигается вниз (air_list_*_q), при скрытии — исходная геометрия.
-  # Очередь и плеер живут в HA (includes/display/dictor_play_panel.yaml).
-  air_queue_y: "500"         # верх окна очереди (карточка события заканчивается на 484)
-  air_queue_h: "320"         # шапка 40 + 5 строк × 56
-  air_queue_row_h: "56"      # шаг строк очереди
-  air_list_y_q: "836"        # список событий при показанном окне: air_queue_y + air_queue_h + 16
-  air_list_h_q: "344"        # высота списка: до низа контента (1180)
-  air_empty_y_q: "978"       # «Событий нет» — центр сдвинутого списка
-  air_list_y: "512"          # Ф-046: исходная геометрия списка (ui/main.yaml), без дублей магических чисел
-  air_list_h: "668"
-  air_empty_y: "816"
-
-  # Сущности Home Assistant, из которых панель читает данные списков
-  home_events_entity: sensor.panel_admin_home_events
-  mic_events_entity: sensor.panel_admin_microphone_events
-  dictor_events_entity: sensor.panel_admin_dictor_schedule
-
-# -----------------------------------------------------------------------------
-# Аппаратная конфигурация платы вынесена в отдельный файл.
-
-wifi:                        # креды из secrets.yaml; fast_connect — не ждать скана после ребута
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
-  fast_connect: true
-  power_save_mode: none
-  reboot_timeout: 15min      # тихий ребут при потере Wi-Fi
-  ap:                        # резервная точка доступа, если Wi-Fi недоступен
-    ssid: "p4-admin"
-    password: !secret wifi_password
-    ap_timeout: 90s
-    ap_mode: FALLBACK
-
-captive_portal:              # ввод новых Wi-Fi-кредов через резервную точку доступа
+  version: "2.2.22"
+  ha_url: "http://192.168.3.58:8123"
+  ap_ssid: "p4-admin"
+  reboot_timeout: "15min"
 
 packages:
   base: !include package.yaml
-
-# -----------------------------------------------------------------------------
-# Ф-017: компонент panel_dma — аппаратный авто-reload DMA панели MIPI-DSI.
-# Штатный драйвер ESP-IDF перезапускает кадр из прерывания «конец кадра»
-# (окно ~0,6 мс): при задержке прерывания панель недосылает кадр и экран
-# кратковременно вспыхивает одним цветом. Компонент один раз переводит канал
-# DW-GDMA в режим auto-reload — кадр повторяется без прерываний между кадрами.
-# Подробно: components/panel_dma/SOLUTION.md.
-external_components:
-  - source:
-      type: local
-      path: components
-    components: [panel_dma]
-
-panel_dma:
-
-interval:
-  - interval: 50ms           # tick() применяет фикс один раз, когда панель и DMA-канал созданы
-    then:
-      - lambda: 'panel_dma::tick();'

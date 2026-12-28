@@ -65,7 +65,7 @@ debug:                       # причина сброса в HA и на «Ди�
 api:                         # API с шифрованием (ключ в secrets.yaml)
   encryption:
     key: !secret api_encryption_key
-  reboot_timeout: 15min        # тихий ребут при потере связи с HA
+  reboot_timeout: ${reboot_timeout}   # тихий ребут при потере связи с HA
   max_connections: 5           # ограничение одновременных клиентов API
   actions:                   # действия, которые HA вызывает как esphome.panel_admin_*
     # В HA имя сервиса = esphome.<имя_устройства>_<action>, поэтому action

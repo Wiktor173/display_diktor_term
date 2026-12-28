@@ -1,4 +1,6 @@
-# Время: синхронизация с Home Assistant (+ запись в RTC)
+# Время: приоритет источников HA → SNTP → RTC (+ запись в RTC).
+# RTC читается на старте (device/device.yaml on_boot), поэтому время верное
+# сразу после загрузки; при недоступном HA сеть добирает SNTP.
 
 time:
   - platform: homeassistant   # источник 1 — время из Home Assistant
@@ -6,6 +8,18 @@ time:
     timezone: ${timezone}
     on_time_sync:             # HA отдало время — сразу копируем его в RTC,
                               # чтобы после перезагрузки без HA время было верным
+      then:
+        - rx8025t.write_time:
+            id: rtc_chip
+
+  - platform: sntp            # источник 2 (резерв) — SNTP, если HA недоступна, но есть интернет
+    id: sntp_time
+    timezone: ${timezone}
+    servers:
+      - 0.pool.ntp.org
+      - 1.pool.ntp.org
+      - 2.pool.ntp.org
+    on_time_sync:             # синхронизация SNTP также обновляет RTC
       then:
         - rx8025t.write_time:
             id: rtc_chip

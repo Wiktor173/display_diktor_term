@@ -1,7 +1,9 @@
-# Плата Guition JC8012P4A1C: ESP32-P4, PSRAM, ESP32-C6, дисплей, тач, аудио, RTC, АКБ
+# Плата Guition JC8012P4A1C: ESP32-P4, PSRAM, ESP32-C6, дисплей, тач, аудио, RTC, АКБ.
+# Единый аппаратный слой для двух ревизий: board задаётся в entry-файле
+# (panel-admin.yaml -> esp32-p4, panel-admin_r3.yaml -> esp32-p4_r3).
 
 esp32:
-  board: esp32-p4
+  board: ${board}            # esp32-p4 (rev 1.3 / ES pre-rev.300) или esp32-p4_r3 (rev 3.2)
   variant: ESP32P4
   flash_size: 16MB
   cpu_frequency: 360MHz      # максимум P4: LVGL с большой площадью перерисовки
@@ -20,10 +22,19 @@ esp32:
       flash_chip: generic
     sdkconfig_options:
       CONFIG_LV_DRAW_SW_ASM_RISCV_V: "y"   # SIMD-блендинг LVGL (RVV)
+      # Как в референсном проекте для P4+C6: буферы и задачи esp-hosted в PSRAM.
+      CONFIG_ESP_HOSTED_USE_MEMPOOL: "n"
+      CONFIG_ESP_HOSTED_DFLT_TASK_FROM_SPIRAM: "y"
+      CONFIG_ESP_HOSTED_MEMPOOL_PREFER_SPIRAM: "y"
+      CONFIG_FREERTOS_THREAD_LOCAL_STORAGE_POINTERS: "1"
 
 psram:                       # 32 МБ hex-PSRAM
   mode: hex
   speed: 200MHZ              # как у Tessera: буфер LVGL и blit'ы вдвое быстрее
+
+esp_ldo:                     # Питание сопроцессора ESP32-C6 и MIPI D-PHY дисплея
+  - channel: 3
+    voltage: 2.5V
 
 esp32_hosted:                # Wi-Fi/Bluetooth-сопроцессор ESP32-C6 (SDIO)
   variant: ESP32C6           # (active_high удалён: deprecated в ESPHome 2026.11, игнорируется)
@@ -37,10 +48,6 @@ esp32_hosted:                # Wi-Fi/Bluetooth-сопроцессор ESP32-C6 (
   bus_width: 4
   sdio_frequency: 40MHz
 
-esp_ldo:                     # Питание сопроцессора ESP32-C6
-  - channel: 3
-    voltage: 2.5V
-
 update:                      # Прошивка C6: 2.x несовместима с esp_hosted 3.x хоста,
   - platform: esp32_hosted   # иначе Wi-Fi не поднимается («major version mismatch»)
     id: c6_firmware
@@ -50,6 +57,7 @@ update:                      # Прошивка C6: 2.x несовместима
     sha256: 4ac31b47eb3bf7e239e657173dcb317433a2cc7799a4ec518aeda9856d06d614
     on_update_available:     # обновляем сразу при расхождении версий (обновление идёт по SDIO)
       then:
+        - delay: 3s          # пауза для стабилизации питания перед прошивкой C6
         - update.perform: c6_firmware
 
 # -----------------------------------------------------------------------------
@@ -64,8 +72,8 @@ i2c:                         # шина RTC/тача/кодека; scan выкл
 display:
   - platform: mipi_dsi
     id: tft
-    model: JC8012P4A1-V2     # SKU 10153002-V2 (запасной вариант: JC8012P4A1)
-    update_interval: never   # Ф-017: без периодического update() (clear+флаш раз в 60 с не нужен — экран ведёт LVGL)
+    model: ${display_model}  # по умолчанию JC8012P4A1-V2 (SKU 10153002-V2)
+    update_interval: never   # Ф-017: без периодического update() (экран ведёт LVGL)
     auto_clear_enabled: false
 
 output:
@@ -82,16 +90,29 @@ light:
     id: panel_backlight
     name: "Backlight"
     output: backlight_out
-    restore_mode: RESTORE_DEFAULT_ON
+    restore_mode: ${backlight_restore}
     gamma_correct: 2.8             # плавная кривая яркости
     default_transition_length: 150ms  # короткие переходы вместо 1 с по умолчанию
 
 touchscreen:
   - platform: gsl3670
     id: tft_touch
-    model: GUITION-JC8012P4A1   # при старте драйвер сам сбрасывает и перезаливает прошивку тача
-    # transform не задаётся: ориентация интерфейса — только lvgl.rotation
-    on_touch:                   # мгновенное пробуждение подсветки по тапу (logic/modes.yaml)
+    model: CUSTOM
+    transform:
+      swap_xy: true
+      mirror_x: true
+      mirror_y: false
+    calibration:
+      x_min: 20
+      x_max: 880
+      y_min: 20
+      y_max: 1648
+    reset_pin: 22
+    firmware:
+      url: https://github.com/esphome-libs/gsl3670-firmware/releases/download/v1.0.0/seeed-d1001-fw.bin
+      sha256: 2e50501ad83656fb6fa3d92591f9f31add4d442c8e8a79f29f5c4d335bd127a4
+    update_interval: 50ms   # опрос без interrupt_pin: не зависит от залипшей линии INT
+    on_touch:               # мгновенное пробуждение подсветки по тапу (logic/modes.yaml)
       then:
         - script.execute: wake_screen_touch
 
@@ -136,7 +157,7 @@ sensor:
   - platform: adc
     name: "Battery Voltage"
     id: batt_v
-    internal: true            # Ф-046: панель питается от 5 В USB — в HA не публикуем (было internal: false при том же комментарии)
+    internal: true            # Ф-046: панель питается от 5 В USB — в HA не публикуем
     pin: GPIO52
     attenuation: 12dB
     update_interval: 30s
@@ -153,4 +174,3 @@ sensor:
       if (v < 3.0f) return {0.0f};
       if (v > 4.2f) return {100.0f};
       return {(v - 3.0f) / 1.2f * 100.0f};
-

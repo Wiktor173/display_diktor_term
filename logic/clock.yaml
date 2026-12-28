@@ -9,6 +9,7 @@ interval:
           ESPTime now;
           bool valid = false;
           if (id(ha_time).now().is_valid()) { now = id(ha_time).now(); valid = true; }
+          else if (id(sntp_time).now().is_valid()) { now = id(sntp_time).now(); valid = true; }
           else if (id(rtc_chip).now().is_valid()) { now = id(rtc_chip).now(); valid = true; }
           if (!valid) return;
           static const char *DAYS[] = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};
