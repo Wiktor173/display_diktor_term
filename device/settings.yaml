@@ -27,6 +27,19 @@ number:
     initial_value: 100
     restore_value: true
     optimistic: true
+  # Ф-056: логический номер панели (1–99) — в NVS, передаётся полем panel
+  # в событиях HA для маршрутизации ответов/команд; в коде прошивки номер не зашит.
+  - platform: template
+    id: set_panel_no
+    name: "Panel No"
+    entity_category: config
+    icon: "mdi:identifier"
+    min_value: 1
+    max_value: 99
+    step: 1
+    initial_value: 1
+    restore_value: true
+    optimistic: true
   # Громкости и яркости меняются ступенчато кнопками «− / +»;
   # template number сохраняет состояние в NVS и остаётся доступен в HA.
   - platform: template

@@ -63,6 +63,16 @@ sensor:
     lambda: "return {(float) heap_caps_get_free_size(MALLOC_CAP_SPIRAM)};"
 
 text_sensor:
+  - platform: template
+    name: "Screen Mode"
+    id: screen_mode
+    icon: "mdi:monitor-shimmer"
+    update_interval: never
+  - platform: template
+    name: "Work Mode"
+    id: work_mode
+    icon: "mdi:briefcase-check-outline"
+    update_interval: never
   - platform: wifi_info
     ip_address:
       name: "IP Address"
@@ -97,16 +107,6 @@ text_sensor:
         - script.execute:
             id: update_event_list
             list_id: 0
-            payload: !lambda "return x;"
-  - platform: homeassistant
-    id: home_banner_attr
-    entity_id: ${home_events_entity}
-    attribute: banner
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_home_banner
             payload: !lambda "return x;"
   - platform: homeassistant
     id: mic_events_attr

@@ -37,10 +37,13 @@ interval:
                 static char t_reset[96] = "", t_ip[96] = "", t_ssid[96] = "",
                             t_bssid[96] = "", t_mac[96] = "", t_up[96] = "",
                             t_temp[96] = "", t_batt[96] = "", t_status[96] = "",
-                            t_esph[96] = "", t_c6[96] = "";
+                            t_esph[96] = "", t_c6[96] = "", t_panel[48] = "";
                 char buf[112];
                 snprintf(buf, sizeof(buf), "Причина сброса: %s", id(ti_reset).state.c_str());
                 if (strcmp(buf, t_reset) != 0) { strlcpy(t_reset, buf, sizeof(t_reset)); lv_label_set_text(id(lbl_diag_reset), buf); }
+                if (isnan(id(set_panel_no).state)) snprintf(buf, sizeof(buf), "Номер панели: --");
+                else snprintf(buf, sizeof(buf), "Номер панели: %d", (int) id(set_panel_no).state);
+                if (strcmp(buf, t_panel) != 0) { strlcpy(t_panel, buf, sizeof(t_panel)); lv_label_set_text(id(lbl_diag_panel_no), buf); }
                 snprintf(buf, sizeof(buf), "IP: %s", id(ti_ip).state.c_str());
                 if (strcmp(buf, t_ip) != 0) { strlcpy(t_ip, buf, sizeof(t_ip)); lv_label_set_text(id(lbl_diag_ip), buf); }
                 snprintf(buf, sizeof(buf), "SSID: %s", id(ti_ssid).state.c_str());

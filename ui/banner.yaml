@@ -255,6 +255,7 @@ script:
       - homeassistant.event:    # событие для автоматизаций HA
           event: esphome.panel_admin_banner
           data:
+            panel: !lambda 'return std::to_string((int) id(set_panel_no).state);'
             message: !lambda 'return message;'
       - if:
           condition:
@@ -590,6 +591,7 @@ script:
               - homeassistant.event:
                   event: esphome.panel_admin_delete_dictor_event
                   data:
+                    panel: !lambda 'return std::to_string((int) id(set_panel_no).state);'
                     uid: !lambda 'return id(selected_dictor_uid);'
                     recurrence_id: !lambda 'return id(selected_dictor_recurrence_id);'
                     summary: !lambda 'return id(selected_dictor_summary);'
@@ -612,6 +614,7 @@ script:
               - homeassistant.event:
                   event: esphome.panel_admin_move_dictor_event
                   data:
+                    panel: !lambda 'return std::to_string((int) id(set_panel_no).state);'
                     uid: !lambda 'return id(selected_dictor_uid);'
                     recurrence_id: !lambda 'return id(selected_dictor_recurrence_id);'
                     summary: !lambda 'return id(selected_dictor_summary);'

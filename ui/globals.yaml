@@ -90,10 +90,15 @@ globals:
     type: uint32_t
     initial_value: '0'
     restore_value: no
-  # Сырой JSON баннера ближайшего события (парсится по тапу)
-  - id: home_banner_json
-    type: std::string
-    initial_value: '""'
+  # Ф-056: индексы ближайших событий в LIST_HOME (микрофон/диктор) для двух
+  # баннеров «Главной»; -1 — события нет
+  - id: home_mic_row
+    type: int
+    initial_value: '-1'
+    restore_value: no
+  - id: home_dictor_row
+    type: int
+    initial_value: '-1'
     restore_value: no
   # Момент последней прокрутки списка — тапы сразу после неё игнорируются
   - id: last_scroll_end

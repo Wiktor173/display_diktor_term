@@ -99,7 +99,7 @@ lvgl:
               x: 16
               y: 404
               width: ${col_w}
-              height: 488
+              height: 528
               styles: style_block
               pad_all: 0
               clickable: false
@@ -124,9 +124,20 @@ lvgl:
               long_mode: dot
               text: "Причина сброса: --"
           - label:
-              id: lbl_diag_version
+              id: lbl_diag_panel_no
               x: 32
               y: 532
+              width: 736
+              height: 48
+              text_font: font_32
+              styles: style_text
+              text_align: left
+              long_mode: dot
+              text: "Номер панели: --"
+          - label:
+              id: lbl_diag_version
+              x: 32
+              y: 588
               width: 736
               height: 48
               text_font: font_32
@@ -137,7 +148,7 @@ lvgl:
           - label:
               id: lbl_diag_uptime
               x: 32
-              y: 588
+              y: 644
               width: 736
               height: 48
               text_font: font_32
@@ -148,7 +159,7 @@ lvgl:
           - label:
               id: lbl_diag_temp
               x: 32
-              y: 644
+              y: 700
               width: 736
               height: 48
               text_font: font_32
@@ -159,7 +170,7 @@ lvgl:
           - label:
               id: lbl_diag_batt
               x: 32
-              y: 700
+              y: 756
               width: 736
               height: 48
               text_font: font_32
@@ -170,7 +181,7 @@ lvgl:
           - label:
               id: lbl_diag_esphome
               x: 32
-              y: 756
+              y: 812
               width: 736
               height: 48
               text_font: font_32
@@ -181,7 +192,7 @@ lvgl:
           - label:
               id: lbl_diag_c6
               x: 32
-              y: 812
+              y: 868
               width: 736
               height: 48
               text_font: font_32
@@ -193,7 +204,7 @@ lvgl:
           # ------------------------ Карточка «Отладка» ------------------------
           - obj:
               x: 16
-              y: 904
+              y: 948
               width: ${col_w}
               height: 280
               styles: style_block
@@ -201,7 +212,7 @@ lvgl:
               clickable: false
           - label:
               x: 32
-              y: 920
+              y: 964
               width: 736
               height: 44
               text_font: font_32
@@ -211,7 +222,7 @@ lvgl:
           - label:
               id: lbl_diag_debug
               x: 32
-              y: 976
+              y: 1020
               width: 560
               height: 48
               text_font: font_32
@@ -221,7 +232,7 @@ lvgl:
           - switch:
               id: sw_diag_debug
               x: 664
-              y: 980
+              y: 1024
               width: 100
               height: 42
               styles: style_sw_off
@@ -232,7 +243,7 @@ lvgl:
           - label:
               id: lbl_diag_verbose
               x: 32
-              y: 1036
+              y: 1080
               width: 560
               height: 48
               text_font: font_32
@@ -242,7 +253,7 @@ lvgl:
           - switch:
               id: sw_verbose_log
               x: 664
-              y: 1040
+              y: 1084
               width: 100
               height: 42
               styles: style_sw_off
@@ -253,7 +264,7 @@ lvgl:
           - button:
               id: btn_restart_request
               x: 32
-              y: 1096
+              y: 1140
               width: 736
               height: 56
               styles: style_surface

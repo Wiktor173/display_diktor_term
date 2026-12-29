@@ -295,6 +295,22 @@ interval:
           }
           id(standby_active) = standby;
 
+          // Ф-056: индикаторы только для HA (без виджетов на панели)
+          static std::string screen_mode_prev;
+          const char *screen_mode_txt = !standby ? "Работа"
+                                  : blackout ? "Blackout" : "Ожидание";
+          if (screen_mode_prev != screen_mode_txt) {
+            screen_mode_prev = screen_mode_txt;
+            id(screen_mode).publish_state(screen_mode_txt);
+          }
+          static std::string work_mode_prev;
+          const char *work_mode_txt = id(bs_ha_power_music).state ? "Работа"
+                                : id(bs_ha_debug).state ? "Отладка" : "Выключено";
+          if (work_mode_prev != work_mode_txt) {
+            work_mode_prev = work_mode_txt;
+            id(work_mode).publish_state(work_mode_txt);
+          }
+
           // lvgl.pause в blackout: экран погашен, рендер и таймеры LVGL не крутятся.
           // Возобновление — в wake_screen_touch/wake_screen и здесь при выходе из blackout.
           if (id(lvgl_ui).is_paused() != blackout) {

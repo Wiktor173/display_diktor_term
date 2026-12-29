@@ -83,35 +83,13 @@ lvgl:
               text_align: left
               long_mode: wrap
               text: "--:--"
+          # ---- Три горизонтальных блока «ближайшее» (Ф-056): слева микрофон,
+          #      середина пустая, справа диктор; тап — описание события ----
           - obj:
-              id: home_countdown_chip
-              x: 440
-              y: 124
-              width: 336
-              height: 80
-              radius: 20
-              styles: style_block
-              pad_all: 0
-              scrollable: false
-              clickable: false
-              hidden: true        # включается clock.yaml при непустом отсчёте
-              widgets:
-                - label:
-                    id: lbl_home_countdown
-                    align: LV_ALIGN_CENTER
-                    width: 312
-                    text_font: font_32
-                    styles: style_accent
-                    text_align: center
-                    long_mode: dot
-                    text: ""
-
-          # ---- Карточка ближайшего события (тап — описание) ----
-          - obj:
-              id: home_banner
+              id: home_mic_card
               x: 16
               y: 248
-              width: ${col_w}
+              width: 248
               height: 236
               styles: style_card
               pad_all: 0
@@ -121,30 +99,76 @@ lvgl:
                 styles: [style_pressed]
               widgets:
                 - label:
-                    id: lbl_home_banner_title
-                    x: 24
+                    x: 12
                     y: 16
-                    width: 720
-                    height: 60
-                    text_font: font_44
-                    styles: style_accent
-                    text_align: left
-                    long_mode: dot
-                    text: "Нет событий"
-                - label:
-                    id: lbl_home_banner_body
-                    x: 24
-                    y: 88
-                    width: 720
-                    height: 132
+                    width: 224
+                    height: 44
                     text_font: font_32
+                    styles: style_accent
+                    text_align: center
+                    long_mode: dot
+                    text: "Микрофон"
+                - label:
+                    id: lbl_home_mic_time
+                    x: 12
+                    y: 92
+                    width: 224
+                    height: 96
+                    text_font: font_44
                     styles: style_text
-                    text_align: left
-                    long_mode: wrap
-                    text: ""
+                    text_align: center
+                    long_mode: dot
+                    text: "—"
               on_click:
                 then:
-                  - script.execute: home_banner_tap
+                  - script.execute: home_mic_tap
+          - obj:
+              id: home_mid_card
+              x: 276
+              y: 248
+              width: 248
+              height: 236
+              styles: style_card
+              pad_all: 0
+              scrollable: false
+              clickable: false
+          - obj:
+              id: home_dictor_card
+              x: 536
+              y: 248
+              width: 248
+              height: 236
+              styles: style_card
+              pad_all: 0
+              scrollable: false
+              clickable: true
+              pressed:
+                styles: [style_pressed]
+              widgets:
+                - label:
+                    x: 12
+                    y: 16
+                    width: 224
+                    height: 44
+                    text_font: font_32
+                    styles: style_accent
+                    text_align: center
+                    long_mode: dot
+                    text: "Диктор"
+                - label:
+                    id: lbl_home_dictor_time
+                    x: 12
+                    y: 92
+                    width: 224
+                    height: 96
+                    text_font: font_44
+                    styles: style_text
+                    text_align: center
+                    long_mode: dot
+                    text: "—"
+              on_click:
+                then:
+                  - script.execute: home_dictor_tap
 
           # ---- Окно «Очередь сообщений» (Ф-031): кликабельный список summary,
           #      тап — описание и кнопки «ОК»/«УДАЛИТЬ»; видно при непустой очереди

@@ -83,6 +83,7 @@ script:
       - homeassistant.event:
           event: esphome.panel_admin_refresh_lists
           data:
+            panel: !lambda 'return std::to_string((int) id(set_panel_no).state);'
             source: !lambda 'return source;'
 
   - id: show_tab_settings
