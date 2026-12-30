@@ -1,0 +1,345 @@
+// Host-тесты чистой логики событий (Ф-058, этап 2 плана).
+// Компилируются на ПК (см. run_tests.py), прошивка/панель не нужны.
+// Проверяют: разбор ISO/времени, валидацию потока (v1/дубли/битые st),
+// фильтр List Actual, ближайшие события, предсигналы, старт, баннер, дедуп/prune.
+
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "event_core.h"
+#include "event_scheduler.h"
+
+using panel_ui::Event;
+
+static int g_ok = 0;
+static int g_fail = 0;
+
+#define CHECK(cond)                                                              \
+  do {                                                                           \
+    if (cond) {                                                                  \
+      g_ok++;                                                                    \
+    } else {                                                                     \
+      g_fail++;                                                                  \
+      std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);                \
+    }                                                                            \
+  } while (0)
+
+static long T(int h, int m, int s = 0) {
+  return panel_ui::local_wall_ts(2026, 12, 30, h, m, s);
+}
+
+static void reset_all() {
+  panel_ui::g_events.clear();
+  panel_ui::g_last_payload.clear();
+  panel_ui::g_now = 0;
+  panel_ui::g_actual_s = 300;
+  panel_ui::stream_reset(1);
+  panel_ui::g_payload_bytes = 0;
+  panel_ui::g_payload_max = 0;
+  event_sched::g_fired_soon.clear();
+  event_sched::g_fired_main.clear();
+  event_sched::g_fired_banner.clear();
+}
+
+static bool add(const std::string &src, const std::string &uid, const std::string &summary,
+                const std::string &start, const std::string &rec = "") {
+  return panel_ui::model_add_checked(src, uid, rec, summary, start);
+}
+
+static void test_iso() {
+  reset_all();
+  CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00:00+03:00") == T(10, 0));
+  CHECK(panel_ui::iso_wall_ts("2026-12-30 10:00:00") == T(10, 0));
+  CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00") == T(10, 0));
+  CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00:30+03:00") == T(10, 0, 30));
+  CHECK(panel_ui::iso_wall_ts("2026-12-30") == panel_ui::local_wall_ts(2026, 12, 30, 0, 0, 0));
+  CHECK(panel_ui::iso_wall_ts("bad-date") == 0);
+  CHECK(panel_ui::iso_wall_ts("") == 0);
+
+  CHECK(panel_ui::time_from_iso("2026-12-30T10:05:00+03:00") == "10:05");
+  CHECK(panel_ui::time_from_iso("2026-12-30 10:05:00") == "10:05");
+  CHECK(panel_ui::time_from_iso("2026-12-30T10:05") == "10:05");
+  CHECK(panel_ui::time_from_iso("2026-12-30") == "Весь день");
+
+  // Переход через сутки: 23:59:30 -> 00:00:00 = 30 с.
+  const long a = panel_ui::local_wall_ts(2026, 12, 30, 23, 59, 30);
+  const long b = panel_ui::local_wall_ts(2026, 12, 31, 0, 0, 0);
+  CHECK(b - a == 30);
+}
+
+static void test_text() {
+  CHECK(panel_ui::clean_text("a\\nb<br>c\r\n d") == "a b c d");
+  CHECK(panel_ui::clean_text("  a   b  ") == "a b");
+  CHECK(panel_ui::is_url("http://x.y") == true);
+  CHECK(panel_ui::is_url("https://x.y") == true);
+  CHECK(panel_ui::is_url("/local/x.mp3") == false);
+}
+
+static void test_validation() {
+  reset_all();
+  CHECK(panel_ui::normalize_stream_version(0) == 1);
+  CHECK(panel_ui::normalize_stream_version(1) == 1);
+  CHECK(panel_ui::normalize_stream_version(2) == 2);
+  CHECK(panel_ui::stream_version_supported(1) == true);
+  CHECK(panel_ui::stream_version_supported(2) == false);
+
+  CHECK(add("m", "u1", "E1", "2026-12-30T10:00:00+03:00") == true);
+  CHECK(add("m", "u1", "E1", "2026-12-30T10:00:00+03:00") == false);  // дубль
+  CHECK(add("m", "u1", "E1", "2026-12-30T10:00:00+03:00", "r1") == true);  // другой recurrence
+  CHECK(add("x", "u2", "E2", "2026-12-30T10:05:00+03:00") == false);  // плохой src
+  CHECK(add("m", "u3", "", "2026-12-30T10:06:00+03:00") == false);    // пустое summary
+  CHECK(add("m", "u4", "E4", "") == false);                           // пустое st
+  CHECK(add("m", "u5", "E5", "not-a-date") == false);                 // битое st
+  CHECK(add("d", "u6", "D1", "2026-12-30") == true);                  // весь день
+  CHECK(panel_ui::g_stream.accepted == 3);
+  CHECK(panel_ui::g_stream.duplicates == 1);
+  CHECK(panel_ui::g_stream.skipped == 4);
+  CHECK(panel_ui::g_events.size() == 3);
+
+  // Дубль по ключу без uid (src|st|summary)
+  reset_all();
+  CHECK(add("m", "", "Same", "2026-12-30T11:00:00+03:00") == true);
+  CHECK(add("m", "", "Same", "2026-12-30T11:00:00+03:00") == false);
+  CHECK(add("m", "", "Other", "2026-12-30T11:00:00+03:00") == true);
+  CHECK(panel_ui::g_stream.accepted == 2);
+  CHECK(panel_ui::g_stream.duplicates == 1);
+
+  panel_ui::stream_note_payload(5030);
+  CHECK(panel_ui::g_payload_bytes == 5030);
+  CHECK(panel_ui::g_payload_max == 5030);
+  panel_ui::stream_note_payload(100);
+  CHECK(panel_ui::g_payload_max == 5030);
+}
+
+static void test_sort_and_nearest() {
+  reset_all();
+  add("d", "d1", "D 12:00", "2026-12-30T12:00:00+03:00");
+  add("m", "m1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  add("d", "d0", "D 10:05", "2026-12-30T10:05:00+03:00");
+  panel_ui::model_sort();
+  CHECK(panel_ui::g_events.size() == 3);
+  CHECK(panel_ui::g_events[0].summary == "M 10:00");
+  CHECK(panel_ui::g_events[1].summary == "D 10:05");
+  CHECK(panel_ui::g_events[2].summary == "D 12:00");
+
+  // Строго позже now: в 10:00:00 событие 10:00 уже не «ближайшее».
+  CHECK(panel_ui::nearest_index("m", T(9, 59, 59)) == 0);
+  CHECK(panel_ui::nearest_index("m", T(10, 0)) == -1);
+  CHECK(panel_ui::nearest_index("d", T(10, 0)) == 1);
+  CHECK(panel_ui::nearest_index("d", T(10, 5)) == 2);
+  CHECK(panel_ui::nearest_index("d", T(12, 0)) == -1);
+  CHECK(panel_ui::nearest_index("m", 0) == 0);
+  CHECK(panel_ui::event_at(-1) == nullptr);
+  CHECK(panel_ui::event_at(3) == nullptr);
+}
+
+static void test_filters_list_actual() {
+  reset_all();
+  add("m", "m1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  add("d", "d1", "D 10:05", "2026-12-30T10:05:00+03:00");
+  add("m", "m2", "M 12:00", "2026-12-30T12:00:00+03:00");
+  add("d", "d2", "D 15:00", "2026-12-30T15:00:00+03:00");
+  panel_ui::model_sort();
+
+  // actual=300: в 10:00 всё видно (10:00 ещё в периоде 300 с)
+  auto home = panel_ui::filter_events(panel_ui::LIST_HOME, T(10, 0), 300);
+  auto mic = panel_ui::filter_events(panel_ui::LIST_MIC, T(10, 0), 300);
+  auto dict = panel_ui::filter_events(panel_ui::LIST_DICTOR, T(10, 0), 300);
+  CHECK(home.size() == 4);
+  CHECK(mic.size() == 2);
+  CHECK(dict.size() == 2);
+
+  // граница: 10:04:59 — ещё видно, 10:05:00 — уже нет (now >= start + 300)
+  CHECK(panel_ui::filter_events(panel_ui::LIST_MIC, T(10, 4, 59), 300).size() == 2);
+  CHECK(panel_ui::filter_events(panel_ui::LIST_MIC, T(10, 5, 0), 300).size() == 1);
+  CHECK(panel_ui::filter_events(panel_ui::LIST_HOME, T(10, 5, 0), 300).size() == 3);
+
+  // actual=0: только будущие (строго start > now)
+  CHECK(panel_ui::filter_events(panel_ui::LIST_HOME, T(9, 59, 59), 0).size() == 4);
+  CHECK(panel_ui::filter_events(panel_ui::LIST_HOME, T(10, 0), 0).size() == 3);
+
+  // actual=900: 10:00 видно до 10:15:00 не включая
+  CHECK(panel_ui::filter_events(panel_ui::LIST_MIC, T(10, 14, 59), 900).size() == 2);
+  CHECK(panel_ui::filter_events(panel_ui::LIST_MIC, T(10, 15, 0), 900).size() == 1);
+
+  // до валидного времени (now=0) фильтр по времени не применяется
+  CHECK(panel_ui::filter_events(panel_ui::LIST_HOME, 0, 0).size() == 4);
+
+  // порядок — по началу
+  CHECK(home.size() == 4 && panel_ui::event_at(home[0])->summary == "M 10:00");
+  CHECK(home.size() == 4 && panel_ui::event_at(home[3])->summary == "D 15:00");
+}
+
+static void test_banner_text() {
+  reset_all();
+  auto empty = panel_ui::build_banner_text({});
+  CHECK(empty.title == "Начало мероприятия");
+  CHECK(empty.message == "Начало события");
+
+  add("m", "m1", "Микрофон 10:00", "2026-12-30T10:00:00+03:00");
+  add("m", "m2", "Перенос 10:05", "2026-12-30T10:05:00+03:00");
+  add("m", "m3", "Событие", "2026-12-30T10:06:00+03:00");
+  auto txt = panel_ui::build_banner_text(panel_ui::g_events);
+  CHECK(txt.title == "Микрофон 10:00, Перенос 10:05, Событие");
+  CHECK(txt.message == "Микрофон 10:00\n\nПеренос 10:05\n\nМикрофон: Событие");
+}
+
+static void test_scheduler_soon() {
+  reset_all();
+  CHECK(event_sched::lead_seconds("0,5 минуты") == 30);
+  CHECK(event_sched::lead_seconds("1,5 минуты") == 90);
+  CHECK(event_sched::lead_seconds("2,5 минуты") == 150);
+  CHECK(event_sched::lead_seconds("5,5 минут") == 330);
+  CHECK(event_sched::lead_seconds("неизвестно") == 30);
+
+  add("m", "u1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  const long due = T(9, 58, 30);  // lead 90 c
+  CHECK(event_sched::take_due_soon(due - 1, "m", 90).empty());
+  // чужой источник не срабатывает
+  CHECK(event_sched::take_due_soon(due, "d", 90).empty());
+  auto r = event_sched::take_due_soon(due, "m", 90);
+  CHECK(r.size() == 1 && r[0].uid == "u1");
+  // повторно — не срабатывает (дедуп)
+  CHECK(event_sched::take_due_soon(due, "m", 90).empty());
+  CHECK(event_sched::take_due_soon(due + 5, "m", 90).empty());
+  // в момент старта предсигнал уже не играет
+  CHECK(event_sched::take_due_soon(T(10, 0), "m", 90).empty());
+
+  // окно допуска: due+10 — срабатывает, due+11 — нет
+  reset_all();
+  add("m", "u1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_soon(due + 10, "m", 90).size() == 1);
+  reset_all();
+  add("m", "u1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_soon(due + 11, "m", 90).empty());
+
+  // lead 30 c: due 09:59:30
+  reset_all();
+  add("m", "u1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_soon(T(9, 59, 29), "m", 30).empty());
+  CHECK(event_sched::take_due_soon(T(9, 59, 30), "m", 30).size() == 1);
+}
+
+static void test_scheduler_main_and_priority() {
+  reset_all();
+  add("m", "m1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  add("d", "d1", "D 10:00", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+
+  // окно: start+10 с — ещё срабатывает, start+11 — нет
+  reset_all();
+  add("m", "m1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_main(T(10, 0)).size() == 1);
+  CHECK(event_sched::take_due_main(T(10, 0)).empty());  // дедуп
+  reset_all();
+  add("m", "m1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_main(T(10, 0) + 10).size() == 1);
+  reset_all();
+  add("m", "m1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_main(T(10, 0) + 11).empty());
+  CHECK(event_sched::take_due_main(T(9, 59, 59)).empty());
+
+  // приоритет: микрофон, если включён; иначе диктор; иначе тишина
+  reset_all();
+  add("m", "m1", "M 10:00", "2026-12-30T10:00:00+03:00");
+  add("d", "d1", "D 10:00", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  auto due = event_sched::take_due_main(T(10, 0));
+  CHECK(due.size() == 2);
+  CHECK(panel_ui::choose_main_action(due, true, true) == panel_ui::MAIN_MIC);
+  CHECK(panel_ui::choose_main_action(due, false, true) == panel_ui::MAIN_DICTOR);
+  CHECK(panel_ui::choose_main_action(due, false, false) == panel_ui::MAIN_NONE);
+  CHECK(panel_ui::choose_main_action(due, true, false) == panel_ui::MAIN_MIC);
+
+  std::vector<Event> only_dictor;
+  only_dictor.push_back(panel_ui::g_events[1]);
+  CHECK(panel_ui::choose_main_action(only_dictor, true, true) == panel_ui::MAIN_DICTOR);
+  CHECK(panel_ui::choose_main_action({}, true, true) == panel_ui::MAIN_NONE);
+}
+
+static void test_scheduler_banner_and_prune() {
+  reset_all();
+  add("m", "m1", "M1", "2026-12-30T10:00:00+03:00");
+  add("d", "d1", "D1", "2026-12-30T10:00:02+03:00");
+  add("m", "m2", "M2", "2026-12-30T10:00:04+03:00");
+  add("m", "m3", "M3", "2026-12-30T10:00:07+03:00");
+  panel_ui::model_sort();
+
+  CHECK(event_sched::take_due_banner(T(9, 59, 59)).empty());
+  auto cluster = event_sched::take_due_banner(T(10, 0));
+  // окно ±5 с: M1 (0 c) и M2 (+4 c); D1 не микрофон; M3 (+7 c) ещё нет
+  CHECK(cluster.size() == 2);
+  if (cluster.size() == 2) {
+    auto txt = panel_ui::build_banner_text(cluster);
+    CHECK(txt.title == "M1, M2");
+    CHECK(txt.message == "Микрофон: M1\n\nМикрофон: M2");
+  }
+  CHECK(event_sched::take_due_banner(T(10, 0)).empty());  // дедуп
+
+  // M3 стартует в 10:00:07
+  auto cluster2 = event_sched::take_due_banner(T(10, 0, 7));
+  CHECK(cluster2.size() == 1 && cluster2[0].summary == "M3");
+  CHECK(event_sched::take_due_banner(T(10, 0, 7)).empty());
+
+  // пересборка модели (update_events: clear + add + sort + prune) не даёт
+  // повторного срабатывания для тех же событий
+  panel_ui::model_clear();
+  add("m", "m1", "M1", "2026-12-30T10:00:00+03:00");
+  add("d", "d1", "D1", "2026-12-30T10:00:02+03:00");
+  add("m", "m2", "M2", "2026-12-30T10:00:04+03:00");
+  add("m", "m3", "M3", "2026-12-30T10:00:07+03:00");
+  panel_ui::model_sort();
+  event_sched::prune(panel_ui::g_events);
+  CHECK(event_sched::take_due_banner(T(10, 0)).empty());
+  CHECK(event_sched::take_due_banner(T(10, 0, 7)).empty());
+
+  // событие исчезло из модели — ключ чистится; вернулось — может сработать снова
+  panel_ui::model_clear();
+  event_sched::prune(panel_ui::g_events);
+  add("m", "m1", "M1", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_banner(T(10, 0)).size() == 1);
+
+  // смена времени события = новый ключ → срабатывает по новому времени
+  reset_all();
+  add("m", "m1", "M1", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_banner(T(10, 0)).size() == 1);
+  panel_ui::model_clear();
+  add("m", "m1", "M1", "2026-12-30T10:10:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_banner(T(10, 10)).size() == 1);
+
+  // допуск баннера: start+10 — да, start+11 — нет
+  reset_all();
+  add("m", "m1", "M1", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_banner(T(10, 0) + 10).size() == 1);
+  reset_all();
+  add("m", "m1", "M1", "2026-12-30T10:00:00+03:00");
+  panel_ui::model_sort();
+  CHECK(event_sched::take_due_banner(T(10, 0) + 11).empty());
+}
+
+int main() {
+  test_iso();
+  test_text();
+  test_validation();
+  test_sort_and_nearest();
+  test_filters_list_actual();
+  test_banner_text();
+  test_scheduler_soon();
+  test_scheduler_main_and_priority();
+  test_scheduler_banner_and_prune();
+
+  std::printf("HOST_TESTS ok=%d fail=%d\n", g_ok, g_fail);
+  return g_fail == 0 ? 0 : 1;
+}

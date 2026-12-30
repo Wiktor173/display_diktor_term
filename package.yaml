@@ -30,10 +30,9 @@ substitutions:
   air_list_h: "668"
   air_empty_y: "816"
 
-  # Сущности Home Assistant, из которых панель читает данные списков
-  home_events_entity: sensor.panel_admin_home_events
-  mic_events_entity: sensor.panel_admin_microphone_events
-  dictor_events_entity: sensor.panel_admin_dictor_schedule
+  # Сущность Home Assistant с единым потоком событий (Ф-056): все события
+  # сегодняшнего дня 09:00–23:00, поля src,u,r,s,st,ts; одна на все панели
+  events_entity: sensor.panel_admin_events
 
 # -----------------------------------------------------------------------------
 # Сеть: креды из secrets.yaml; fast_connect — не ждать скана после ребута.

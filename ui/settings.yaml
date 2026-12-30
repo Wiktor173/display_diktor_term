@@ -1,4 +1,4 @@
-﻿# Вкладка «Настройки» (портрет 800x1280) — подвкладки «Звук», «Экран», «Диагностика».
+# Вкладка «Настройки» (портрет 800x1280) — подвкладки «Звук», «Экран», «Диагностика».
 #
 # Шапка (логотип, заголовок, часы) общая; подвкладки — сегменты 256x64;
 # содержимое — в скроллируемых контейнерах cont_set_sound / cont_set_screen / cont_diag.
@@ -134,7 +134,7 @@ lvgl:
                 - label:
                     id: lbl_screen_header
                     x: 24
-                    y: 16
+                    y: 8
                     width: 752
                     height: 48
                     text_font: font_32
@@ -144,7 +144,7 @@ lvgl:
                 # Яркость (общая для панели)
                 - label:
                     x: 24
-                    y: 88
+                    y: 64
                     width: 500
                     height: 52
                     text_font: font_32
@@ -154,7 +154,7 @@ lvgl:
                 - button:
                     id: btn_bri_minus
                     x: 540
-                    y: 88
+                    y: 64
                     width: 56
                     height: 52
                     styles: style_surface
@@ -185,7 +185,7 @@ lvgl:
                 - label:
                     id: lbl_bri_val
                     x: 610
-                    y: 88
+                    y: 64
                     width: 96
                     height: 52
                     pad_top: 6
@@ -196,7 +196,7 @@ lvgl:
                 - button:
                     id: btn_bri_plus
                     x: 720
-                    y: 88
+                    y: 64
                     width: 56
                     height: 52
                     styles: style_surface
@@ -226,7 +226,7 @@ lvgl:
                                   cycle: false
                 - label:
                     x: 24
-                    y: 164
+                    y: 132
                     width: 500
                     height: 52
                     text_font: font_32
@@ -236,7 +236,7 @@ lvgl:
                 - switch:
                     id: sw_dark
                     x: 676
-                    y: 169
+                    y: 137
                     width: 100
                     height: 42
                     styles: style_sw_off
@@ -246,7 +246,7 @@ lvgl:
                       styles: style_knob
                 - label:
                     x: 24
-                    y: 240
+                    y: 200
                     width: 500
                     height: 52
                     text_font: font_32
@@ -256,7 +256,7 @@ lvgl:
                 - switch:
                     id: sw_rotation
                     x: 676
-                    y: 245
+                    y: 205
                     width: 100
                     height: 42
                     styles: style_sw_off
@@ -265,11 +265,95 @@ lvgl:
                     knob:
                       styles: style_knob
 
+                # Ф-056: период актуальности списков событий (List Actual, сек)
+                - label:
+                    x: 24
+                    y: 268
+                    width: 500
+                    height: 52
+                    text_font: font_32
+                    styles: style_text
+                    text_align: left
+                    text: "Период списков, с"
+                - button:
+                    id: btn_list_actual_minus
+                    x: 540
+                    y: 268
+                    width: 56
+                    height: 52
+                    styles: style_surface
+                    pressed:
+                      styles: [style_pressed]
+                    pad_all: 0
+                    widgets:
+                      - label:
+                          align: LV_ALIGN_CENTER
+                          text_font: font_32
+                          styles: style_accent
+                          text_align: center
+                          text: "-"
+                    on_short_click:
+                      then:
+                        - number.decrement:
+                            id: set_list_actual
+                            cycle: false
+                    on_long_press_repeat:
+                      then:
+                        - if:
+                            condition:
+                              lambda: 'return id(set_list_actual).state > id(set_list_actual).traits.get_min_value();'
+                            then:
+                              - number.decrement:
+                                  id: set_list_actual
+                                  cycle: false
+                - label:
+                    id: lbl_list_actual_val
+                    x: 610
+                    y: 268
+                    width: 96
+                    height: 52
+                    pad_top: 6
+                    text_font: font_32
+                    styles: style_accent
+                    text_align: center
+                    text: "300"
+                - button:
+                    id: btn_list_actual_plus
+                    x: 720
+                    y: 268
+                    width: 56
+                    height: 52
+                    styles: style_surface
+                    pressed:
+                      styles: [style_pressed]
+                    pad_all: 0
+                    widgets:
+                      - label:
+                          align: LV_ALIGN_CENTER
+                          text_font: font_32
+                          styles: style_accent
+                          text_align: center
+                          text: "+"
+                    on_short_click:
+                      then:
+                        - number.increment:
+                            id: set_list_actual
+                            cycle: false
+                    on_long_press_repeat:
+                      then:
+                        - if:
+                            condition:
+                              lambda: 'return id(set_list_actual).state < id(set_list_actual).traits.get_max_value();'
+                            then:
+                              - number.increment:
+                                  id: set_list_actual
+                                  cycle: false
+
                 # Режим ожидания
                 - label:
                     id: lbl_standby_header
                     x: 24
-                    y: 332
+                    y: 344
                     width: 752
                     height: 48
                     text_font: font_32
@@ -278,7 +362,7 @@ lvgl:
                     text: "Режим ожидания"
                 - label:
                     x: 24
-                    y: 404
+                    y: 396
                     width: 500
                     height: 52
                     text_font: font_32
@@ -288,7 +372,7 @@ lvgl:
                 - switch:
                     id: sw_standby
                     x: 676
-                    y: 409
+                    y: 401
                     width: 100
                     height: 42
                     styles: style_sw_off
@@ -298,7 +382,7 @@ lvgl:
                       styles: style_knob
                 - label:
                     x: 24
-                    y: 480
+                    y: 464
                     width: 500
                     height: 52
                     text_font: font_32
@@ -309,7 +393,7 @@ lvgl:
                     id: dd_standby_delay
                     symbol: "\uE136"
                     x: 496
-                    y: 480
+                    y: 464
                     width: 280
                     height: 52
                     options:
@@ -323,7 +407,7 @@ lvgl:
                     text_align: center
                 - label:
                     x: 24
-                    y: 556
+                    y: 532
                     width: 500
                     height: 52
                     text_font: font_32
@@ -333,7 +417,7 @@ lvgl:
                 - button:
                     id: btn_standby_bri_minus
                     x: 540
-                    y: 556
+                    y: 532
                     width: 56
                     height: 52
                     styles: style_surface
@@ -364,7 +448,7 @@ lvgl:
                 - label:
                     id: lbl_standby_bri_val
                     x: 610
-                    y: 556
+                    y: 532
                     width: 96
                     height: 52
                     pad_top: 6
@@ -375,7 +459,7 @@ lvgl:
                 - button:
                     id: btn_standby_bri_plus
                     x: 720
-                    y: 556
+                    y: 532
                     width: 56
                     height: 52
                     styles: style_surface
@@ -408,7 +492,7 @@ lvgl:
                 - label:
                     id: lbl_nav_header
                     x: 24
-                    y: 648
+                    y: 608
                     width: 752
                     height: 48
                     text_font: font_32
@@ -417,7 +501,7 @@ lvgl:
                     text: "Навигация"
                 - label:
                     x: 24
-                    y: 720
+                    y: 660
                     width: 500
                     height: 52
                     text_font: font_32
@@ -427,7 +511,7 @@ lvgl:
                 - switch:
                     id: sw_auto_return
                     x: 676
-                    y: 725
+                    y: 665
                     width: 100
                     height: 42
                     styles: style_sw_off
@@ -437,7 +521,7 @@ lvgl:
                       styles: style_knob
                 - label:
                     x: 24
-                    y: 796
+                    y: 728
                     width: 500
                     height: 52
                     text_font: font_32
@@ -448,7 +532,7 @@ lvgl:
                     id: dd_auto_return_page
                     symbol: "\uE136"
                     x: 496
-                    y: 796
+                    y: 728
                     width: 280
                     height: 52
                     options:
@@ -461,7 +545,7 @@ lvgl:
                     text_align: center
                 - label:
                     x: 24
-                    y: 872
+                    y: 796
                     width: 500
                     height: 52
                     text_font: font_32
@@ -472,7 +556,7 @@ lvgl:
                     id: dd_auto_return_delay
                     symbol: "\uE136"
                     x: 496
-                    y: 872
+                    y: 796
                     width: 280
                     height: 52
                     options:
@@ -484,7 +568,6 @@ lvgl:
                     text_font: font_24
                     styles: [style_surface, style_text]
                     text_align: center
-
           # ------------------- Подвкладка «ЗВУК» ---------------------------------
           - obj:
               id: cont_set_sound

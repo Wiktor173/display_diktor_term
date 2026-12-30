@@ -29,28 +29,30 @@ interval:
             lv_label_set_text(id(lbl_time_dictor), buf);
             lv_label_set_text(id(lbl_time_service), buf);
           }
-          // Ф-056: остаток времени до ближайших событий в двух баннерах
-          // «Главной» (слева микрофон, справа диктор); обновляется раз в минуту
-          // за счёт диффа текста.
+          // Ф-056: единая локальная модель событий: фильтр актуальности списков
+          // (now < start + List Actual) и два баннера «Главной» (ближайший
+          // микрофон/диктор со стартом строго позже now; остаток минут).
           {
-            auto mins_text = [&](int row) -> std::string {
-              auto &L = panel_ui::g_lists[panel_ui::LIST_HOME];
-              if (row < 0 || row >= L.count) return "—";
-              const std::string &st = L.data[row].start;
-              int y = 0, mo = 0, d = 0, h = 0, mi = 0;
-              if (st.find('T') == std::string::npos ||
-                  sscanf(st.c_str(), "%d-%d-%dT%d:%d", &y, &mo, &d, &h, &mi) != 5)
-                return "—";
-              struct tm tmv = {};
-              tmv.tm_year = y - 1900; tmv.tm_mon = mo - 1; tmv.tm_mday = d;
-              tmv.tm_hour = h; tmv.tm_min = mi;
-              struct tm tnv = {};
-              tnv.tm_year = now.year - 1900; tnv.tm_mon = now.month - 1;
-              tnv.tm_mday = now.day_of_month; tnv.tm_hour = now.hour;
-              tnv.tm_min = now.minute; tnv.tm_sec = now.second;
-              // Ф-056: оба времени через mktime() (локальные поля), иначе
-              // mktime(UTC-трактовка) − now.timestamp даёт сдвиг +3 часа (195 вместо 15)
-              const long secs = (long) mktime(&tmv) - (long) mktime(&tnv);
+            // «Настенное» время (те же поля, что и ISO-время событий) — без сдвига
+            // часового пояса: mktime(event) − mktime(now_local), см. TZ_LLM §5 п.35.
+            const long wall_now = panel_ui::local_wall_ts(
+                now.year, now.month, now.day_of_month, now.hour, now.minute, now.second);
+            panel_ui::g_now = wall_now;
+            const float la = id(set_list_actual).state;
+            panel_ui::g_actual_s = isnan(la) ? 300 : (int) la;
+            panel_ui::apply();
+            auto set_hidden = [](lv_obj_t *o, bool hidden) {
+              if (lv_obj_is_hidden(o) != hidden) lv_obj_set_hidden(o, hidden);
+            };
+            set_hidden(id(lbl_home_empty), !panel_ui::list_empty(panel_ui::LIST_HOME));
+            set_hidden(id(lbl_microphone_empty), !panel_ui::list_empty(panel_ui::LIST_MIC));
+            set_hidden(id(lbl_dictor_empty), !panel_ui::list_empty(panel_ui::LIST_DICTOR));
+            id(home_mic_idx) = panel_ui::nearest_index("m", wall_now);
+            id(home_dictor_idx) = panel_ui::nearest_index("d", wall_now);
+            auto mins_text = [&](int idx) -> std::string {
+              const panel_ui::Event *e = panel_ui::event_at(idx);
+              if (e == nullptr) return "—";
+              const long secs = e->wall_ts - wall_now;
               if (secs <= 0) return std::string("0 мин");
               const long mins = (secs + 59) / 60;
               char out[32];
@@ -58,15 +60,40 @@ interval:
               return std::string(out);
             };
             static std::string mic_txt, dict_txt;
-            std::string mt = mins_text(id(home_mic_row));
+            std::string mt = mins_text(id(home_mic_idx));
             if (mt != mic_txt) {
               mic_txt = mt;
               lv_label_set_text(id(lbl_home_mic_time), mt.c_str());
             }
-            std::string dt = mins_text(id(home_dictor_row));
+            std::string dt = mins_text(id(home_dictor_idx));
             if (dt != dict_txt) {
               dict_txt = dt;
               lv_label_set_text(id(lbl_home_dictor_time), dt.c_str());
+            }
+
+            // Ф-056 шаг C: предсигналы, мелодия старта и баннер начала события
+            // локально из модели (без HA-автоматизаций событий). Сработавшие
+            // события помечаются всегда; гейт/тумблеры решают, играть ли.
+            {
+              const bool gate = id(bs_ha_power_music).state || id(bs_ha_debug).state;
+              auto due_mic = event_sched::take_due_soon(
+                  wall_now, "m", event_sched::lead_seconds(id(set_soon_time_mic).current_option()));
+              if (gate && !due_mic.empty()) id(play_soon_mic).execute();
+              auto due_dictor = event_sched::take_due_soon(
+                  wall_now, "d", event_sched::lead_seconds(id(set_soon_time_dictor).current_option()));
+              if (gate && !due_dictor.empty()) id(play_soon_dictor).execute();
+              auto due_main = event_sched::take_due_main(wall_now);
+              if (!due_main.empty() && gate) {
+                const int act = panel_ui::choose_main_action(
+                    due_main, id(set_main_enabled_mic).state, id(set_main_enabled_dictor).state);
+                if (act == panel_ui::MAIN_MIC) id(play_selected_melody).execute();
+                else if (act == panel_ui::MAIN_DICTOR) id(play_dictor_melody).execute();
+              }
+              auto banner_evs = event_sched::take_due_banner(wall_now);
+              if (gate && !banner_evs.empty()) {
+                auto txt = panel_ui::build_banner_text(banner_evs);
+                id(show_banner).execute(txt.message, txt.title);
+              }
             }
           }
           static char date_txt[40] = "";
@@ -105,6 +132,9 @@ interval:
             id(diag_min_heap).update();
             id(diag_frag).update();
             id(diag_psram).update();
+            id(diag_min_psram).update();
+            id(diag_heap_pct).update();
+            id(diag_psram_pct).update();
             id(uptime_s).update();
             id(heap_largest).update();
             id(psram_largest).update();

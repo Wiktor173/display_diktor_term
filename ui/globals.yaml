@@ -90,13 +90,13 @@ globals:
     type: uint32_t
     initial_value: '0'
     restore_value: no
-  # Ф-056: индексы ближайших событий в LIST_HOME (микрофон/диктор) для двух
-  # баннеров «Главной»; -1 — события нет
-  - id: home_mic_row
+  # Ф-056: индексы ближайших событий модели panel_ui::g_events (микрофон/диктор)
+  # со стартом строго позже now для двух баннеров «Главной»; -1 — события нет
+  - id: home_mic_idx
     type: int
     initial_value: '-1'
     restore_value: no
-  - id: home_dictor_row
+  - id: home_dictor_idx
     type: int
     initial_value: '-1'
     restore_value: no

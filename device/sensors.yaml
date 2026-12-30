@@ -61,6 +61,88 @@ sensor:
     state_class: measurement
     update_interval: never
     lambda: "return {(float) heap_caps_get_free_size(MALLOC_CAP_SPIRAM)};"
+  # ---- Ф-058 этап 3: диагностика памяти и потока событий (только HA) ----
+  # Min Free PSRAM — минимальный остаток PSRAM за всё время (ловит пики).
+  - platform: template
+    name: "Min Free PSRAM"
+    id: diag_min_psram
+    unit_of_measurement: "B"
+    state_class: measurement
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: never
+    lambda: "return {(float) heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM)};"
+  # Проценты свободной памяти (для наглядности в HA).
+  - platform: template
+    name: "Heap Free %"
+    id: diag_heap_pct
+    unit_of_measurement: "%"
+    state_class: measurement
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    update_interval: never
+    lambda: |-
+      const uint32_t total = heap_caps_get_total_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+      const uint32_t free_ = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+      if (total == 0) return {};
+      return {(float) (100.0f * (double) free_ / (double) total)};
+  - platform: template
+    name: "PSRAM Free %"
+    id: diag_psram_pct
+    unit_of_measurement: "%"
+    state_class: measurement
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    update_interval: never
+    lambda: |-
+      const uint32_t total = heap_caps_get_total_size(MALLOC_CAP_SPIRAM);
+      const uint32_t free_ = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+      if (total == 0) return {};
+      return {(float) (100.0f * (double) free_ / (double) total)};
+  # Поток событий (sensor.panel_admin_events): счётчики последнего разбора
+  # (panel_ui::g_stream) и размеры payload (g_payload_bytes/g_payload_max).
+  - platform: template
+    name: "Events Count"
+    id: events_count
+    state_class: measurement
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: never
+    lambda: "return {(float) panel_ui::g_stream.accepted};"
+  - platform: template
+    name: "Events Payload"
+    id: events_payload
+    unit_of_measurement: "B"
+    state_class: measurement
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: never
+    lambda: "return {(float) panel_ui::g_payload_bytes};"
+  - platform: template
+    name: "Events Max Payload"
+    id: events_payload_max
+    unit_of_measurement: "B"
+    state_class: measurement
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: never
+    lambda: "return {(float) panel_ui::g_payload_max};"
+  - platform: template
+    name: "Events Skipped"
+    id: events_skipped
+    state_class: measurement
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: never
+    lambda: "return {(float) panel_ui::g_stream.skipped};"
+  - platform: template
+    name: "Events Duplicates"
+    id: events_duplicates
+    state_class: measurement
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: never
+    lambda: "return {(float) panel_ui::g_stream.duplicates};"
 
 text_sensor:
   - platform: template
@@ -95,40 +177,18 @@ text_sensor:
     id: ti_esphome_ver
     hide_timestamp: true
     internal: true
-  # ---- Списки событий (новый механизм): по одной подписке на список ----
-  # Формат payload: {"pad": false, "events": [{src,u,r,s,st}, ...]} (JSON-строка).
+  # ---- События (Ф-056): единый поток sensor.panel_admin_events ----
+  # Формат payload: {"pad": false, "events": [{src,u,r,s,st,ts}, ...]} (JSON-строка).
+  # Одна подписка на все панели; списки строятся локально из модели (event_list.h).
   - platform: homeassistant
-    id: home_events_attr
-    entity_id: ${home_events_entity}
+    id: events_attr
+    entity_id: ${events_entity}
     attribute: events
     internal: true
     on_value:
       then:
         - script.execute:
-            id: update_event_list
-            list_id: 0
-            payload: !lambda "return x;"
-  - platform: homeassistant
-    id: mic_events_attr
-    entity_id: ${mic_events_entity}
-    attribute: events
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_event_list
-            list_id: 1
-            payload: !lambda "return x;"
-  - platform: homeassistant
-    id: dictor_events_attr
-    entity_id: ${dictor_events_entity}
-    attribute: events
-    internal: true
-    on_value:
-      then:
-        - script.execute:
-            id: update_event_list
-            list_id: 2
+            id: update_events
             payload: !lambda "return x;"
 
   # ---- Очередь воспроизведения диктора (Ф-033): HA-сенсор dictor_play_queue.

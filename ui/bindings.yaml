@@ -1,10 +1,11 @@
-# Списки событий и детали по тапу.
+# Списки событий и детали по тапу (Ф-056).
 #
-# Строки списков создаются общим механизмом panel_ui (ui/event_list.h) один раз
-# при первом тике после ui_ready. Данные приходят компактным JSON-массивом из HA
-# (одна подписка на список). Описание/локация/end и прочие поля запрашиваются
-# у HA по тапу (событие esphome.panel_admin_event_details_request) — офлайн-кэш
-# деталей не требуется.
+# Данные приходят одним компактным JSON-потоком из HA (sensor.panel_admin_events:
+# v, src,u,r,s,st,ts) в общую локальную модель panel_ui (logic/event_core.h). Списки
+# «Главная» / «Микрофон» / «Диктор» строятся из модели; строки LVGL создаются по
+# мере надобности (лимита 40 нет) и переиспользуются. Событие видно, пока
+# now < start + List Actual. Описание/локация/end и прочие поля запрашиваются
+# у HA по тапу (событие esphome.panel_admin_event_details_request).
 
 script:
   - id: init_event_lists
@@ -33,7 +34,8 @@ script:
           };
       - lambda: |-
           // «тик» — звуковой отклик нажатия: LV_EVENT_PRESSED на всех кнопках UI.
-          // Один обработчик на 33 кнопки (Ф-046: пересчитано); скрипт play_tick сам не мешает оповещениям.
+          // Один обработчик на 33 кнопки (Ф-046: пересчитано; Ф-056: +2 «Период списков»);
+          // скрипт play_tick сам не мешает оповещениям.
           static const lv_event_cb_t tick_cb = [](lv_event_t *e) { id(play_tick).execute(); };
           for (lv_obj_t *b : {
                id(btn_tab_home), id(btn_tab_microphone), id(btn_tab_dictor),
@@ -48,76 +50,98 @@ script:
                id(btn_vol_dictor_minus), id(btn_vol_dictor_plus),
                id(btn_vol_file_minus), id(btn_vol_file_plus),
                id(btn_tick_vol_minus), id(btn_tick_vol_plus),
+               id(btn_list_actual_minus), id(btn_list_actual_plus),
                id(btn_restart_request),
                id(btn_modal_ok), id(btn_modal_cancel), id(btn_modal_confirm),
                id(btn_modal_delete), id(btn_modal_listen), id(btn_modal_move)})
             lv_obj_add_event_cb(b, tick_cb, LV_EVENT_PRESSED, nullptr);
       - script.execute: show_tab_home
 
-  - id: update_event_list
+  # Единый поток событий из HA (sensor.panel_admin_events): разбор JSON в
+  # локальную модель panel_ui и перестройка трёх списков.
+  # Ф-058: контракт v:1 — версия проверяется (без v = 1, v>1 игнорируется),
+  # дубликаты/битые события отбрасываются в model_add_checked, счётчики — в
+  # panel_ui::g_stream (используются диагностикой), неизвестные поля игнорируются.
+  - id: update_events
     mode: restart
     parameters:
-      list_id: int
       payload: string
     then:
       - lambda: |-
-          if (list_id < 0 || list_id >= panel_ui::LIST_COUNT) return;
-          auto &L = panel_ui::g_lists[list_id];
-          auto show_empty = [](int lid, bool empty) {
-            if (lid == panel_ui::LIST_HOME) lv_obj_set_hidden(id(lbl_home_empty), !empty);
-            else if (lid == panel_ui::LIST_MIC) lv_obj_set_hidden(id(lbl_microphone_empty), !empty);
-            else lv_obj_set_hidden(id(lbl_dictor_empty), !empty);
-          };
           if (payload.empty() || payload == "unknown" || payload == "unavailable") {
-            panel_ui::list_clear(list_id);
-            panel_ui::list_finish(list_id);
-            L.last_payload.clear();
-            show_empty(list_id, true);
-            if (list_id == panel_ui::LIST_HOME) {
-              id(home_mic_row) = -1;
-              id(home_dictor_row) = -1;
-            }
+            panel_ui::model_clear();
+            panel_ui::g_last_payload.clear();
+            panel_ui::stream_reset(0);
+            panel_ui::stream_note_payload(0);
+            event_sched::prune(panel_ui::g_events);
+            panel_ui::apply();
+            id(events_count).update();
+            id(events_payload).update();
+            id(events_payload_max).update();
+            id(events_skipped).update();
+            id(events_duplicates).update();
+            id(home_mic_idx) = -1;
+            id(home_dictor_idx) = -1;
+            lv_obj_set_hidden(id(lbl_home_empty), false);
+            lv_obj_set_hidden(id(lbl_microphone_empty), false);
+            lv_obj_set_hidden(id(lbl_dictor_empty), false);
             return;
           }
           if (payload == "None" || payload == "null" || payload[0] != '{') {
             // Ф-022: транзиентные None/не-JSON не сбрасывают строки.
             if (id(set_verbose_log).state && payload != "None" && payload != "null")
-              ESP_LOGW("ui", "update_event_list[%d]: не-JSON payload=[%.60s] — игнор", list_id, payload.c_str());
+              ESP_LOGW("ui", "update_events: не-JSON payload=[%.60s] — игнор", payload.c_str());
             return;
           }
-          if (payload == L.last_payload) return;
+          if (payload == panel_ui::g_last_payload) return;
+          int rejected_ver = 0;
           bool parsed = json::parse_json(payload, [&](JsonObject root) -> bool {
             if (!root["events"].is<JsonArray>()) return false;
-            panel_ui::list_clear(list_id);
-            JsonArray arr = root["events"].as<JsonArray>();
-            for (JsonObject o : arr) {
+            const int raw_ver = root["v"].is<int>() ? root["v"].as<int>() : 0;
+            const int ver = panel_ui::normalize_stream_version(raw_ver);
+            if (!panel_ui::stream_version_supported(ver)) {
+              rejected_ver = ver;
+              return true;
+            }
+            panel_ui::model_clear();
+            panel_ui::stream_reset(ver);
+            for (JsonObject o : root["events"].as<JsonArray>()) {
               std::string s = o["s"].as<std::string>();
               std::string st = o["st"].as<std::string>();
+              std::string src = o["src"].as<std::string>();
               std::string u = o["u"].as<std::string>();
               std::string r = o["r"].as<std::string>();
-              std::string src = o["src"].as<std::string>();
-              if (s.empty()) continue;
-              panel_ui::list_add(list_id, src, u, r, s, st);
-              if (L.count >= panel_ui::LIST_MAX_ROWS) break;
+              panel_ui::model_add_checked(src, u, r, s, st);
             }
             return true;
           });
           if (!parsed) {
             if (id(set_verbose_log).state)
-              ESP_LOGW("ui", "update_event_list[%d]: parse failed len=%d", list_id, (int) payload.size());
+              ESP_LOGW("ui", "update_events: parse failed len=%d", (int) payload.size());
             return;
           }
-          L.last_payload = payload;
-          panel_ui::list_finish(list_id);
-          show_empty(list_id, L.count == 0);
-          if (list_id == panel_ui::LIST_HOME) {
-            id(home_mic_row) = -1;
-            id(home_dictor_row) = -1;
-            for (int i = 0; i < L.count; i++) {
-              if (id(home_mic_row) < 0 && L.data[i].source == "m") id(home_mic_row) = i;
-              if (id(home_dictor_row) < 0 && L.data[i].source == "d") id(home_dictor_row) = i;
+          panel_ui::stream_note_payload(payload.size());
+          if (rejected_ver > 0) {
+            if (payload != panel_ui::g_last_payload) {
+              ESP_LOGW("ui", "update_events: unsupported stream version %d — ignore", rejected_ver);
+              panel_ui::g_last_payload = payload;
             }
+            return;
           }
+          panel_ui::g_last_payload = payload;
+          panel_ui::model_sort();
+          event_sched::prune(panel_ui::g_events);
+          panel_ui::apply();
+          id(events_count).update();
+          id(events_payload).update();
+          id(events_payload_max).update();
+          id(events_skipped).update();
+          id(events_duplicates).update();
+          id(home_mic_idx) = panel_ui::nearest_index("m", panel_ui::g_now);
+          id(home_dictor_idx) = panel_ui::nearest_index("d", panel_ui::g_now);
+          lv_obj_set_hidden(id(lbl_home_empty), !panel_ui::list_empty(panel_ui::LIST_HOME));
+          lv_obj_set_hidden(id(lbl_microphone_empty), !panel_ui::list_empty(panel_ui::LIST_MIC));
+          lv_obj_set_hidden(id(lbl_dictor_empty), !panel_ui::list_empty(panel_ui::LIST_DICTOR));
 
   # Тап по баннеру ближайшего микрофона/диктора на «Главной» — открыть
   # описание выбранного события через общий запрос деталей.
@@ -125,13 +149,15 @@ script:
     mode: restart
     then:
       - lambda: |-
-          if (id(home_mic_row) >= 0) id(list_row_tap).execute(panel_ui::LIST_HOME, id(home_mic_row));
+          const auto *e = panel_ui::event_at(id(home_mic_idx));
+          if (e != nullptr) id(request_event_details).execute(e->source, e->uid, e->recurrence_id, e->summary, e->start);
 
   - id: home_dictor_tap
     mode: restart
     then:
       - lambda: |-
-          if (id(home_dictor_row) >= 0) id(list_row_tap).execute(panel_ui::LIST_HOME, id(home_dictor_row));
+          const auto *e = panel_ui::event_at(id(home_dictor_idx));
+          if (e != nullptr) id(request_event_details).execute(e->source, e->uid, e->recurrence_id, e->summary, e->start);
 
   - id: list_row_tap
     mode: restart
@@ -140,7 +166,7 @@ script:
       row: int
     then:
       - lambda: |-
-          auto *it = panel_ui::list_row(list_id, row);
+          const auto *it = panel_ui::list_row(list_id, row);
           if (it == nullptr) return;
           id(request_event_details).execute(it->source, it->uid, it->recurrence_id, it->summary, it->start);
 

@@ -9,9 +9,44 @@ esphome:
     name: "TERM.P4Panel"
     version: "${version}"
   includes:
-    - ui/event_list.h        # общий механизм списков событий (40 строк)
+    - logic/event_core.h     # чистая модель/валидация/фильтры/текст баннера (Ф-056/Ф-058)
+    - ui/event_list.h        # динамические списки LVGL поверх event_core (Ф-056)
+    - logic/event_scheduler.h # предсигналы/мелодии старта/баннер локально (Ф-056)
     - logic/air_queue.h      # очередь воспроизведения диктора: тонкий UI-слой (Ф-033)
   on_boot:
+    # Ф-057: GSL3670 (тачскрин JC8012P4A1 V2/V3) после тёплой перезагрузки иногда
+    # не отвечает по I2C (0x40) и не проходит штатный reset драйвера. Приоритет
+    # 800.0 — после I2C (BUS=1000) и до touchscreen (DATA=600): если чип не
+    # отвечает, глубокий сброс RST=GPIO22 с прижатым INT=GPIO21=LOW (до 2 попыток),
+    # затем INT возвращается в INPUT (High-Z). Штатный путь (чип отвечает) не меняется.
+    - priority: 800.0
+      then:
+        - lambda: |-
+            const uint8_t gsl_addr = 0x40;
+            const gpio_num_t rst_pin = GPIO_NUM_22;
+            const gpio_num_t int_pin = GPIO_NUM_21;
+            uint8_t dummy = 0;
+            // Чип отвечает сразу — оставляем штатную инициализацию драйвера
+            if (id(i2c_bus).read(gsl_addr, &dummy, 1) == esphome::i2c::ERROR_OK) return;
+            gpio_reset_pin(rst_pin);
+            gpio_set_direction(rst_pin, GPIO_MODE_OUTPUT);
+            for (int attempt = 1; attempt <= 2; attempt++) {
+              ESP_LOGW("touch_fix", "GSL3670 no I2C response, reset attempt #%d", attempt);
+              // INT (GPIO21) на время сброса LOW — чип выбирает штатный режим/адрес 0x40
+              gpio_reset_pin(int_pin);
+              gpio_set_direction(int_pin, GPIO_MODE_OUTPUT);
+              gpio_set_level(int_pin, 0);
+              gpio_set_level(rst_pin, 0);
+              delay(60);
+              gpio_set_level(rst_pin, 1);
+              delay(20);
+              gpio_set_direction(int_pin, GPIO_MODE_INPUT);   // High-Z
+              delay(130);
+              if (id(i2c_bus).read(gsl_addr, &dummy, 1) == esphome::i2c::ERROR_OK) {
+                ESP_LOGI("touch_fix", "GSL3670 recovered on attempt #%d", attempt);
+                break;
+              }
+            }
     - priority: 700.0        # включить усилитель NS4150B (PA_CTRL=GPIO20, R86 10K держит его выключенным)
       then:
         - output.turn_off: pa_ctrl   # без звука усилитель выключен — нет фона в динамике
@@ -48,6 +83,9 @@ esphome:
         - lvgl.label.update:
             id: lbl_tick_vol_val
             text: !lambda "return to_string((int) id(set_tick_volume).state);"
+        - lvgl.label.update:
+            id: lbl_list_actual_val
+            text: !lambda "return to_string((int) id(set_list_actual).state);"
     - priority: -150.0       # плавный ramp громкости DAC — смена громкости на ходу без щелчка
       then:
         - lambda: |-

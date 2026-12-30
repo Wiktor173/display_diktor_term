@@ -17,6 +17,9 @@ interval:
           id(diag_min_heap).update();
           id(diag_frag).update();
           id(diag_psram).update();
+          id(diag_min_psram).update();
+          id(diag_heap_pct).update();
+          id(diag_psram_pct).update();
   # Ф-050: гейтированные обновления диагностических сенсоров (60 с)
   - interval: 60s
     then:

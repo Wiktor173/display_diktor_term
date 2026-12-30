@@ -40,6 +40,26 @@ number:
     initial_value: 1
     restore_value: true
     optimistic: true
+  # Ф-056: период актуальности списков событий (секунды): событие видно,
+  # пока now < start + list_actual (0 — только будущие). Виджет «Настройки → Экран»;
+  # одинаково для «Микрофона» и «Диктора».
+  - platform: template
+    id: set_list_actual
+    name: "List Actual"
+    unit_of_measurement: "s"
+    entity_category: config
+    icon: "mdi:timer-sand"
+    min_value: 0
+    max_value: 900
+    step: 30
+    initial_value: 300
+    restore_value: true
+    optimistic: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_list_actual_val
+            text: !lambda "return to_string((int) x);"
   # Громкости и яркости меняются ступенчато кнопками «− / +»;
   # template number сохраняет состояние в NVS и остаётся доступен в HA.
   - platform: template
