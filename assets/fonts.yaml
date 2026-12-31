@@ -1,6 +1,6 @@
 # Шрифты (латиница, кириллица, ₽)
 #
-# Ровно 4 размера — каждый размер = свой glyph-кэш в RAM, лишних не держим:
+# Размеры = отдельные glyph-кэши в RAM, лишних не держим:
 #   font_24          мелкие метки, подписи контролов, чипы
 #   font_32          основной текст, строки списков
 #   font_44          заголовки экранов и карточек
@@ -56,7 +56,7 @@ font:                         # кириллица и ₽ (U+20BD) во всех
       - "\uE44A"   # speaker-high  — вкладка «Диктор»
       - "\uE272"   # gear-six      — вкладка «Настройки»
       - "\uE5D4"   # wrench        — вкладка «Сервис»
-  # Статус-бар «Главной»: Wi-Fi есть/нет связи (цвета — как у прежних PNG).
+  # Статус-бар «Главной»: Wi-Fi есть/нет связи (цвета — роли темы).
   - file: "fonts/Phosphor-Thin.ttf"
     id: font_status_icons
     size: 48
@@ -64,6 +64,16 @@ font:                         # кириллица и ₽ (U+20BD) во всех
     glyphs:
       - "\uE4EA"   # wifi-high  — связь есть
       - "\uE4F2"   # wifi-slash — связи нет
+  # Иконки «Главной»: Phosphor Regular 96 (локальный Phosphor-Regular.ttf, SIL OFL).
+  - file: "fonts/Phosphor-Regular.ttf"
+    id: font_home_icons
+    size: 96
+    bpp: 4
+    glyphs:
+      - "\uE326"   # microphone   — кнопка «mic»
+      - "\uE44A"   # speaker-high — «dinamic» с волнами
+      - "\uE44E"   # speaker-none — «dinamic» без волн
+      - "\uE1C2"   # coffee       — карточка «danger»
 
 # -----------------------------------------------------------------------------
 # Интерфейс LVGL.

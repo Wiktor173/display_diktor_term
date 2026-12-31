@@ -77,6 +77,9 @@ script:
             - lvgl.style.update:
                 id: style_icon_active
                 text_color: $color_light_accent
+            - lvgl.style.update:
+                id: style_icon_button
+                border_color: $color_light_border
             - lvgl.update:            # фон самого экрана (виден за скруглениями нижних кнопок)
                 bg_color: $color_light_bg
                 bg_opa: 100%
@@ -145,6 +148,9 @@ script:
             - lvgl.style.update:
                 id: style_icon_active
                 text_color: $color_dark_accent
+            - lvgl.style.update:
+                id: style_icon_button
+                border_color: $color_dark_border
             - lvgl.update:            # фон самого экрана (виден за скруглениями нижних кнопок)
                 bg_color: $color_dark_bg
                 bg_opa: 100%

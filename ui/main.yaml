@@ -15,7 +15,7 @@ lvgl:
         scrollable: false
         clickable: false
         widgets:
-          # ---- Статус-бар: логотип слева, дата и значки справа ----
+          # ---- Статус-бар: логотип, Wi-Fi и HA ----
           - image:
               id: img_logo_home
               x: 16
@@ -24,73 +24,103 @@ lvgl:
               height: 57
               src: logo_aeroterms
           - label:
-              id: lbl_date
-              x: 320
-              y: 26
-              width: 336
-              height: 36
-              text_font: font_24
-              styles: style_text
-              text_align: right
-              long_mode: dot
-              text: "--"
-          - label:
               id: ico_wifi_on
-              x: 668
-              y: 13
+              x: 680
+              y: 14
               width: 48
               height: 48
               text_font: font_status_icons
               text_align: center
+              styles: style_accent
               text: "\uE4EA"
-              text_color: "0x00A0C0"    # цвет прежнего PNG icon_wifi_on
               hidden: true
           - label:
               id: ico_wifi_off
-              x: 668
-              y: 13
+              x: 680
+              y: 14
               width: 48
               height: 48
               text_font: font_status_icons
               text_align: center
+              styles: style_danger
               text: "\uE4F2"
-              text_color: "0xA02000"    # цвет прежнего PNG icon_wifi_off
           - image:
               id: img_ha_on
-              x: 728
-              y: 18
+              x: 736
+              y: 14
               width: 48
               height: 48
               src: icon_ha_on_img
               hidden: true
           - image:
               id: img_ha_off
-              x: 728
-              y: 18
+              x: 736
+              y: 14
               width: 48
               height: 48
               src: icon_ha_off_img
 
-          # ---- Крупные часы + чип обратного отсчёта до события ----
+          # ---- Крупные часы ----
           - label:
               id: lbl_time
-              x: 16
-              y: 88
-              width: 420
+              x: 247
+              y: 87
+              width: 306
               height: 144
               text_font: font_120_digits
               styles: style_text
-              text_align: left
+              text_align: center
               long_mode: wrap
               text: "--:--"
-          # ---- Три горизонтальных блока «ближайшее» (Ф-056): слева микрофон,
-          #      середина пустая, справа диктор; тап — описание события ----
+          # ---- Кнопки-иконки «mic» и «dinamic» ----
+          - obj:
+              id: btn_home_mic
+              x: 16
+              y: 87
+              width: 144
+              height: 144
+              styles: style_icon_button
+              scrollable: false
+              clickable: true
+              pressed:
+                styles: [style_pressed]
+              widgets:
+                - label:
+                    id: lbl_home_mic_icon
+                    align: LV_ALIGN_CENTER
+                    text_font: font_home_icons
+                    styles: style_icon
+                    text_align: center
+                    text: "\uE326"
+              on_click:
+                then:
+                  - script.execute: show_zone_modal
+          - obj:
+              id: btn_home_dinamic
+              x: 640
+              y: 87
+              width: 144
+              height: 144
+              styles: style_icon_button
+              scrollable: false
+              clickable: true
+              pressed:
+                styles: [style_pressed]
+              widgets:
+                - label:
+                    id: lbl_home_dinamic_icon
+                    align: LV_ALIGN_CENTER
+                    text_font: font_home_icons
+                    styles: style_icon
+                    text_align: center
+                    text: "\uE44E"
+          # ---- Карточки «Микрофон» / «Диктор»: ближайшее событие ----
           - obj:
               id: home_mic_card
               x: 16
               y: 248
               width: 248
-              height: 236
+              height: 144
               styles: style_card
               pad_all: 0
               scrollable: false
@@ -100,9 +130,9 @@ lvgl:
               widgets:
                 - label:
                     x: 12
-                    y: 16
+                    y: 2
                     width: 224
-                    height: 44
+                    height: 40
                     text_font: font_32
                     styles: style_accent
                     text_align: center
@@ -111,33 +141,130 @@ lvgl:
                 - label:
                     id: lbl_home_mic_time
                     x: 12
-                    y: 92
+                    y: 42
                     width: 224
-                    height: 96
+                    height: 56
                     text_font: font_44
                     styles: style_text
                     text_align: center
                     long_mode: dot
                     text: "—"
+                - label:
+                    id: lbl_home_mic_unit
+                    x: 12
+                    y: 98
+                    width: 224
+                    height: 32
+                    text_font: font_24
+                    styles: style_text
+                    text_align: center
+                    long_mode: dot
+                    text: "мин"
+                    hidden: true
               on_click:
                 then:
                   - script.execute: home_mic_tap
+          # ---- Средняя колонка: дата/день недели и температура/влажность ----
           - obj:
-              id: home_mid_card
+              id: cont_home_date
               x: 276
-              y: 248
-              width: 248
-              height: 236
-              styles: style_card
+              y: 247
+              width: 245
+              height: 70
+              bg_opa: 0%
+              border_width: 0
+              radius: 0
               pad_all: 0
               scrollable: false
               clickable: false
+              widgets:
+                - label:
+                    id: lbl_date
+                    x: 0
+                    y: 0
+                    width: 245
+                    height: 38
+                    text_font: font_32
+                    styles: style_text
+                    text_align: center
+                    long_mode: dot
+                    text: "--"
+                - label:
+                    id: lbl_weekday
+                    x: 0
+                    y: 34
+                    width: 245
+                    height: 28
+                    text_font: font_24
+                    styles: style_accent
+                    text_align: center
+                    long_mode: dot
+                    text: ""
+          - obj:
+              id: cont_home_climate
+              x: 276
+              y: 322
+              width: 245
+              height: 70
+              bg_opa: 0%
+              border_width: 0
+              radius: 0
+              pad_all: 0
+              scrollable: false
+              clickable: false
+              widgets:
+                - obj:
+                    id: cont_home_climate_values
+                    x: 0
+                    y: 0
+                    width: 245
+                    height: 38
+                    bg_opa: 0%
+                    border_width: 0
+                    radius: 0
+                    pad_all: 0
+                    scrollable: false
+                    clickable: false
+                    layout:
+                      type: flex
+                      flex_flow: row
+                      flex_align_main: center
+                      flex_align_cross: center
+                      pad_column: 12
+                    widgets:
+                      - label:
+                          id: lbl_temp_value
+                          height: 38
+                          text_font: font_32
+                          styles: style_text
+                          text_align: center
+                          long_mode: dot
+                          text: "30.1°C"
+                      - label:
+                          id: lbl_hum_value
+                          height: 38
+                          text_font: font_32
+                          styles: style_text
+                          text_align: center
+                          long_mode: dot
+                          text: "51%"
+                - label:
+                    id: lbl_temp_place
+                    x: 0
+                    y: 34
+                    width: 245
+                    height: 28
+                    text_font: font_24
+                    styles: style_accent
+                    text_align: center
+                    long_mode: dot
+                    text: "Аквазона"
           - obj:
               id: home_dictor_card
               x: 536
               y: 248
               width: 248
-              height: 236
+              height: 144
               styles: style_card
               pad_all: 0
               scrollable: false
@@ -147,9 +274,9 @@ lvgl:
               widgets:
                 - label:
                     x: 12
-                    y: 16
+                    y: 2
                     width: 224
-                    height: 44
+                    height: 40
                     text_font: font_32
                     styles: style_accent
                     text_align: center
@@ -158,14 +285,26 @@ lvgl:
                 - label:
                     id: lbl_home_dictor_time
                     x: 12
-                    y: 92
+                    y: 42
                     width: 224
-                    height: 96
+                    height: 56
                     text_font: font_44
                     styles: style_text
                     text_align: center
                     long_mode: dot
                     text: "—"
+                - label:
+                    id: lbl_home_dictor_unit
+                    x: 12
+                    y: 98
+                    width: 224
+                    height: 32
+                    text_font: font_24
+                    styles: style_text
+                    text_align: center
+                    long_mode: dot
+                    text: "мин"
+                    hidden: true
               on_click:
                 then:
                   - script.execute: home_dictor_tap

@@ -12,7 +12,9 @@ interval:
           else if (id(sntp_time).now().is_valid()) { now = id(sntp_time).now(); valid = true; }
           else if (id(rtc_chip).now().is_valid()) { now = id(rtc_chip).now(); valid = true; }
           if (!valid) return;
-          static const char *DAYS[] = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};
+          static const char *WEEKDAYS[] = {
+              "Понедельник", "Вторник", "Среда", "Четверг",
+              "Пятница", "Суббота", "Воскресенье"};
           // ESPHome ESPTime::day_of_week: 1 = Вс, 2 = Пн, …, 7 = Сб (tm_wday + 1) → Пн = 0
           const int dow = (now.day_of_week + 5) % 7;  // Пн = 0, Вс = 6
           char buf[80];
@@ -49,27 +51,29 @@ interval:
             set_hidden(id(lbl_dictor_empty), !panel_ui::list_empty(panel_ui::LIST_DICTOR));
             id(home_mic_idx) = panel_ui::nearest_index("m", wall_now);
             id(home_dictor_idx) = panel_ui::nearest_index("d", wall_now);
-            auto mins_text = [&](int idx) -> std::string {
+            auto mins_number = [&](int idx) -> std::string {
               const panel_ui::Event *e = panel_ui::event_at(idx);
               if (e == nullptr) return "—";
               const long secs = e->wall_ts - wall_now;
-              if (secs <= 0) return std::string("0 мин");
+              if (secs <= 0) return std::string("0");
               const long mins = (secs + 59) / 60;
-              char out[32];
-              snprintf(out, sizeof(out), "%ld мин", mins);
+              char out[16];
+              snprintf(out, sizeof(out), "%ld", mins);
               return std::string(out);
             };
             static std::string mic_txt, dict_txt;
-            std::string mt = mins_text(id(home_mic_idx));
+            std::string mt = mins_number(id(home_mic_idx));
             if (mt != mic_txt) {
               mic_txt = mt;
               lv_label_set_text(id(lbl_home_mic_time), mt.c_str());
             }
-            std::string dt = mins_text(id(home_dictor_idx));
+            set_hidden(id(lbl_home_mic_unit), panel_ui::event_at(id(home_mic_idx)) == nullptr);
+            std::string dt = mins_number(id(home_dictor_idx));
             if (dt != dict_txt) {
               dict_txt = dt;
               lv_label_set_text(id(lbl_home_dictor_time), dt.c_str());
             }
+            set_hidden(id(lbl_home_dictor_unit), panel_ui::event_at(id(home_dictor_idx)) == nullptr);
 
             // Ф-056 шаг C: предсигналы, мелодия старта и баннер начала события
             // локально из модели (без HA-автоматизаций событий). Сработавшие
@@ -97,10 +101,15 @@ interval:
             }
           }
           static char date_txt[40] = "";
-          snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", DAYS[dow], now.day_of_month, now.month, now.year);
+          snprintf(buf, sizeof(buf), "%02d.%02d.%04d", now.day_of_month, now.month, now.year);
           if (strcmp(buf, date_txt) != 0) {
             strlcpy(date_txt, buf, sizeof(date_txt));
             lv_label_set_text(id(lbl_date), buf);
+          }
+          static char weekday_txt[32] = "";
+          if (strcmp(WEEKDAYS[dow], weekday_txt) != 0) {
+            strlcpy(weekday_txt, WEEKDAYS[dow], sizeof(weekday_txt));
+            lv_label_set_text(id(lbl_weekday), WEEKDAYS[dow]);
           }
           // значки статуса на «Главной»: Wi-Fi (живое состояние подключения — Ф-050:
           // wifi_rssi теперь под гейтом диагностики и не тикает каждые 30 с) и HA (флаг подключения)

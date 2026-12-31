@@ -237,6 +237,154 @@ lvgl:
                           # к вопросу «Перенести в микрофон?» (2.0.9, защита).
                           - lambda: 'id(modal_action) = "ask_move";'
                           - script.execute: confirm_modal
+      # Ф-059: модалка выбора зоны (кнопка «mic» на «Главной»).
+      - obj:
+          id: zone_overlay
+          x: 0
+          y: 0
+          width: ${screen_w}
+          height: ${screen_h}
+          bg_color: $color_text
+          bg_opa: 75%
+          pad_all: 0
+          border_width: 0
+          radius: 0
+          scrollable: false
+          clickable: true
+          hidden: true
+          widgets:
+            - obj:
+                id: zone_panel
+                x: 50
+                y: 518
+                width: 700
+                height: 244
+                styles: style_card
+                bg_opa: 100%
+                border_width: 2
+                border_color: $color_logo
+                radius: 20
+                pad_all: 0
+                scrollable: false
+                clickable: true
+                widgets:
+                  - button:
+                      id: btn_zone_all
+                      x: 18
+                      y: 36
+                      width: 160
+                      height: 64
+                      styles: style_surface
+                      pressed:
+                        styles: [style_pressed]
+                      border_width: 0
+                      pad_all: 0
+                      widgets:
+                        - label:
+                            align: LV_ALIGN_CENTER
+                            text_font: font_24
+                            styles: style_text
+                            text_align: center
+                            text: "Все"
+                      on_click:
+                        then:
+                          - homeassistant.service:
+                              service: input_boolean.toggle
+                              data:
+                                entity_id: input_boolean.dictor_z5_z8_active
+                  - button:
+                      id: btn_zone_hall
+                      x: 186
+                      y: 36
+                      width: 160
+                      height: 64
+                      styles: style_surface
+                      pressed:
+                        styles: [style_pressed]
+                      border_width: 0
+                      pad_all: 0
+                      widgets:
+                        - label:
+                            align: LV_ALIGN_CENTER
+                            text_font: font_24
+                            styles: style_text
+                            text_align: center
+                            text: "Кассовая зона"
+                      on_click:
+                        then:
+                          - homeassistant.service:
+                              service: input_boolean.toggle
+                              data:
+                                entity_id: input_boolean.dictor_z9_hall_active
+                  - button:
+                      id: btn_zone_changing
+                      x: 354
+                      y: 36
+                      width: 160
+                      height: 64
+                      styles: style_surface
+                      pressed:
+                        styles: [style_pressed]
+                      border_width: 0
+                      pad_all: 0
+                      widgets:
+                        - label:
+                            align: LV_ALIGN_CENTER
+                            text_font: font_24
+                            styles: style_text
+                            text_align: center
+                            text: "Раздевалки"
+                      on_click:
+                        then:
+                          - homeassistant.service:
+                              service: input_boolean.toggle
+                              data:
+                                entity_id: input_boolean.dictor_z9_changing_active
+                  - button:
+                      id: btn_zone_baths
+                      x: 522
+                      y: 36
+                      width: 160
+                      height: 64
+                      styles: style_surface
+                      pressed:
+                        styles: [style_pressed]
+                      border_width: 0
+                      pad_all: 0
+                      widgets:
+                        - label:
+                            align: LV_ALIGN_CENTER
+                            text_font: font_24
+                            styles: style_text
+                            text_align: center
+                            text: "Бани"
+                      on_click:
+                        then:
+                          - homeassistant.service:
+                              service: input_boolean.toggle
+                              data:
+                                entity_id: input_boolean.dictor_z1_z4_active
+                  - button:
+                      id: btn_zone_ok
+                      x: 270
+                      y: 144
+                      width: 160
+                      height: 64
+                      styles: style_surface
+                      pressed:
+                        styles: [style_pressed]
+                      border_width: 0
+                      pad_all: 0
+                      widgets:
+                        - label:
+                            align: LV_ALIGN_CENTER
+                            text_font: font_24
+                            styles: style_text
+                            text_align: center
+                            text: "ОК"
+                      on_click:
+                        then:
+                          - script.execute: close_zone_modal
 
 # -----------------------------------------------------------------------------
 # Скрипты модалок, уведомления и подсветки
@@ -561,6 +709,20 @@ script:
           id: modal_overlay
           hidden: true
       - lambda: 'id(modal_action).clear();'
+
+  - id: show_zone_modal
+    mode: restart
+    then:
+      - lvgl.widget.update:
+          id: zone_overlay
+          hidden: false
+
+  - id: close_zone_modal
+    mode: restart
+    then:
+      - lvgl.widget.update:
+          id: zone_overlay
+          hidden: true
 
   - id: confirm_modal
     mode: restart

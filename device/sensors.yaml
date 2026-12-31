@@ -204,6 +204,26 @@ text_sensor:
             id: update_air_queue
             payload: !lambda "return x;"
 
+  # ---- Ф-059: строка температуры и влажности ТН1 из HA ----
+  - platform: homeassistant
+    id: th1_text
+    entity_id: sensor.panel_admin_th1
+    internal: true
+    on_value:
+      then:
+        - lambda: |-
+            const size_t pos = (x.empty() || x == "unknown" || x == "unavailable")
+                ? std::string::npos : x.find(' ');
+            if (pos == std::string::npos || pos == 0 || pos + 1 >= x.size()) {
+              lv_label_set_text(id(lbl_temp_value), "30.1°C");
+              lv_label_set_text(id(lbl_hum_value), "51%");
+              return;
+            }
+            const std::string t = x.substr(0, pos);
+            const std::string h = x.substr(pos + 1);
+            lv_label_set_text(id(lbl_temp_value), t.c_str());
+            lv_label_set_text(id(lbl_hum_value), h.c_str());
+
 binary_sensor:
   - platform: status
     name: "Status"
@@ -227,6 +247,39 @@ binary_sensor:
   - platform: homeassistant
     id: bs_ha_power_music
     entity_id: input_boolean.switch_power_music
+
+  # ---- Ф-059: живые состояния для цветов/глифа иконок «Главной» ----
+  - platform: homeassistant
+    id: bs_dictor_play_run
+    entity_id: input_boolean.dictor_play_run
+    internal: true
+    on_press:
+      then:
+        - lambda: |-
+            lv_obj_remove_style(id(lbl_home_mic_icon), id(style_icon), 0);
+            lv_obj_add_style(id(lbl_home_mic_icon), id(style_accent), 0);
+    on_release:
+      then:
+        - lambda: |-
+            lv_obj_remove_style(id(lbl_home_mic_icon), id(style_accent), 0);
+            lv_obj_add_style(id(lbl_home_mic_icon), id(style_icon), 0);
+
+  - platform: homeassistant
+    id: bs_dictor_queue_active
+    entity_id: input_boolean.dictor_queue_active
+    internal: true
+    on_press:
+      then:
+        - lambda: |-
+            lv_label_set_text(id(lbl_home_dinamic_icon), "\xEE\x91\x8A");
+            lv_obj_remove_style(id(lbl_home_dinamic_icon), id(style_icon), 0);
+            lv_obj_add_style(id(lbl_home_dinamic_icon), id(style_accent), 0);
+    on_release:
+      then:
+        - lambda: |-
+            lv_label_set_text(id(lbl_home_dinamic_icon), "\xEE\x91\x8E");
+            lv_obj_remove_style(id(lbl_home_dinamic_icon), id(style_accent), 0);
+            lv_obj_add_style(id(lbl_home_dinamic_icon), id(style_icon), 0);
 
 switch:
   - platform: template

@@ -11,7 +11,7 @@
 substitutions:
   color_bg: "0xF3F5F9"
   color_text: "0x1C2733"
-  color_accent: "0x0B7C8C"     # контраст 5.1:1 к белому — безопасен и для текста
+  color_accent: "0x2EA8FF"     # акцент заголовков/дат (Ф-059)
   color_card: "0xFFFFFF"
   color_card_border: "0xE3E9F0"
   color_danger: "0xD92D20"
@@ -22,7 +22,7 @@ substitutions:
 # Светлая палитра: почти белый фон, белые карточки, мягкий бирюзовый акцент.
   color_light_bg: "0xF3F5F9"
   color_light_text: "0x1C2733"
-  color_light_accent: "0x0B7C8C"
+  color_light_accent: "0x2EA8FF"
   color_light_accent_bg: "0xDDF0F2"   # мягкая тонировка: pressed, блоки, чипы
   color_light_tab_active: "0xCFE9ED"   # подложка выбранной вкладки
   color_light_control: "0x118A9A"      # заливка активных контролов (switch ON)
@@ -63,6 +63,14 @@ lvgl:
       bg_color: $color_card
       bg_opa: 100%
       border_width: 1
+      border_color: $color_card_border
+      radius: 20
+      pad_all: 0
+
+    # Квадратная кнопка-иконка «Главной»: без фона, тонкий контур темы.
+    - id: style_icon_button
+      bg_opa: 0%
+      border_width: 2
       border_color: $color_card_border
       radius: 20
       pad_all: 0
