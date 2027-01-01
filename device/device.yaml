@@ -61,7 +61,7 @@ esphome:
             id: media_out
         - media_player.volume_set:  # громкость = мастер × регулятор (по умолчанию 50 %)
             id: media_out
-            volume: !lambda "return id(set_volume_mic).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;"
+            volume: !lambda "return panel_audio::mix(id(set_volume_mic).state, id(max_volume).state);"
         - lvgl.label.update:        # синхронизация подписей с восстановленными значениями
             id: lbl_vol_mic_val
             text: !lambda "return to_string((int) id(set_volume_mic).state);"

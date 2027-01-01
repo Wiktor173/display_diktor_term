@@ -72,6 +72,11 @@ static void test_iso() {
   CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00:00junk") == 0);
   CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00:00+24:00") == 0);
 
+  // Ф-064: диапазон wall_ts ограничен 2037 (переполнение mktime 19.01.2038).
+  CHECK(panel_ui::iso_wall_ts("2037-12-31") == panel_ui::local_wall_ts(2037, 12, 31, 0, 0, 0));
+  CHECK(panel_ui::iso_wall_ts("2038-01-01") == 0);
+  CHECK(panel_ui::iso_wall_ts("2050-06-15") == 0);
+
   CHECK(panel_ui::time_from_iso("2026-12-30T10:05:00+03:00") == "10:05");
   CHECK(panel_ui::time_from_iso("2026-12-30 10:05:00") == "10:05");
   CHECK(panel_ui::time_from_iso("2026-12-30T10:05") == "10:05");
@@ -258,6 +263,26 @@ static void test_dac_volume() {
   CHECK(in_range);
 }
 
+static void test_mix() {
+  using panel_audio::mix;
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  bool ok = true;
+
+  // Ф-064: NaN регулятора — звук 0 (тихо), яркость не применяем (ok=false).
+  CHECK(mix(nan, nan, &ok) == 0.0f && !ok);
+  CHECK(mix(nan, 50.0f, &ok) == 0.0f && !ok);
+  CHECK(mix(nan, 100.0f) == 0.0f);   // без ok-флага — тихо
+
+  // NaN мастера = 100 % (TZ §4.5).
+  CHECK(mix(30.0f, nan, &ok) == 0.30f && ok);
+  CHECK(mix(30.0f, 50.0f, &ok) == 0.15f && ok);
+
+  // Границы: мастер 0 = тишина (Ф-062), 100 × 100 = 1.
+  CHECK(mix(0.0f, 100.0f, &ok) == 0.0f && ok);
+  CHECK(mix(50.0f, 0.0f, &ok) == 0.0f && ok);
+  CHECK(mix(100.0f, 100.0f, &ok) == 1.0f && ok);
+}
+
 static void test_validation() {
   reset_all();
   CHECK(panel_ui::normalize_stream_version(0) == 1);
@@ -383,6 +408,10 @@ static void test_scheduler_soon() {
   CHECK(event_sched::lead_seconds("2,5 минуты") == 150);
   CHECK(event_sched::lead_seconds("5,5 минут") == 330);
   CHECK(event_sched::lead_seconds("неизвестно") == 30);
+  // Ф-064: тесты-ловушки — документированная хрупкость подстрочного матчинга
+  // («11,5» содержит «1,5», «15,5» содержит «5,5»).
+  CHECK(event_sched::lead_seconds("11,5 минут") == 90);
+  CHECK(event_sched::lead_seconds("15,5 минут") == 330);
 
   add("m", "u1", "M 10:00", "2026-12-30T10:00:00+03:00");
   panel_ui::model_sort();
@@ -527,6 +556,7 @@ int main() {
   test_parse_secs();
   test_awake_window();
   test_dac_volume();
+  test_mix();
   test_validation();
   test_sort_and_nearest();
   test_filters_list_actual();

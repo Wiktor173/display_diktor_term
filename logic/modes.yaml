@@ -251,13 +251,9 @@ interval:
             id(init_event_lists).execute();   // строки списков создаются один раз
           }
 
-          // Мастер-регулятор яркости (значение из NVS; NaN — 100 %).
-          // Итог = мастер × регулятор (0–100 %); числа на панели — регуляторы.
-          const float master_bri = isnan(id(max_brightness).state) ? 100.0f
-                                                                    : id(max_brightness).state;
-          auto bri_pct = [master_bri](float regulator) {
-            return regulator * master_bri / 100.0f;
-          };
+          // Мастер-регулятор яркости (значение из NVS).
+          // Ф-064: итог = мастер × регулятор / 100 — panel_audio::mix():
+          // NaN мастера = 100 % (TZ §4.5), NaN регулятора — не применять (ok=false).
 
           // ---- режим работы «Ночной режим» (выключатель — только в HA) ----
           // Активен, когда: связь с HA потеряна (fail-safe: состояние выключателя
@@ -300,9 +296,11 @@ interval:
           was_night = night_on;
 
           // ---- желаемая яркость: сон > бодрствование ----
-          float desired = bri_pct(id(set_brightness).state) / 100.0f;
+          bool bri_ok = true;
+          float desired = panel_audio::mix(id(set_brightness).state,
+                                           id(max_brightness).state, &bri_ok);
 
-          id(awake_brightness) = desired;   // норма до применения затемнения ожидания
+          if (bri_ok) id(awake_brightness) = desired;   // норма до применения затемнения ожидания
 
           // в ожидание не уходим, пока событие держит экран разбужённым (wake_screen);
           // тик сбрасывает истёкшее/устаревшее окно, чтобы оно не блокировало standby
@@ -318,8 +316,13 @@ interval:
           // тап/событие будят на «Яркость». Иначе в сне — «Яркость ожидания».
           const bool blackout = standby && (night_on || !id(bs_ha_power_music).state);
           if (standby) {
-            desired = blackout ? 0.0f
-                               : bri_pct(id(set_standby_brightness).state) / 100.0f;
+            if (blackout) {
+              desired = 0.0f;   // полное гашение — применяем всегда
+              bri_ok = true;
+            } else {
+              desired = panel_audio::mix(id(set_standby_brightness).state,
+                                         id(max_brightness).state, &bri_ok);
+            }
           }
           id(standby_active) = standby;
 
@@ -347,7 +350,7 @@ interval:
           }
 
           static float applied = -1.0f;
-          if (fabsf(desired - applied) > 0.001f) {
+          if (bri_ok && fabsf(desired - applied) > 0.001f) {
             if (id(set_verbose_log).state) ESP_LOGW("modes", "backlight %.3f -> %.3f (standby=%d)", applied, desired, (int) standby);
             applied = desired;
             if (desired <= 0.001f) {

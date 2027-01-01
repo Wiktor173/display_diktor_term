@@ -200,7 +200,9 @@ inline long iso_wall_ts(const std::string &iso) {
   const bool leap = (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
   static const int days_in_month[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
   const int max_day = (mo == 2 && leap) ? 29 : days_in_month[mo >= 1 && mo <= 12 ? mo - 1 : 0];
-  if (y < 2020 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > max_day || h < 0 || h > 23 ||
+  // Ф-064: диапазон wall_ts (long/mktime) ограничен 19.01.2038 — годы > 2037
+  // отбрасываем на валидации (год-уровень: «2037-12-31» допустима).
+  if (y < 2020 || y > 2037 || mo < 1 || mo > 12 || d < 1 || d > max_day || h < 0 || h > 23 ||
       mi < 0 || mi > 59 || se < 0 || se > 59)
     return 0;
   struct tm tmv = {};

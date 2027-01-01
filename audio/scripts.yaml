@@ -122,7 +122,7 @@ script:
                 ms: 400
             - media_player.volume_set:      # итог = мастер × регулятор
                 id: media_out
-                volume: !lambda 'return id(set_tick_volume).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+                volume: !lambda 'return panel_audio::mix(id(set_tick_volume).state, id(max_volume).state);'
             - media_player.speaker.play_on_device_media_file:
                 id: media_out
                 media_file: file_tick
@@ -137,7 +137,7 @@ script:
           then:
             - script.execute:
                 id: play_soon
-                volume: !lambda 'return id(set_soon_volume_mic).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+                volume: !lambda 'return panel_audio::mix(id(set_soon_volume_mic).state, id(max_volume).state);'
                 choice: !lambda 'return id(set_soon_melody_mic).current_option();'
 
   - id: play_soon_dictor         # предсигнал календаря «Диктор»
@@ -149,7 +149,7 @@ script:
           then:
             - script.execute:
                 id: play_soon
-                volume: !lambda 'return id(set_soon_volume_dictor).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+                volume: !lambda 'return panel_audio::mix(id(set_soon_volume_dictor).state, id(max_volume).state);'
                 choice: !lambda 'return id(set_soon_melody_dictor).current_option();'
 
   - id: preview_soon_melody_mic
@@ -161,7 +161,7 @@ script:
           then:
             - script.execute:
                 id: play_soon
-                volume: !lambda 'return id(set_soon_volume_mic).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+                volume: !lambda 'return panel_audio::mix(id(set_soon_volume_mic).state, id(max_volume).state);'
                 choice: !lambda 'return id(set_soon_melody_mic).current_option();'
 
   - id: preview_soon_melody_dictor
@@ -173,7 +173,7 @@ script:
           then:
             - script.execute:
                 id: play_soon
-                volume: !lambda 'return id(set_soon_volume_dictor).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+                volume: !lambda 'return panel_audio::mix(id(set_soon_volume_dictor).state, id(max_volume).state);'
                 choice: !lambda 'return id(set_soon_melody_dictor).current_option();'
 
   # Общая мелодия: выбор приходит параметром (какой календарь зовёт).
@@ -278,7 +278,7 @@ script:
     then:
       - media_player.volume_set:
           id: media_out
-          volume: !lambda 'return id(set_volume_mic).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+          volume: !lambda 'return panel_audio::mix(id(set_volume_mic).state, id(max_volume).state);'
       - script.execute:
           id: play_melody
           option: !lambda 'return id(set_melody).current_option();'
@@ -288,7 +288,7 @@ script:
     then:
       - media_player.volume_set:
           id: media_out
-          volume: !lambda 'return id(set_volume_dictor).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+          volume: !lambda 'return panel_audio::mix(id(set_volume_dictor).state, id(max_volume).state);'
       - script.execute:
           id: play_melody
           option: !lambda 'return id(set_dictor_melody).current_option();'
@@ -351,7 +351,7 @@ script:
                 ms: 20000                # реальное выключение — on_idle по завершении файла
             - media_player.volume_set:   # итог = мастер × «Громкость файла»
                 id: media_out
-                volume: !lambda 'return id(set_volume_file).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+                volume: !lambda 'return panel_audio::mix(id(set_volume_file).state, id(max_volume).state);'
             # Флаг и подпись — до play_media: синхронный on_idle/on_play
             # должен видеть listening=true, а сторожа — метку попытки.
             - lambda: 'id(listening_last_ms) = millis(); id(listening) = true;'

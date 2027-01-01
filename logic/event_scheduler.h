@@ -54,6 +54,11 @@ inline void prune(const std::vector<panel_ui::Event> &events) {
 }
 
 // Задержка предсигнала по строке select-а «Beep Time *».
+// Ф-064: сопоставление текста опции предсигнала секундам — подстрочный матчинг
+// («1,5»→90, «2,5»→150, «5,5»→330, иначе 30). Хрупко: «11,5» содержит «1,5»
+// и даст 90, «15,5» содержит «5,5» и даст 330 (см. тесты-ловушки).
+// При переименовании опций dd_soon_time_* в ui/settings.yaml — править эту
+// функцию и тесты test_events.cpp в той же волне.
 inline int lead_seconds(const std::string &opt) {
   if (opt.find("1,5") != std::string::npos) return 90;
   if (opt.find("2,5") != std::string::npos) return 150;

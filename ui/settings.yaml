@@ -389,6 +389,8 @@ lvgl:
                     styles: style_text
                     text_align: left
                     text: "Задержка"
+                # Ф-064 (F4): опции обязаны быть строчными — parse_secs
+                # (std::tolower, C-locale) не знает кириллические заглавные.
                 - dropdown:
                     id: dd_standby_delay
                     symbol: "\uE136"
@@ -703,6 +705,10 @@ lvgl:
                     text_font: font_32
                     styles: style_text
                     text: "Время до события"
+                # Ф-064 (F4/F5): опции обязаны быть строчными (parse_secs);
+                # «0,5/1,5/2,5/5,5» матчатся в event_scheduler::lead_seconds
+                # подстрочно («11,5»→90, «15,5»→330 — тесты-ловушки) — при
+                # переименовании править lead_seconds и тесты в той же волне.
                 - dropdown:
                     id: dd_soon_time_mic
                     symbol: "\uE136"
@@ -998,6 +1004,10 @@ lvgl:
                     text_font: font_32
                     styles: style_text
                     text: "Время до события"
+                # Ф-064 (F4/F5): опции обязаны быть строчными (parse_secs);
+                # «0,5/1,5/2,5/5,5» матчатся в event_scheduler::lead_seconds
+                # подстрочно («11,5»→90, «15,5»→330 — тесты-ловушки) — при
+                # переименовании править lead_seconds и тесты в той же волне.
                 - dropdown:
                     id: dd_soon_time_dictor
                     symbol: "\uE136"

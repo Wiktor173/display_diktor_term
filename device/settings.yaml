@@ -124,7 +124,7 @@ number:
             then:
               - media_player.volume_set:      # итог = мастер × регулятор
                   id: media_out
-                  volume: !lambda "return x * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;"
+                  volume: !lambda "return panel_audio::mix(x, id(max_volume).state);"
   - platform: template
     id: set_volume_dictor
     name: "Main Vol Dictor"
@@ -146,7 +146,7 @@ number:
             then:
               - media_player.volume_set:      # итог = мастер × регулятор
                   id: media_out
-                  volume: !lambda "return x * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;"
+                  volume: !lambda "return panel_audio::mix(x, id(max_volume).state);"
   - platform: template
     id: set_brightness
     name: "Brightness"
@@ -166,11 +166,11 @@ number:
         # яркость сна применяет logic/modes.yaml
         - if:
             condition:
-              lambda: "return id(ui_ready) && !id(standby_active);"
+              lambda: "return id(ui_ready) && !id(standby_active) && !isnan(x);"
             then:
               - light.turn_on:
                   id: panel_backlight
-                  brightness: !lambda "return x * (isnan(id(max_brightness).state) ? 100.0f : id(max_brightness).state) / 10000.0f;"
+                  brightness: !lambda "return panel_audio::mix(x, id(max_brightness).state);"
                   transition_length: 0s
   # Громкость предсигнала — отдельная для каждого календаря.
   - platform: template
