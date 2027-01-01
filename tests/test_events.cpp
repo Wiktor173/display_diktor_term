@@ -30,7 +30,7 @@ static long T(int h, int m, int s = 0) {
 }
 
 static void reset_all() {
-  panel_ui::g_events.clear();
+  panel_ui::model_clear();
   panel_ui::g_last_payload.clear();
   panel_ui::g_now = 0;
   panel_ui::g_actual_s = 300;

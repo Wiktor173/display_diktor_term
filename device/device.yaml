@@ -86,6 +86,13 @@ esphome:
         - lvgl.label.update:
             id: lbl_list_actual_val
             text: !lambda "return to_string((int) id(set_list_actual).state);"
+        - if:                   # старт в режиме сна: убрать вспышку RESTORE_DEFAULT_ON
+            condition:
+              lambda: "return id(set_standby_mode).state;"
+            then:
+              - light.turn_off:
+                  id: panel_backlight
+                  transition_length: 0s
     - priority: -150.0       # плавный ramp громкости DAC — смена громкости на ходу без щелчка
       then:
         - lambda: |-

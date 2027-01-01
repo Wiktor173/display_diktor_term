@@ -27,6 +27,21 @@ number:
     initial_value: 100
     restore_value: true
     optimistic: true
+    on_value:                  # пересчёт текущей громкости пропорционально мастеру
+      then:
+        - lambda: |-
+            static float prev_master = -1.0f;
+            if (prev_master <= 0.0f) { prev_master = x; return; }
+            const auto st = id(media_out).state;
+            if (st != media_player::MEDIA_PLAYER_STATE_PLAYING && st != media_player::MEDIA_PLAYER_STATE_ANNOUNCING) {
+              prev_master = x;
+              return;
+            }
+            float v = (x == 0.0f) ? 0.0f : id(media_out).volume * x / prev_master;
+            if (v < 0.0f) v = 0.0f;
+            if (v > 1.0f) v = 1.0f;
+            id(media_out).make_call().set_volume(v).perform();
+            prev_master = x;
   # Ф-056: логический номер панели (1–99) — в NVS, передаётся полем panel
   # в событиях HA для маршрутизации ответов/команд; в коде прошивки номер не зашит.
   - platform: template
@@ -77,9 +92,13 @@ number:
         - lvgl.label.update:
             id: lbl_vol_mic_val
             text: !lambda "return to_string((int) x);"
-        - media_player.volume_set:      # итог = мастер × регулятор
-            id: media_out
-            volume: !lambda "return x * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;"
+        - if:                           # до готовности UI железо не дёргаем
+            condition:
+              lambda: "return id(ui_ready);"
+            then:
+              - media_player.volume_set:      # итог = мастер × регулятор
+                  id: media_out
+                  volume: !lambda "return x * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;"
   - platform: template
     id: set_volume_dictor
     name: "Main Vol Dictor"
@@ -95,9 +114,13 @@ number:
         - lvgl.label.update:
             id: lbl_vol_dictor_val
             text: !lambda "return to_string((int) x);"
-        - media_player.volume_set:      # итог = мастер × регулятор
-            id: media_out
-            volume: !lambda "return x * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;"
+        - if:                           # до готовности UI железо не дёргаем
+            condition:
+              lambda: "return id(ui_ready);"
+            then:
+              - media_player.volume_set:      # итог = мастер × регулятор
+                  id: media_out
+                  volume: !lambda "return x * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;"
   - platform: template
     id: set_brightness
     name: "Brightness"
@@ -117,7 +140,7 @@ number:
         # яркость сна применяет logic/modes.yaml
         - if:
             condition:
-              lambda: "return !id(standby_active);"
+              lambda: "return id(ui_ready) && !id(standby_active);"
             then:
               - light.turn_on:
                   id: panel_backlight
@@ -339,16 +362,24 @@ switch:
     restore_state: all
     on_turn_on:
       then:
-        - homeassistant.service:
-            service: input_boolean.turn_on
-            data:
-              entity_id: input_boolean.panel_admin_debug
+        - if:                  # эхо-петля: не дублировать состояние из HA
+            condition:
+              lambda: 'return id(set_debug).state != id(bs_ha_debug).state;'
+            then:
+              - homeassistant.service:
+                  service: input_boolean.turn_on
+                  data:
+                    entity_id: input_boolean.panel_admin_debug
     on_turn_off:
       then:
-        - homeassistant.service:
-            service: input_boolean.turn_off
-            data:
-              entity_id: input_boolean.panel_admin_debug
+        - if:
+            condition:
+              lambda: 'return id(set_debug).state != id(bs_ha_debug).state;'
+            then:
+              - homeassistant.service:
+                  service: input_boolean.turn_off
+                  data:
+                    entity_id: input_boolean.panel_admin_debug
   # Подробный лог: уведомления/события пишутся в лог только при включённом
   # переключателе (см. ui/banner.yaml, device/audio.yaml). Локальная настройка.
   - platform: lvgl

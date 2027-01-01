@@ -14,10 +14,11 @@ globals:
     type: bool
     initial_value: "false"
     restore_value: no
-  # Текущая вкладка — для авто-возврата на «Главную» (logic/modes.yaml)
+  # Текущая вкладка — для авто-возврата на «Главную» (logic/modes.yaml).
+  # Стартует пустой: первый show_page("home") должен выполнить инициализацию таббара.
   - id: active_tab
     type: std::string
-    initial_value: '"home"'
+    initial_value: '""'
     restore_value: no
   # Признак подключения Home Assistant (значок HA на «Главной»)
   - id: ha_connected
@@ -50,6 +51,16 @@ globals:
     type: bool
     initial_value: "false"
     restore_value: yes
+  # Флаг «степпер изменён, ждём фиксации» (ui/settings.yaml)
+  - id: step_dirty
+    type: bool
+    initial_value: "false"
+    restore_value: no
+  # Флаг «идёт прослушивание файла события» (ui/banner.yaml)
+  - id: listening
+    type: bool
+    initial_value: "false"
+    restore_value: no
   # Активное действие и выбранное событие для модальных подтверждений.
   - id: modal_action
     type: std::string

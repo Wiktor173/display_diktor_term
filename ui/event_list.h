@@ -143,8 +143,10 @@ inline bool rebuild_views(long now, int actual_s) {
 }
 
 // Применить текущие g_now/g_actual_s к спискам (перерисовать при изменениях).
-inline void apply() {
-  if (rebuild_views(g_now, g_actual_s)) render_all();
+// force=true — перерисовать даже без изменения состава (например, после init).
+inline void apply(bool force = false) {
+  const bool changed = rebuild_views(g_now, g_actual_s);
+  if (changed || force) render_all();
 }
 
 inline void list_init(int list_id, lv_obj_t *container, lv_style_t *text_style,

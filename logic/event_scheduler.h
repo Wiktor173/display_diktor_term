@@ -9,6 +9,7 @@
 
 #include <deque>
 #include <string>
+#include <unordered_set>
 #include <vector>
 #include "event_core.h"
 
@@ -37,15 +38,12 @@ inline void mark(std::deque<std::string> &d, const std::string &k) {
 
 // Убрать из истории срабатываний ключи событий, которых больше нет в модели.
 inline void prune(const std::vector<panel_ui::Event> &events) {
-  auto alive = [&](const std::string &k) {
-    for (const auto &e : events) {
-      if (key_of(e) == k) return true;
-    }
-    return false;
-  };
+  std::unordered_set<std::string> alive;
+  alive.reserve(events.size() * 2 + 1);
+  for (const auto &e : events) alive.insert(key_of(e));
   auto prune_one = [&](std::deque<std::string> &d) {
     for (auto it = d.begin(); it != d.end();) {
-      if (!alive(*it)) it = d.erase(it);
+      if (alive.find(*it) == alive.end()) it = d.erase(it);
       else ++it;
     }
   };

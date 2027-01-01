@@ -19,7 +19,7 @@ substitutions:
   color_sw_off: "0xC3CDD8"      # спокойный нейтральный цвет выключателя
   color_icon: "0x8A97A6"        # неактивные иконки таббара
 
-# Светлая палитра: почти белый фон, белые карточки, мягкий бирюзовый акцент.
+# Светлая палитра: почти белый фон, белые карточки, мягкий синий акцент.
   color_light_bg: "0xF3F5F9"
   color_light_text: "0x1C2733"
   color_light_accent: "0x2EA8FF"
@@ -32,7 +32,7 @@ substitutions:
   color_light_sw_off: "0xC3CDD8"
   color_light_icon: "0x8A97A6"
 
-# Тёмная палитра: глубокий графит, светлый текст, светлый бирюзовый акцент.
+# Тёмная палитра: глубокий графит, светлый текст, светлый синий акцент.
   color_dark_bg: "0x0E1520"
   color_dark_text: "0xE8EEF5"
   color_dark_accent: "0x46C2D1"

@@ -37,10 +37,10 @@ interval:
             lambda: 'return !lv_obj_has_flag(id(cont_diag), LV_OBJ_FLAG_HIDDEN);'
           then:
             - lambda: |-
-                static char t_reset[96] = "", t_ip[96] = "", t_ssid[96] = "",
-                            t_bssid[96] = "", t_mac[96] = "", t_up[96] = "",
-                            t_temp[96] = "", t_batt[96] = "", t_status[96] = "",
-                            t_esph[96] = "", t_c6[96] = "", t_panel[48] = "";
+                static char t_reset[112] = "", t_ip[112] = "", t_ssid[112] = "",
+                            t_bssid[112] = "", t_mac[112] = "", t_up[112] = "",
+                            t_temp[112] = "", t_batt[112] = "", t_status[112] = "",
+                            t_esph[112] = "", t_c6[112] = "", t_panel[112] = "";
                 char buf[112];
                 snprintf(buf, sizeof(buf), "Причина сброса: %s", id(ti_reset).state.c_str());
                 if (strcmp(buf, t_reset) != 0) { strlcpy(t_reset, buf, sizeof(t_reset)); lv_label_set_text(id(lbl_diag_reset), buf); }

@@ -95,6 +95,7 @@ lvgl:
               on_click:
                 then:
                   - script.execute: show_zone_modal
+          # Индикатор режима (обновляется из device/sensors.yaml), не кнопка.
           - obj:
               id: btn_home_dinamic
               x: 640
@@ -103,9 +104,6 @@ lvgl:
               height: 144
               styles: style_icon_button
               scrollable: false
-              clickable: true
-              pressed:
-                styles: [style_pressed]
               widgets:
                 - label:
                     id: lbl_home_dinamic_icon
@@ -192,7 +190,7 @@ lvgl:
                 - label:
                     id: lbl_weekday
                     x: 0
-                    y: 34
+                    y: 38
                     width: 245
                     height: 28
                     text_font: font_24
@@ -251,7 +249,7 @@ lvgl:
                 - label:
                     id: lbl_temp_place
                     x: 0
-                    y: 34
+                    y: 38
                     width: 245
                     height: 28
                     text_font: font_24

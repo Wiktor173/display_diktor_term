@@ -31,13 +31,13 @@ media_player:
             if (id(set_verbose_log).state) ESP_LOGW("audio", "media idle");
         - if:                  # Ф-019: прослушивание файла завершено — вернуть кнопку
             condition:
-              lambda: 'return id(modal_action) == "playing";'
+              lambda: 'return id(listening);'
             then:
               - lambda: |-
                   if (id(set_verbose_log).state)
                     ESP_LOGW("audio", "file playback finished (on_idle)");
               - output.turn_off: pa_ctrl
-              - lambda: 'id(modal_action) = "ask_delete";'
+              - lambda: 'id(listening) = false;'
               - lvgl.label.update:
                   id: lbl_modal_listen
                   text: "ПРОСЛУШАТЬ"

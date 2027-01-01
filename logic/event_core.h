@@ -12,6 +12,7 @@
 #include <ctime>
 #include <deque>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace panel_ui {
@@ -44,6 +45,7 @@ struct StreamStats {
 
 // Единая модель событий (все события потока, отсортированы по началу).
 inline std::vector<Event> g_events;
+inline std::unordered_set<std::string> g_keys;   // ключи event_key() добавленных событий
 inline std::string g_last_payload;
 inline long g_now = 0;            // «настенное» текущее время (сек), обновляет clock
 inline int g_actual_s = 300;      // период актуальности списков (сек)
@@ -101,6 +103,10 @@ inline long iso_wall_ts(const std::string &iso) {
   } else if (n == 5) {
     se = 0;
   }
+  // Валидация диапазонов: mktime нормализует 2026-13-45, такое отсекаем.
+  if (y < 2020 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31 || h < 0 || h > 23 ||
+      mi < 0 || mi > 59 || se < 0 || se > 60)
+    return 0;
   struct tm tmv = {};
   tmv.tm_year = y - 1900;
   tmv.tm_mon = mo - 1;
@@ -145,6 +151,7 @@ inline void stream_note_payload(size_t bytes) {
 
 inline void model_clear() {
   g_events.clear();
+  g_keys.clear();
 }
 
 // Добавить событие с валидацией: src ∈ {m,d}, непустые summary/st, st
@@ -173,12 +180,16 @@ inline bool model_add_checked(const std::string &source, const std::string &uid,
   e.summary = summary;
   e.start = start;
   e.wall_ts = wall;
+  // Обрезка длинных строк (защита памяти/разметки от гигантских полей HA).
+  if (e.summary.size() > 512) e.summary.resize(512);
+  if (e.start.size() > 512) e.start.resize(512);
+  if (e.uid.size() > 64) e.uid.resize(64);
+  if (e.recurrence_id.size() > 64) e.recurrence_id.resize(64);
+  if (e.source.size() > 64) e.source.resize(64);
   const std::string k = event_key(e);
-  for (const auto &old : g_events) {
-    if (event_key(old) == k) {
-      g_stream.duplicates++;
-      return false;
-    }
+  if (!g_keys.insert(k).second) {
+    g_stream.duplicates++;
+    return false;
   }
   g_events.push_back(e);
   g_stream.accepted++;
@@ -206,8 +217,13 @@ inline int nearest_index(const char *src, long now) {
 }
 
 // Видимость события в списке: now < start + list_actual (при now <= 0 — все).
+// События «весь день» (ISO без времени) актуальны до конца дня (start + 86400).
 inline bool event_visible(const Event &e, long now, int actual_s) {
-  if (now > 0 && e.wall_ts > 0 && now >= e.wall_ts + (long) actual_s) return false;
+  if (now > 0 && e.wall_ts > 0) {
+    const bool all_day = e.start.size() < 16 || (e.start[10] != 'T' && e.start[10] != ' ');
+    const long ttl = all_day ? 86400L : (long) actual_s;
+    if (now >= e.wall_ts + ttl) return false;
+  }
   return true;
 }
 

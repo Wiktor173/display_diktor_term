@@ -9,6 +9,7 @@ script:
       page: string
     then:
       - lambda: |-
+          if (page == id(active_tab)) return;
           if (id(set_verbose_log).state) ESP_LOGW("ui", "show_page(%s)", page.c_str());
           int idx = 0;
           if (page == "microphone") idx = 1;

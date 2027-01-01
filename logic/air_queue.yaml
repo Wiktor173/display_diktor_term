@@ -28,6 +28,11 @@ script:
               ESP_LOGW("air", "update_air_queue: не-JSON payload=[%.60s] — игнор", payload.c_str());
             return;
           }
+          if (payload.size() > 2048) {
+            if (id(set_verbose_log).state)
+              ESP_LOGW("air", "update_air_queue: payload too big len=%d — пропуск", (int) payload.size());
+            return;
+          }
           if (payload == airq::g_last_payload) return;
 
           int count = 0;
@@ -38,8 +43,17 @@ script:
             return;
           }
           JsonArray root = doc.as<JsonArray>();
+          int skipped = 0;
           for (JsonObject o : root) {
             if (count >= airq::QUEUE_MAX) break;
+            // Валидация обязательных полей: id — непустая строка, p и rt — целые.
+            const bool id_ok = o["id"].is<const char*>() && o["id"].as<std::string>().size() > 0;
+            if (!id_ok || !o["p"].is<int>() || !o["rt"].is<int>()) {
+              skipped++;
+              if (id(set_verbose_log).state)
+                ESP_LOGW("air", "update_air_queue: запись пропущена (id/p/rt)");
+              continue;
+            }
             airq::Item &it = airq::g_items[count];
             it.id = o["id"].as<std::string>();
             it.list_text = o["s"].as<std::string>();
@@ -48,8 +62,10 @@ script:
             it.p = o["p"].as<int>();     // Ф-053: 0 — не играет/старт не разрешён, 3 — ожидание, 2 — команда отдана, 1 — играет
             it.rt = o["rt"].as<int>();   // завершённые воспроизведения (номер повтора = rt+1)
             if (it.list_text.empty()) it.list_text = it.full_summary;
-            if (!it.id.empty()) count++;
+            count++;
           }
+          if (skipped > 0 && id(set_verbose_log).state)
+            ESP_LOGW("air", "update_air_queue: пропущено записей=%d", skipped);
           airq::g_count = count;
           airq::g_last_payload = payload;
           if (id(set_verbose_log).state)

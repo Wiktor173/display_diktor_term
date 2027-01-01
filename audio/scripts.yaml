@@ -10,35 +10,44 @@ script:
       volume: float
       choice: string
     then:
-      - script.execute:               # событие будит экран из режима ожидания
-          id: wake_screen
-          seconds: 10
-      - output.turn_on: pa_ctrl    # усилитель — только на время воспроизведения
-      - script.execute:
-          id: amp_off_soon
-          ms: 2500
-      - media_player.volume_set:
-          id: media_out
-          volume: !lambda 'return volume;'
-      - choose:
-          - if:
-              lambda: 'return choice == "Бип";'
-            then:
-              - media_player.speaker.play_on_device_media_file:
-                  id: media_out
-                  media_file: file_soon
-                  announcement: true
-          - if:
-              lambda: 'return choice == "Бип 2";'
-            then:
-              - media_player.speaker.play_on_device_media_file:
-                  id: media_out
-                  media_file: file_soon2
-                  announcement: true
-          - else:
-              - script.execute:
-                  id: play_melody
-                  option: !lambda 'return choice;'
+      - lambda: 'id(listening) = false;'   # перехват пайплайна сбрасывает владельца
+      - wait_until:
+          condition:
+            lambda: 'return id(ui_ready);'
+          timeout: 10s
+      - if:                           # без готовности UI звук не воспроизводим
+          condition:
+            lambda: 'return id(ui_ready);'
+          then:
+            - script.execute:               # событие будит экран из режима ожидания
+                id: wake_screen
+                seconds: 10
+            - output.turn_on: pa_ctrl    # усилитель — только на время воспроизведения
+            - script.execute:
+                id: amp_off_soon
+                ms: 2500
+            - media_player.volume_set:
+                id: media_out
+                volume: !lambda 'return volume;'
+            - choose:
+                - if:
+                    lambda: 'return choice == "Бип";'
+                  then:
+                    - media_player.speaker.play_on_device_media_file:
+                        id: media_out
+                        media_file: file_soon
+                        announcement: true
+                - if:
+                    lambda: 'return choice == "Бип 2";'
+                  then:
+                    - media_player.speaker.play_on_device_media_file:
+                        id: media_out
+                        media_file: file_soon2
+                        announcement: true
+                - else:
+                    - script.execute:
+                        id: play_melody
+                        option: !lambda 'return choice;'
 
   - id: play_tick               # «тик» — щелчок нажатия кнопок UI (~30 мс, тихо)
     mode: single                # частые нажатия не ставят очередь
@@ -113,6 +122,7 @@ script:
     parameters:
       option: string
     then:
+      - lambda: 'id(listening) = false;'   # мелодия перехватывает пайплайн
       - if:
           condition:
             lambda: "return id(ui_ready);"   # до готовности LVGL играть нельзя — упадёт
@@ -236,7 +246,16 @@ script:
                 const float db = x <= 0.0001f ? -96.0f : -48.0f * (1.0f - x) - 6.0f * x;
                 float reg = (95.5f + db) / 95.5f;
                 if (reg < 0.0f) reg = 0.0f;
-                id(dac_out).set_volume(0.75f * reg);
+                const float target = 0.75f * reg;
+                static float last_sent = -1.0f;
+                static uint32_t last_ms = 0;
+                const uint32_t now = millis();
+                if (now - last_ms > 500) last_sent = -1.0f;   // новый сеанс — вернуть громкость DAC
+                last_ms = now;
+                if (fabsf(target - last_sent) > 0.001f) {
+                  id(dac_out).set_volume(target);
+                  last_sent = target;
+                }
                 if (id(set_verbose_log).state)
                   ESP_LOGW("audio", "dac_volume_watch: x=%.2f reg=%.3f", x, reg);
             - delay: 400ms
@@ -290,7 +309,7 @@ script:
                   size_t p = u.find("/local/");
                   if (p == std::string::npos) return std::string("");
                   return std::string("${ha_url}") + u.substr(p);
-            - lambda: 'id(modal_action) = "playing";'
+            - lambda: 'id(listening) = true;'
             - lvgl.label.update:
                 id: lbl_modal_listen
                 text: "СТОП"
@@ -307,16 +326,20 @@ script:
   - id: stop_event_file         # Ф-019: остановить прослушивание (кнопка «СТОП»)
     mode: single
     then:
-      - lambda: |-
-          if (id(set_verbose_log).state)
-            ESP_LOGW("audio", "stop_event_file: loc=[%s]", id(selected_dictor_location).c_str());
-      - media_player.stop:
-          id: media_out
-      - output.turn_off: pa_ctrl
-      - lambda: 'if (id(modal_action) == "playing") id(modal_action) = "ask_delete";'
-      - lvgl.label.update:
-          id: lbl_modal_listen
-          text: "ПРОСЛУШАТЬ"
+      - if:                     # чужое воспроизведение не обрываем
+          condition:
+            lambda: 'return id(listening);'
+          then:
+            - lambda: |-
+                if (id(set_verbose_log).state)
+                  ESP_LOGW("audio", "stop_event_file: loc=[%s]", id(selected_dictor_location).c_str());
+            - media_player.stop:
+                id: media_out
+            - output.turn_off: pa_ctrl
+            - lambda: 'id(listening) = false;'
+            - lvgl.label.update:
+                id: lbl_modal_listen
+                text: "ПРОСЛУШАТЬ"
 
 # -----------------------------------------------------------------------------
 # Настройки: см. device/settings.yaml — громкости, яркость, мелодии

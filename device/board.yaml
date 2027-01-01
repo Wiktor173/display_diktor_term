@@ -171,6 +171,7 @@ sensor:
     update_interval: 30s
     lambda: |-
       float v = id(batt_v).state;
+      if (std::isnan(v)) return {};
       if (v < 3.0f) return {0.0f};
       if (v > 4.2f) return {100.0f};
       return {(v - 3.0f) / 1.2f * 100.0f};

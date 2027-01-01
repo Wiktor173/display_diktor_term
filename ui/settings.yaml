@@ -173,15 +173,25 @@ lvgl:
                         - number.decrement:
                             id: set_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_brightness).state - id(set_brightness).traits.get_step();
+                            if (v > id(set_brightness).traits.get_max_value()) v = id(set_brightness).traits.get_max_value();
+                            if (v < id(set_brightness).traits.get_min_value()) v = id(set_brightness).traits.get_min_value();
+                            if (v != id(set_brightness).state) { id(set_brightness).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_brightness).state > id(set_brightness).traits.get_min_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.decrement:
-                                  id: set_brightness
-                                  cycle: false
+                              - lambda: 'id(set_brightness).make_call().set_value(id(set_brightness).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     id: lbl_bri_val
                     x: 610
@@ -215,15 +225,25 @@ lvgl:
                         - number.increment:
                             id: set_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_brightness).state + id(set_brightness).traits.get_step();
+                            if (v > id(set_brightness).traits.get_max_value()) v = id(set_brightness).traits.get_max_value();
+                            if (v < id(set_brightness).traits.get_min_value()) v = id(set_brightness).traits.get_min_value();
+                            if (v != id(set_brightness).state) { id(set_brightness).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_brightness).state < id(set_brightness).traits.get_max_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.increment:
-                                  id: set_brightness
-                                  cycle: false
+                              - lambda: 'id(set_brightness).make_call().set_value(id(set_brightness).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     x: 24
                     y: 132
@@ -297,15 +317,25 @@ lvgl:
                         - number.decrement:
                             id: set_list_actual
                             cycle: false
-                    on_long_press_repeat:
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_list_actual).state - id(set_list_actual).traits.get_step();
+                            if (v > id(set_list_actual).traits.get_max_value()) v = id(set_list_actual).traits.get_max_value();
+                            if (v < id(set_list_actual).traits.get_min_value()) v = id(set_list_actual).traits.get_min_value();
+                            if (v != id(set_list_actual).state) { id(set_list_actual).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_list_actual).state > id(set_list_actual).traits.get_min_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.decrement:
-                                  id: set_list_actual
-                                  cycle: false
+                              - lambda: 'id(set_list_actual).make_call().set_value(id(set_list_actual).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     id: lbl_list_actual_val
                     x: 610
@@ -339,15 +369,25 @@ lvgl:
                         - number.increment:
                             id: set_list_actual
                             cycle: false
-                    on_long_press_repeat:
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_list_actual).state + id(set_list_actual).traits.get_step();
+                            if (v > id(set_list_actual).traits.get_max_value()) v = id(set_list_actual).traits.get_max_value();
+                            if (v < id(set_list_actual).traits.get_min_value()) v = id(set_list_actual).traits.get_min_value();
+                            if (v != id(set_list_actual).state) { id(set_list_actual).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_list_actual).state < id(set_list_actual).traits.get_max_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.increment:
-                                  id: set_list_actual
-                                  cycle: false
+                              - lambda: 'id(set_list_actual).make_call().set_value(id(set_list_actual).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
 
                 # Режим ожидания
                 - label:
@@ -436,15 +476,25 @@ lvgl:
                         - number.decrement:
                             id: set_standby_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_standby_brightness).state - id(set_standby_brightness).traits.get_step();
+                            if (v > id(set_standby_brightness).traits.get_max_value()) v = id(set_standby_brightness).traits.get_max_value();
+                            if (v < id(set_standby_brightness).traits.get_min_value()) v = id(set_standby_brightness).traits.get_min_value();
+                            if (v != id(set_standby_brightness).state) { id(set_standby_brightness).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_standby_brightness).state > id(set_standby_brightness).traits.get_min_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.decrement:
-                                  id: set_standby_brightness
-                                  cycle: false
+                              - lambda: 'id(set_standby_brightness).make_call().set_value(id(set_standby_brightness).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     id: lbl_standby_bri_val
                     x: 610
@@ -478,15 +528,25 @@ lvgl:
                         - number.increment:
                             id: set_standby_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_standby_brightness).state + id(set_standby_brightness).traits.get_step();
+                            if (v > id(set_standby_brightness).traits.get_max_value()) v = id(set_standby_brightness).traits.get_max_value();
+                            if (v < id(set_standby_brightness).traits.get_min_value()) v = id(set_standby_brightness).traits.get_min_value();
+                            if (v != id(set_standby_brightness).state) { id(set_standby_brightness).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_standby_brightness).state < id(set_standby_brightness).traits.get_max_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.increment:
-                                  id: set_standby_brightness
-                                  cycle: false
+                              - lambda: 'id(set_standby_brightness).make_call().set_value(id(set_standby_brightness).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
 
                 # Навигация
                 - label:
@@ -580,7 +640,7 @@ lvgl:
               clickable: true
               scroll_dir: VER
               scroll_elastic: false
-              scrollbar_mode: ACTIVE
+              scrollbar_mode: auto
               scroll_momentum: true
               hidden: true
               widgets:
@@ -644,15 +704,25 @@ lvgl:
                         - number.decrement:
                             id: set_soon_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_soon_volume_mic).state - id(set_soon_volume_mic).traits.get_step();
+                            if (v > id(set_soon_volume_mic).traits.get_max_value()) v = id(set_soon_volume_mic).traits.get_max_value();
+                            if (v < id(set_soon_volume_mic).traits.get_min_value()) v = id(set_soon_volume_mic).traits.get_min_value();
+                            if (v != id(set_soon_volume_mic).state) { id(set_soon_volume_mic).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_soon_volume_mic).state > id(set_soon_volume_mic).traits.get_min_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.decrement:
-                                  id: set_soon_volume_mic
-                                  cycle: false
+                              - lambda: 'id(set_soon_volume_mic).make_call().set_value(id(set_soon_volume_mic).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     id: lbl_soon_mic_val
                     x: 610
@@ -686,15 +756,25 @@ lvgl:
                         - number.increment:
                             id: set_soon_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_soon_volume_mic).state + id(set_soon_volume_mic).traits.get_step();
+                            if (v > id(set_soon_volume_mic).traits.get_max_value()) v = id(set_soon_volume_mic).traits.get_max_value();
+                            if (v < id(set_soon_volume_mic).traits.get_min_value()) v = id(set_soon_volume_mic).traits.get_min_value();
+                            if (v != id(set_soon_volume_mic).state) { id(set_soon_volume_mic).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_soon_volume_mic).state < id(set_soon_volume_mic).traits.get_max_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.increment:
-                                  id: set_soon_volume_mic
-                                  cycle: false
+                              - lambda: 'id(set_soon_volume_mic).make_call().set_value(id(set_soon_volume_mic).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     x: 24
                     y: 240
@@ -798,15 +878,25 @@ lvgl:
                         - number.decrement:
                             id: set_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_volume_mic).state - id(set_volume_mic).traits.get_step();
+                            if (v > id(set_volume_mic).traits.get_max_value()) v = id(set_volume_mic).traits.get_max_value();
+                            if (v < id(set_volume_mic).traits.get_min_value()) v = id(set_volume_mic).traits.get_min_value();
+                            if (v != id(set_volume_mic).state) { id(set_volume_mic).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_volume_mic).state > id(set_volume_mic).traits.get_min_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.decrement:
-                                  id: set_volume_mic
-                                  cycle: false
+                              - lambda: 'id(set_volume_mic).make_call().set_value(id(set_volume_mic).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     id: lbl_vol_mic_val
                     x: 610
@@ -840,15 +930,25 @@ lvgl:
                         - number.increment:
                             id: set_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_volume_mic).state + id(set_volume_mic).traits.get_step();
+                            if (v > id(set_volume_mic).traits.get_max_value()) v = id(set_volume_mic).traits.get_max_value();
+                            if (v < id(set_volume_mic).traits.get_min_value()) v = id(set_volume_mic).traits.get_min_value();
+                            if (v != id(set_volume_mic).state) { id(set_volume_mic).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_volume_mic).state < id(set_volume_mic).traits.get_max_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.increment:
-                                  id: set_volume_mic
-                                  cycle: false
+                              - lambda: 'id(set_volume_mic).make_call().set_value(id(set_volume_mic).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     x: 24
                     y: 544
@@ -939,15 +1039,25 @@ lvgl:
                         - number.decrement:
                             id: set_soon_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_soon_volume_dictor).state - id(set_soon_volume_dictor).traits.get_step();
+                            if (v > id(set_soon_volume_dictor).traits.get_max_value()) v = id(set_soon_volume_dictor).traits.get_max_value();
+                            if (v < id(set_soon_volume_dictor).traits.get_min_value()) v = id(set_soon_volume_dictor).traits.get_min_value();
+                            if (v != id(set_soon_volume_dictor).state) { id(set_soon_volume_dictor).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_soon_volume_dictor).state > id(set_soon_volume_dictor).traits.get_min_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.decrement:
-                                  id: set_soon_volume_dictor
-                                  cycle: false
+                              - lambda: 'id(set_soon_volume_dictor).make_call().set_value(id(set_soon_volume_dictor).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     id: lbl_soon_dictor_val
                     x: 610
@@ -981,15 +1091,25 @@ lvgl:
                         - number.increment:
                             id: set_soon_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_soon_volume_dictor).state + id(set_soon_volume_dictor).traits.get_step();
+                            if (v > id(set_soon_volume_dictor).traits.get_max_value()) v = id(set_soon_volume_dictor).traits.get_max_value();
+                            if (v < id(set_soon_volume_dictor).traits.get_min_value()) v = id(set_soon_volume_dictor).traits.get_min_value();
+                            if (v != id(set_soon_volume_dictor).state) { id(set_soon_volume_dictor).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_soon_volume_dictor).state < id(set_soon_volume_dictor).traits.get_max_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.increment:
-                                  id: set_soon_volume_dictor
-                                  cycle: false
+                              - lambda: 'id(set_soon_volume_dictor).make_call().set_value(id(set_soon_volume_dictor).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     x: 24
                     y: 860
@@ -1093,15 +1213,25 @@ lvgl:
                         - number.decrement:
                             id: set_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_volume_dictor).state - id(set_volume_dictor).traits.get_step();
+                            if (v > id(set_volume_dictor).traits.get_max_value()) v = id(set_volume_dictor).traits.get_max_value();
+                            if (v < id(set_volume_dictor).traits.get_min_value()) v = id(set_volume_dictor).traits.get_min_value();
+                            if (v != id(set_volume_dictor).state) { id(set_volume_dictor).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_volume_dictor).state > id(set_volume_dictor).traits.get_min_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.decrement:
-                                  id: set_volume_dictor
-                                  cycle: false
+                              - lambda: 'id(set_volume_dictor).make_call().set_value(id(set_volume_dictor).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     id: lbl_vol_dictor_val
                     x: 610
@@ -1135,15 +1265,25 @@ lvgl:
                         - number.increment:
                             id: set_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_volume_dictor).state + id(set_volume_dictor).traits.get_step();
+                            if (v > id(set_volume_dictor).traits.get_max_value()) v = id(set_volume_dictor).traits.get_max_value();
+                            if (v < id(set_volume_dictor).traits.get_min_value()) v = id(set_volume_dictor).traits.get_min_value();
+                            if (v != id(set_volume_dictor).state) { id(set_volume_dictor).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_volume_dictor).state < id(set_volume_dictor).traits.get_max_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.increment:
-                                  id: set_volume_dictor
-                                  cycle: false
+                              - lambda: 'id(set_volume_dictor).make_call().set_value(id(set_volume_dictor).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     x: 24
                     y: 1164
@@ -1215,15 +1355,25 @@ lvgl:
                         - number.decrement:
                             id: set_volume_file
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_volume_file).state - id(set_volume_file).traits.get_step();
+                            if (v > id(set_volume_file).traits.get_max_value()) v = id(set_volume_file).traits.get_max_value();
+                            if (v < id(set_volume_file).traits.get_min_value()) v = id(set_volume_file).traits.get_min_value();
+                            if (v != id(set_volume_file).state) { id(set_volume_file).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_volume_file).state > id(set_volume_file).traits.get_min_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.decrement:
-                                  id: set_volume_file
-                                  cycle: false
+                              - lambda: 'id(set_volume_file).make_call().set_value(id(set_volume_file).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     id: lbl_vol_file_val
                     x: 610
@@ -1257,15 +1407,25 @@ lvgl:
                         - number.increment:
                             id: set_volume_file
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_volume_file).state + id(set_volume_file).traits.get_step();
+                            if (v > id(set_volume_file).traits.get_max_value()) v = id(set_volume_file).traits.get_max_value();
+                            if (v < id(set_volume_file).traits.get_min_value()) v = id(set_volume_file).traits.get_min_value();
+                            if (v != id(set_volume_file).state) { id(set_volume_file).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_volume_file).state < id(set_volume_file).traits.get_max_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.increment:
-                                  id: set_volume_file
-                                  cycle: false
+                              - lambda: 'id(set_volume_file).make_call().set_value(id(set_volume_file).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 # --------------------------- ИНТЕРФЕЙС ----------------------------
                 - label:
                     id: lbl_tick_header
@@ -1326,15 +1486,25 @@ lvgl:
                         - number.decrement:
                             id: set_tick_volume
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_tick_volume).state - id(set_tick_volume).traits.get_step();
+                            if (v > id(set_tick_volume).traits.get_max_value()) v = id(set_tick_volume).traits.get_max_value();
+                            if (v < id(set_tick_volume).traits.get_min_value()) v = id(set_tick_volume).traits.get_min_value();
+                            if (v != id(set_tick_volume).state) { id(set_tick_volume).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_tick_volume).state > id(set_tick_volume).traits.get_min_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.decrement:
-                                  id: set_tick_volume
-                                  cycle: false
+                              - lambda: 'id(set_tick_volume).make_call().set_value(id(set_tick_volume).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'
                 - label:
                     id: lbl_tick_vol_val
                     x: 610
@@ -1368,12 +1538,22 @@ lvgl:
                         - number.increment:
                             id: set_tick_volume
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек); Ф-046: на упоре вызовов нет
+                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                      then:
+                        - lambda: |-
+                            static uint32_t last_ms = 0;
+                            const uint32_t now = millis();
+                            if (now - last_ms < 500) return;
+                            last_ms = now;
+                            float v = id(set_tick_volume).state + id(set_tick_volume).traits.get_step();
+                            if (v > id(set_tick_volume).traits.get_max_value()) v = id(set_tick_volume).traits.get_max_value();
+                            if (v < id(set_tick_volume).traits.get_min_value()) v = id(set_tick_volume).traits.get_min_value();
+                            if (v != id(set_tick_volume).state) { id(set_tick_volume).publish_state(v); id(step_dirty) = true; }
+                    on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
                         - if:
                             condition:
-                              lambda: 'return id(set_tick_volume).state < id(set_tick_volume).traits.get_max_value();'
+                              lambda: 'return id(step_dirty);'
                             then:
-                              - number.increment:
-                                  id: set_tick_volume
-                                  cycle: false
+                              - lambda: 'id(set_tick_volume).make_call().set_value(id(set_tick_volume).state).perform();'
+                              - lambda: 'id(step_dirty) = false;'

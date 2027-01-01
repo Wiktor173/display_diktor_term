@@ -55,11 +55,9 @@ script:
                 id: style_tab
                 bg_color: $color_light_bg
                 text_color: $color_light_text
-                border_color: $color_light_border
             - lvgl.style.update:
                 id: style_tab_checked
                 bg_color: $color_light_tab_active
-                border_color: $color_light_accent
                 text_color: $color_light_accent
             - lvgl.style.update:
                 id: style_danger
@@ -126,11 +124,9 @@ script:
                 id: style_tab
                 bg_color: $color_dark_bg
                 text_color: $color_dark_text
-                border_color: $color_dark_border
             - lvgl.style.update:
                 id: style_tab_checked
                 bg_color: $color_dark_tab_active
-                border_color: $color_dark_accent
                 text_color: $color_dark_accent
             - lvgl.style.update:
                 id: style_danger
@@ -227,6 +223,7 @@ interval:
 
           // ---- первое применение сохранённых настроек ----
           static bool inited = false;
+          const bool first_tick = !inited;
           if (!inited) {
             inited = true;
             // Прокрутка: быстрое затухание инерции (по умолчанию 5 % — вяло)
@@ -256,11 +253,14 @@ interval:
           // тумблер «Режим ожидания».
           static const uint32_t boot_ms = millis();
           static bool ha_seen = false;
-          if (id(ha_connected)) ha_seen = true;
+          static uint32_t disc_since = 0;
+          if (id(ha_connected)) { ha_seen = true; disc_since = 0; }
+          else if (disc_since == 0) disc_since = millis();
+          const uint32_t disc_ms = disc_since ? (uint32_t) (millis() - disc_since) : 0u;
           const bool ha_lost = !id(ha_connected) &&
-              (ha_seen || (uint32_t) (millis() - boot_ms) > 30000u);
+              (ha_seen ? disc_ms >= 20000u : (uint32_t) (millis() - boot_ms) > 30000u);
           const bool night_on = ha_lost ||
-              (!id(bs_ha_power_music).state && id(set_night_mode).state);
+              (ha_seen && !id(bs_ha_power_music).state && id(set_night_mode).state);
           static bool was_night = false;
           if (!night_on && !was_night && id(night_forced_sleep)) {
             // после перезагрузки ночной режим уже выключен — вернуть тумблер
@@ -289,7 +289,7 @@ interval:
 
           // в ожидание не уходим, пока событие держит экран разбужённым (wake_screen)
           const bool standby = id(set_standby_mode).state &&
-              idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000) &&
+              (first_tick || idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000)) &&
               (int32_t) (millis() - id(event_awake_until)) >= 0;   // Ф-046: wrap-safe дедлайн
           // blackout: сон при «Ночном режиме» или выключенном режиме работы
           // устройства (switch_power_music OFF) — подсветка гаснет полностью,
@@ -343,9 +343,12 @@ interval:
 
           // ---- авто-возврат на выбранную страницу ----
           if (id(set_auto_return).state &&
-              idle_over((uint32_t) secs(id(set_auto_return_delay).current_option()) * 1000)) {
+              idle_over((uint32_t) secs(id(set_auto_return_delay).current_option()) * 1000) &&
+              id(modal_action).empty() && !standby) {
             const std::string ret = id(set_auto_return_page).current_option();
             const std::string target = ret == "Микрофон" ? "microphone"
                                      : ret == "Диктор"    ? "dictor" : "home";
+            if (!lv_obj_has_flag(id(zone_overlay), LV_OBJ_FLAG_HIDDEN))
+              id(close_zone_modal).execute();
             if (id(active_tab) != target) id(show_page).execute(target);
           }
