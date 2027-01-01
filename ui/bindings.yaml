@@ -147,11 +147,11 @@ script:
           }
           panel_ui::stream_note_payload(payload.size());
           if (rejected_ver > 0) {
-            if (payload != panel_ui::g_last_payload) {
-              if (id(set_verbose_log).state)
-                ESP_LOGW("ui", "update_events: unsupported stream version %d — ignore", rejected_ver);
-              panel_ui::g_last_payload = payload;
-            }
+            // Выше guard `payload == g_last_payload` уже выполнен: сюда доходим
+            // только с новым payload — запоминаем его и пишем WARN один раз.
+            if (id(set_verbose_log).state)
+              ESP_LOGW("ui", "update_events: unsupported stream version %d — ignore", rejected_ver);
+            panel_ui::g_last_payload = payload;
             return;
           }
           panel_ui::g_last_payload = payload;

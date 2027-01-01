@@ -74,7 +74,7 @@ inline std::vector<panel_ui::Event> take_due_soon(long now, const std::string &s
   std::vector<panel_ui::Event> out;
   if (now <= 0) return out;
   for (const auto &e : panel_ui::g_events) {
-    if (e.source != src || e.wall_ts <= 0) continue;
+    if (e.source != src || e.all_day || e.wall_ts <= 0) continue;
     const uint64_t k = key_of(e);
     if (has_key(g_fired_soon, k)) continue;
     const long due = e.wall_ts - (long) lead_s;
@@ -88,11 +88,12 @@ inline std::vector<panel_ui::Event> take_due_soon(long now, const std::string &s
 
 // Мелодия старта: события обоих календарей, у которых наступил старт
 // (start <= now <= start + TOLERANCE_S). Сработавшие помечаются все.
+// Ф-065: «Весь день» (all_day) не имеет момента старта — пропускается.
 inline std::vector<panel_ui::Event> take_due_main(long now) {
   std::vector<panel_ui::Event> out;
   if (now <= 0) return out;
   for (const auto &e : panel_ui::g_events) {
-    if ((e.source != "m" && e.source != "d") || e.wall_ts <= 0) continue;
+    if ((e.source != "m" && e.source != "d") || e.all_day || e.wall_ts <= 0) continue;
     const uint64_t k = key_of(e);
     if (has_key(g_fired_main, k)) continue;
     if (now >= e.wall_ts && now - e.wall_ts <= TOLERANCE_S) {
@@ -113,7 +114,7 @@ inline std::vector<panel_ui::Event> take_due_banner(long now) {
   long center = 0;
   bool due = false;
   for (const auto &e : panel_ui::g_events) {
-    if (e.source != "m" || e.wall_ts <= 0) continue;
+    if (e.source != "m" || e.all_day || e.wall_ts <= 0) continue;
     const uint64_t k = key_of(e);
     if (has_key(g_fired_banner, k)) continue;
     if (now >= e.wall_ts && now - e.wall_ts <= TOLERANCE_S) {
@@ -124,7 +125,7 @@ inline std::vector<panel_ui::Event> take_due_banner(long now) {
   }
   if (!due) return out;
   for (const auto &e : panel_ui::g_events) {
-    if (e.source != "m" || e.wall_ts <= 0) continue;
+    if (e.source != "m" || e.all_day || e.wall_ts <= 0) continue;
     const uint64_t k = key_of(e);
     if (has_key(g_fired_banner, k)) continue;
     const long diff = e.wall_ts - center;

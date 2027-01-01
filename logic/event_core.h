@@ -34,7 +34,19 @@ struct Event {
   std::string start;          // ISO-строка начала (как пришла из HA)
   long wall_ts = 0;           // начало в «настенных» секундах (mktime полей ISO)
   uint64_t key = 0;           // хеш полного ключа (до обрезки строк, Ф-063)
+  bool all_day = false;       // date-only «Весь день»: занимает рабочий день 09:00–23:00 (Ф-065)
 };
+
+// Ф-065: «Весь день» = рабочий день 09:00–23:00 локального времени.
+// Момент старта такого события — 09:00 (wall_ts), конец — 23:00; в «ближайшее»
+// и в звуковой планировщик all-day не попадает (см. event_scheduler.h).
+static constexpr long ALL_DAY_START_S = 9L * 3600L;
+static constexpr long ALL_DAY_END_S = 23L * 3600L;
+
+// Признак date-only ISO («Весь день»): строка без времени ('T'/' ' после даты).
+inline bool start_is_all_day(const std::string &iso) {
+  return iso.size() < 16 || (iso[10] != 'T' && iso[10] != ' ');
+}
 
 // Статистика последнего принятого потока (для диагностики/тестов).
 struct StreamStats {
@@ -296,6 +308,9 @@ inline bool model_add_checked(const std::string &source, const std::string &uid,
   e.summary = summary;
   e.start = start;
   e.wall_ts = wall;
+  e.all_day = start_is_all_day(start);
+  // Ф-065: «Весь день» занимает рабочий день — момент старта 09:00, не полночь.
+  if (e.all_day) e.wall_ts = wall + ALL_DAY_START_S;
   // Ключ считаем до обрезки, чтобы длинные UID не давали ложных коллизий.
   e.key = event_key(e);
   // Обрезка длинных строк по границе UTF-8 (защита памяти/разметки).
@@ -328,18 +343,20 @@ inline int nearest_index(const char *src, long now) {
   for (int i = 0; i < (int) g_events.size(); i++) {
     const Event &e = g_events[i];
     if (e.source != src) continue;
+    if (e.all_day) continue;   // Ф-065: «Весь день» не «ближайшее» событие
     if (now <= 0 || e.wall_ts > now) return i;
   }
   return -1;
 }
 
-// Видимость события в списке: now < start + list_actual (при now <= 0 — все).
-// События «весь день» (ISO без времени) актуальны до конца дня (start + 86400).
+// Видимость события в списке (Ф-065):
+// - обычное: now < start + list_actual (при now <= 0 — все);
+// - «Весь день» (wall_ts = 09:00): только в рабочем дне 09:00 <= now < 23:00.
 inline bool event_visible(const Event &e, long now, int actual_s) {
   if (now > 0 && e.wall_ts > 0) {
-    const bool all_day = e.start.size() < 16 || (e.start[10] != 'T' && e.start[10] != ' ');
-    const long ttl = all_day ? 86400L : (long) actual_s;
-    if (now >= e.wall_ts + ttl) return false;
+    if (e.all_day)
+      return now >= e.wall_ts && now < e.wall_ts + (ALL_DAY_END_S - ALL_DAY_START_S);
+    if (now >= e.wall_ts + (long) actual_s) return false;
   }
   return true;
 }

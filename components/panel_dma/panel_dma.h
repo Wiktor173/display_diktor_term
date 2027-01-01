@@ -83,7 +83,12 @@ static bool switch_to_reload(int ch, uint32_t base, size_t bytes) {
         const uint32_t s = sent();
         return s >= bytes / 5 && s <= bytes * 2 / 3;
       })) {
-    ESP_LOGW(TAG, "panel DMA does not move through its frame buffer as expected: keeping driver restart");
+    // Ф-065: попытки продолжаются (tick раз в 1 с), но WARN — один раз за загрузку.
+    static bool warned_not_moving = false;
+    if (!warned_not_moving) {
+      warned_not_moving = true;
+      ESP_LOGW(TAG, "panel DMA does not move through its frame buffer as expected: keeping driver restart");
+    }
     return false;
   }
   const uint32_t signals = c.int_sig_ena0.val;
@@ -137,7 +142,12 @@ bool hold_refresh(void *frame_buffer, size_t bytes) {
   if (c.cfg0.src_multblk_type != DW_GDMA_BLOCK_TRANSFER_LIST ||
       c.cfg0.dst_multblk_type != DW_GDMA_BLOCK_TRANSFER_LIST ||
       ((size_t) c.block_ts0.block_ts + 1) * 8 != bytes) {
-    ESP_LOGW(TAG, "panel DMA is not set up as expected: keeping driver restart");
+    // Ф-065: попытки продолжаются (tick раз в 1 с), но WARN — один раз за загрузку.
+    static bool warned_setup = false;
+    if (!warned_setup) {
+      warned_setup = true;
+      ESP_LOGW(TAG, "panel DMA is not set up as expected: keeping driver restart");
+    }
     return false;
   }
   // On revision 3 the DMA may see the frame buffer through another memory
@@ -160,6 +170,12 @@ inline void tick() {
   static bool done = false;
   static int64_t last_attempt_ms = 0;
   if (done) return;
+  // Ф-065: после аварийного рестарта RTC-флаг запрещает повторные попытки —
+  // выходим сразу, без вызова hold_refresh (раньше WARN повторялся раз в 1 с).
+  if (hold_failed_marked()) {
+    done = true;
+    return;
+  }
   if (!panel_channel || !panel_handle || panel_w <= 0 || panel_h <= 0) return;
   const int64_t now = esp_timer_get_time() / 1000;
   if (last_attempt_ms != 0 && now - last_attempt_ms < 1000) return;

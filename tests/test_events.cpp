@@ -549,6 +549,64 @@ static void test_scheduler_banner_and_prune() {
   CHECK(event_sched::take_due_banner(T(10, 0) + 11).empty());
 }
 
+// Ф-065: «Весь день» = рабочий день 09:00–23:00: момент старта 09:00,
+// видимость только 09:00–23:00, не «ближайшее», планировщик пропускает.
+static void test_all_day_workday() {
+  reset_all();
+  CHECK(panel_ui::start_is_all_day("2026-12-30") == true);
+  CHECK(panel_ui::start_is_all_day("2026-12-30T09:00:00") == false);
+  CHECK(panel_ui::start_is_all_day("2026-12-30 09:00:00") == false);
+
+  CHECK(add("d", "ad1", "Праздник", "2026-12-30") == true);
+  CHECK(add("m", "am1", "Событие дня", "2026-12-30") == true);
+  panel_ui::model_sort();
+  CHECK(panel_ui::g_events.size() == 2);
+  const panel_ui::Event *e = panel_ui::event_at(0);
+  CHECK(e != nullptr && e->all_day == true && e->wall_ts == T(9, 0));
+  CHECK(panel_ui::event_at(1) != nullptr && panel_ui::event_at(1)->all_day == true);
+
+  // Видимость: до 09:00 скрыто, 09:00–22:59:59 видно, с 23:00 — нет.
+  CHECK(panel_ui::filter_events(panel_ui::LIST_HOME, T(8, 59, 59), 300).empty());
+  CHECK(panel_ui::filter_events(panel_ui::LIST_HOME, T(9, 0, 0), 300).size() == 2);
+  CHECK(panel_ui::filter_events(panel_ui::LIST_HOME, T(22, 59, 59), 300).size() == 2);
+  CHECK(panel_ui::filter_events(panel_ui::LIST_HOME, T(23, 0, 0), 300).empty());
+  // List Actual (300 с) на «Весь день» не действует — видно весь рабочий день.
+  CHECK(panel_ui::filter_events(panel_ui::LIST_DICTOR, T(12, 0, 0), 0).size() == 1);
+  // При now <= 0 фильтр по времени не применяется.
+  CHECK(panel_ui::filter_events(panel_ui::LIST_DICTOR, 0, 0).size() == 1);
+
+  // «Ближайшее» не включает «Весь день» (ни до 09:00, ни днём).
+  CHECK(panel_ui::nearest_index("d", T(8, 0)) == -1);
+  CHECK(panel_ui::nearest_index("d", T(10, 0)) == -1);
+  CHECK(panel_ui::nearest_index("m", T(23, 30)) == -1);
+
+  // Планировщик пропускает «Весь день»: нет предсигнала, мелодии, баннера.
+  CHECK(event_sched::take_due_soon(T(8, 59, 30), "d", 30).empty());
+  CHECK(event_sched::take_due_main(T(9, 0)).empty());
+  CHECK(event_sched::take_due_main(T(9, 0, 5)).empty());
+  CHECK(event_sched::take_due_banner(T(9, 0)).empty());
+  CHECK(event_sched::take_due_banner(T(0, 0, 0)).empty());
+
+  // Сортировка: «Весь день» (09:00) стоит после события 08:00 и до события 10:00.
+  reset_all();
+  CHECK(add("m", "t10", "Позже", "2026-12-30T10:00:00") == true);
+  CHECK(add("m", "ad2", "Весь день", "2026-12-30") == true);
+  CHECK(add("m", "t08", "Раньше", "2026-12-30T08:00:00") == true);
+  panel_ui::model_sort();
+  CHECK(panel_ui::g_events.size() == 3);
+  CHECK(panel_ui::g_events[0].summary == "Раньше");
+  CHECK(panel_ui::g_events[1].summary == "Весь день");
+  CHECK(panel_ui::g_events[2].summary == "Позже");
+
+  // Обычное событие в 09:00 по-прежнему звучит и считается «ближайшим».
+  reset_all();
+  CHECK(add("d", "td1", "Таймер", "2026-12-30T09:00:00") == true);
+  panel_ui::model_sort();
+  CHECK(panel_ui::nearest_index("d", T(8, 0)) == 0);
+  CHECK(event_sched::take_due_main(T(9, 0)).size() == 1);
+  CHECK(event_sched::take_due_soon(T(8, 59, 30), "d", 30).size() == 1);
+}
+
 int main() {
   test_iso();
   test_text();
@@ -564,6 +622,7 @@ int main() {
   test_scheduler_soon();
   test_scheduler_main_and_priority();
   test_scheduler_banner_and_prune();
+  test_all_day_workday();
 
   std::printf("HOST_TESTS ok=%d fail=%d\n", g_ok, g_fail);
   return g_fail == 0 ? 0 : 1;
