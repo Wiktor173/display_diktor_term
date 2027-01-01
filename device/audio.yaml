@@ -14,11 +14,7 @@ media_player:
     volume_initial: 0.5      # 50 % при включении
     volume_max: 0.702        # −6 дБ: верхний край тише вдвое (0xBF = 0 дБ, выше — усиление/клиппинг)
     on_volume:               # перцептивная кривая: тихие шаги точнее, верх ограничен −6 дБ
-      - lambda: |-
-          const float db = x <= 0.0001f ? -96.0f : -48.0f * (1.0f - x) - 6.0f * x;
-          float reg = (95.5f + db) / 95.5f;   // доля шкалы ES8311 (0x00…0xBF)
-          if (reg < 0.0f) reg = 0.0f;
-          id(dac_out).set_volume(0.75f * reg); // 0,75 = 0xBF = 0 дБ
+      - lambda: 'id(dac_out).set_volume(panel_audio::dac_volume(x));'
     on_play:                   # Ф-032: ES8311 при старте потока сбрасывает громкость
       then:                    # — поддерживаем DAC всё время воспроизведения
         - script.execute: dac_volume_watch
@@ -36,11 +32,10 @@ media_player:
               - lambda: |-
                   if (id(set_verbose_log).state)
                     ESP_LOGW("audio", "file playback finished (on_idle)");
-              - output.turn_off: pa_ctrl
-              - lambda: 'id(listening) = false;'
-              - lvgl.label.update:
-                  id: lbl_modal_listen
-                  text: "ПРОСЛУШАТЬ"
+              - script.execute:
+                  id: release_listening
+                  stop_audio: false
+                  turn_off_pa: true
     announcement_pipeline:
       speaker: speaker_resampled
       format: MP3                # Ф-019: компилирует MP3-декодер (файлы событий играются по URL);

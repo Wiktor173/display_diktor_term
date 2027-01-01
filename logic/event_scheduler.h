@@ -3,10 +3,11 @@
 // баннер начала события по единой модели panel_ui::g_events (ui/event_list.h).
 //
 // Время — «настенные» секунды wall_ts (mktime полей ISO), как в logic/clock.yaml.
-// Каждое событие обрабатывается один раз: ключ src|uid|recurrence_id|start.
+// Каждое событие обрабатывается один раз: 64-битный хеш-ключ event_key().
 // События, у которых момент срабатывания уже прошёл более чем на TOLERANCE_S
 // (панель была выключена / поток пришёл позже), не проигрываются.
 
+#include <cstdint>
 #include <deque>
 #include <string>
 #include <unordered_set>
@@ -17,31 +18,31 @@ namespace event_sched {
 
 static constexpr long TOLERANCE_S = 10;   // допуск опоздания тика/потока, с
 
-inline std::deque<std::string> g_fired_soon;     // предсигналы
-inline std::deque<std::string> g_fired_main;     // мелодии старта
-inline std::deque<std::string> g_fired_banner;   // баннер начала события
+inline std::deque<uint64_t> g_fired_soon;     // предсигналы
+inline std::deque<uint64_t> g_fired_main;     // мелодии старта
+inline std::deque<uint64_t> g_fired_banner;   // баннер начала события
 
-inline std::string key_of(const panel_ui::Event &e) {
-  return panel_ui::event_key(e);
+inline uint64_t key_of(const panel_ui::Event &e) {
+  return e.key;
 }
 
-inline bool has_key(const std::deque<std::string> &d, const std::string &k) {
+inline bool has_key(const std::deque<uint64_t> &d, uint64_t k) {
   for (const auto &x : d) {
     if (x == k) return true;
   }
   return false;
 }
 
-inline void mark(std::deque<std::string> &d, const std::string &k) {
+inline void mark(std::deque<uint64_t> &d, uint64_t k) {
   if (!has_key(d, k)) d.push_back(k);
 }
 
 // Убрать из истории срабатываний ключи событий, которых больше нет в модели.
 inline void prune(const std::vector<panel_ui::Event> &events) {
-  std::unordered_set<std::string> alive;
+  std::unordered_set<uint64_t> alive;
   alive.reserve(events.size() * 2 + 1);
   for (const auto &e : events) alive.insert(key_of(e));
-  auto prune_one = [&](std::deque<std::string> &d) {
+  auto prune_one = [&](std::deque<uint64_t> &d) {
     for (auto it = d.begin(); it != d.end();) {
       if (alive.find(*it) == alive.end()) it = d.erase(it);
       else ++it;
@@ -69,7 +70,7 @@ inline std::vector<panel_ui::Event> take_due_soon(long now, const std::string &s
   if (now <= 0) return out;
   for (const auto &e : panel_ui::g_events) {
     if (e.source != src || e.wall_ts <= 0) continue;
-    const std::string k = key_of(e);
+    const uint64_t k = key_of(e);
     if (has_key(g_fired_soon, k)) continue;
     const long due = e.wall_ts - (long) lead_s;
     if (now < e.wall_ts && now >= due && now - due <= TOLERANCE_S) {
@@ -87,7 +88,7 @@ inline std::vector<panel_ui::Event> take_due_main(long now) {
   if (now <= 0) return out;
   for (const auto &e : panel_ui::g_events) {
     if ((e.source != "m" && e.source != "d") || e.wall_ts <= 0) continue;
-    const std::string k = key_of(e);
+    const uint64_t k = key_of(e);
     if (has_key(g_fired_main, k)) continue;
     if (now >= e.wall_ts && now - e.wall_ts <= TOLERANCE_S) {
       mark(g_fired_main, k);
@@ -108,7 +109,7 @@ inline std::vector<panel_ui::Event> take_due_banner(long now) {
   bool due = false;
   for (const auto &e : panel_ui::g_events) {
     if (e.source != "m" || e.wall_ts <= 0) continue;
-    const std::string k = key_of(e);
+    const uint64_t k = key_of(e);
     if (has_key(g_fired_banner, k)) continue;
     if (now >= e.wall_ts && now - e.wall_ts <= TOLERANCE_S) {
       center = e.wall_ts;
@@ -119,7 +120,7 @@ inline std::vector<panel_ui::Event> take_due_banner(long now) {
   if (!due) return out;
   for (const auto &e : panel_ui::g_events) {
     if (e.source != "m" || e.wall_ts <= 0) continue;
-    const std::string k = key_of(e);
+    const uint64_t k = key_of(e);
     if (has_key(g_fired_banner, k)) continue;
     const long diff = e.wall_ts - center;
     if (diff >= -5 && diff <= 5) {

@@ -32,6 +32,7 @@ struct ListState {
   std::deque<RowRef> refs;        // адреса стабильны при росте (deque)
   std::vector<std::string> rendered;
   std::vector<int> visible;       // индексы g_events, отображаемые в списке
+  std::vector<int> scratch;       // переиспользуемый буфер фильтра (Ф-063)
 
   int row_x = 4;
   int row_y0 = 6;
@@ -127,15 +128,16 @@ inline bool list_empty(int list_id) {
   return g_lists[list_id].visible.empty();
 }
 
-// Пересобрать представления списков по модели (чистый фильтр filter_events).
-// Возвращает true, если состав изменился.
+// Пересобрать представления списков по модели (чистый фильтр filter_into,
+// буферы переиспользуются между тиками — Ф-063). Возвращает true, если состав
+// изменился.
 inline bool rebuild_views(long now, int actual_s) {
   bool changed = false;
   for (int lid = 0; lid < LIST_COUNT; lid++) {
     auto &L = g_lists[lid];
-    std::vector<int> vis = filter_events(lid, now, actual_s);
-    if (vis != L.visible) {
-      L.visible.swap(vis);
+    filter_into(lid, now, actual_s, L.scratch);
+    if (L.scratch != L.visible) {
+      L.visible.swap(L.scratch);
       changed = true;
     }
   }

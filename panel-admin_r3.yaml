@@ -9,9 +9,8 @@ substitutions:
   board: esp32-p4_r3
   name: panel-admin-test
   friendly_name: "Панель администратора (тест)"
-  version: "2.2.38"
+  version: "2.2.42"
   ha_url: "http://192.168.3.58:8123"
-  ap_ssid: "p4-admin"
   reboot_timeout: "15min"
 
 packages:

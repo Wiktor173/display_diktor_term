@@ -28,9 +28,8 @@ script:
               ESP_LOGW("air", "update_air_queue: не-JSON payload=[%.60s] — игнор", payload.c_str());
             return;
           }
-          if (payload.size() > 2048) {
-            if (id(set_verbose_log).state)
-              ESP_LOGW("air", "update_air_queue: payload too big len=%d — пропуск", (int) payload.size());
+          if (payload.size() > 8192) {
+            ESP_LOGW("air", "update_air_queue: payload too big len=%d — пропуск", (int) payload.size());
             return;
           }
           if (payload == airq::g_last_payload) return;

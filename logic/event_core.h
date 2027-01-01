@@ -33,6 +33,7 @@ struct Event {
   std::string summary;
   std::string start;          // ISO-строка начала (как пришла из HA)
   long wall_ts = 0;           // начало в «настенных» секундах (mktime полей ISO)
+  uint64_t key = 0;           // хеш полного ключа (до обрезки строк, Ф-063)
 };
 
 // Статистика последнего принятого потока (для диагностики/тестов).
@@ -45,7 +46,7 @@ struct StreamStats {
 
 // Единая модель событий (все события потока, отсортированы по началу).
 inline std::vector<Event> g_events;
-inline std::unordered_set<std::string> g_keys;   // ключи event_key() добавленных событий
+inline std::unordered_set<uint64_t> g_keys;     // ключи event_key() добавленных событий
 inline std::string g_last_payload;
 inline long g_now = 0;            // «настенное» текущее время (сек), обновляет clock
 inline int g_actual_s = 300;      // период актуальности списков (сек)
@@ -61,16 +62,59 @@ inline std::string time_from_iso(const std::string &iso) {
   return "Весь день";
 }
 
+// Обрезка строки по байтам без разрыва многобайтового UTF-8 (Ф-063).
+inline std::string utf8_truncate(const std::string &s, size_t max_bytes) {
+  if (s.size() <= max_bytes) return s;
+  size_t cut = max_bytes;
+  // Если граница попала внутрь последовательности (continuation 10xxxxxx),
+  // отступаем к её ведущему байту и этот символ не включаем.
+  while (cut > 0 && (static_cast<unsigned char>(s[cut]) & 0xC0) == 0x80) --cut;
+  return s.substr(0, cut);
+}
+
+// Удалить HTML-теги вида <tag ...> / </tag> и раскрыть базовые сущности.
+inline void replace_all(std::string &s, const std::string &from, const std::string &to) {
+  if (from.empty()) return;
+  for (size_t pos = 0; (pos = s.find(from, pos)) != std::string::npos; pos += to.size())
+    s.replace(pos, from.size(), to);
+}
+
 // Очистка описания от HTML/экранированных переводов строк и лишних пробелов.
 inline std::string clean_text(const std::string &raw) {
   std::string d = raw;
   for (size_t pos = 0; (pos = d.find("\\n", pos)) != std::string::npos;) d.replace(pos, 2, " ");
   for (size_t pos = 0; (pos = d.find("\\r", pos)) != std::string::npos;) d.replace(pos, 2, " ");
-  for (size_t pos = 0; (pos = d.find("<br>", pos)) != std::string::npos;) d.replace(pos, 4, " ");
-  for (size_t pos = 0; (pos = d.find("<br/>", pos)) != std::string::npos;) d.replace(pos, 5, " ");
   for (char &c : d) {
     if (c == '\r' || c == '\n' || c == '\t') c = ' ';
   }
+  // Теги: <буква ...> или </буква ...>; одиночный '<' без пары оставляем.
+  std::string no_tags;
+  no_tags.reserve(d.size());
+  for (size_t i = 0; i < d.size();) {
+    if (d[i] == '<') {
+      size_t j = i + 1;
+      if (j < d.size() && d[j] == '/') ++j;
+      if (j < d.size() && ((d[j] >= 'a' && d[j] <= 'z') || (d[j] >= 'A' && d[j] <= 'Z'))) {
+        size_t close = d.find('>', j);
+        if (close != std::string::npos) {
+          // <br> — перенос строки: не склеиваем соседние слова
+          if (j + 1 < close &&
+              (d[j] == 'b' || d[j] == 'B') && (d[j + 1] == 'r' || d[j + 1] == 'R'))
+            no_tags += ' ';
+          i = close + 1;
+          continue;
+        }
+      }
+    }
+    no_tags += d[i++];
+  }
+  d.swap(no_tags);
+  replace_all(d, "&nbsp;", " ");
+  replace_all(d, "&lt;", "<");
+  replace_all(d, "&gt;", ">");
+  replace_all(d, "&quot;", "\"");
+  replace_all(d, "&#39;", "'");
+  replace_all(d, "&amp;", "&");
   std::string cleaned;
   bool previous_space = true;
   for (char c : d) {
@@ -91,21 +135,73 @@ inline bool is_url(const std::string &s) {
 }
 
 // ISO-начало → «настенные» секунды (те же поля, что и у текущего времени).
-// Поддерживает "YYYY-MM-DDTHH:MM[:SS][±TZ]" и "YYYY-MM-DD" (весь день).
+// Поддерживает "YYYY-MM-DDTHH:MM[:SS][Z|±HH:MM]" и "YYYY-MM-DD" (весь день).
+// Часовой пояс не применяется: время считается «настенным», но хвост проверяется.
 inline long iso_wall_ts(const std::string &iso) {
-  int y = 0, mo = 0, d = 0, h = 0, mi = 0, se = 0;
-  int n = sscanf(iso.c_str(), "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &h, &mi, &se);
-  if (n < 5) n = sscanf(iso.c_str(), "%d-%d-%d %d:%d:%d", &y, &mo, &d, &h, &mi, &se);
-  if (n < 5) {
-    n = sscanf(iso.c_str(), "%d-%d-%d", &y, &mo, &d);
-    if (n != 3) return 0;
-    h = 0; mi = 0; se = 0;
-  } else if (n == 5) {
-    se = 0;
+  auto two_digits = [&](size_t pos, int &out) -> bool {
+    if (pos + 2 > iso.size()) return false;
+    const char a = iso[pos], b = iso[pos + 1];
+    if (a < '0' || a > '9' || b < '0' || b > '9') return false;
+    out = (a - '0') * 10 + (b - '0');
+    return true;
+  };
+  int y = 0, mo = 0, d = 0;
+  size_t pos = 0;
+  if (iso.size() < 10 || iso[4] != '-' || iso[7] != '-') return 0;
+  if (pos + 4 > iso.size()) return 0;
+  for (size_t i = 0; i < 4; ++i) {
+    if (iso[i] < '0' || iso[i] > '9') return 0;
+    y = y * 10 + (iso[i] - '0');
   }
-  // Валидация диапазонов: mktime нормализует 2026-13-45, такое отсекаем.
-  if (y < 2020 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31 || h < 0 || h > 23 ||
-      mi < 0 || mi > 59 || se < 0 || se > 60)
+  pos = 5;
+  if (!two_digits(pos, mo)) return 0;
+  pos = 8;
+  if (!two_digits(pos, d)) return 0;
+  pos = 10;
+  int h = 0, mi = 0, se = 0;
+  if (pos < iso.size()) {
+    if (iso[pos] != 'T' && iso[pos] != ' ') return 0;
+    ++pos;
+    if (!two_digits(pos, h)) return 0;
+    pos += 2;
+    if (pos >= iso.size() || iso[pos] != ':') return 0;
+    ++pos;
+    if (!two_digits(pos, mi)) return 0;
+    pos += 2;
+    if (pos < iso.size() && iso[pos] == ':') {
+      ++pos;
+      if (!two_digits(pos, se)) return 0;
+      pos += 2;
+    }
+    // Хвост: только пусто, Z или ±HH:MM (часовой пояс не сдвигает wall time).
+    if (pos < iso.size()) {
+      const char tail = iso[pos];
+      if (tail == 'Z') {
+        ++pos;
+      } else if (tail == '+' || tail == '-') {
+        ++pos;
+        int tzh = 0, tzm = 0;
+        if (!two_digits(pos, tzh)) return 0;
+        pos += 2;
+        if (pos >= iso.size() || iso[pos] != ':') return 0;
+        ++pos;
+        if (!two_digits(pos, tzm)) return 0;
+        pos += 2;
+        if (tzh > 23 || tzm > 59) return 0;
+      } else {
+        return 0;
+      }
+    }
+    if (pos != iso.size()) return 0;
+  } else {
+    pos = iso.size();
+  }
+  if (pos != iso.size()) return 0;
+  const bool leap = (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
+  static const int days_in_month[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  const int max_day = (mo == 2 && leap) ? 29 : days_in_month[mo >= 1 && mo <= 12 ? mo - 1 : 0];
+  if (y < 2020 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > max_day || h < 0 || h > 23 ||
+      mi < 0 || mi > 59 || se < 0 || se > 59)
     return 0;
   struct tm tmv = {};
   tmv.tm_year = y - 1900;
@@ -129,10 +225,28 @@ inline long local_wall_ts(int year, int month, int day, int hour, int minute, in
   return (long) mktime(&tnv);
 }
 
-// Ключ события: src|uid|recurrence_id|start; без uid — src||start|summary.
-inline std::string event_key(const Event &e) {
-  if (!e.uid.empty()) return e.source + "|" + e.uid + "|" + e.recurrence_id + "|" + e.start;
-  return e.source + "||" + e.start + "|" + e.summary;
+// 64-битный ключ события (FNV-1a) по полным полям ДО обрезки строк:
+// src|uid|recurrence_id|start; без uid — src||start|summary.
+inline uint64_t event_key(const Event &e) {
+  uint64_t h = 1469598103934665603ULL;
+  auto add = [&](const std::string &s) {
+    for (unsigned char c : s) {
+      h ^= c;
+      h *= 1099511628211ULL;
+    }
+    h ^= 0xFF;
+    h *= 1099511628211ULL;
+  };
+  add(e.source);
+  add(e.uid);
+  if (!e.uid.empty()) {
+    add(e.recurrence_id);
+    add(e.start);
+  } else {
+    add(e.start);
+    add(e.summary);
+  }
+  return h;
 }
 
 // Версия контракта потока: отсутствующее поле (0) = 1; поддерживается только 1.
@@ -180,14 +294,15 @@ inline bool model_add_checked(const std::string &source, const std::string &uid,
   e.summary = summary;
   e.start = start;
   e.wall_ts = wall;
-  // Обрезка длинных строк (защита памяти/разметки от гигантских полей HA).
-  if (e.summary.size() > 512) e.summary.resize(512);
-  if (e.start.size() > 512) e.start.resize(512);
-  if (e.uid.size() > 64) e.uid.resize(64);
-  if (e.recurrence_id.size() > 64) e.recurrence_id.resize(64);
-  if (e.source.size() > 64) e.source.resize(64);
-  const std::string k = event_key(e);
-  if (!g_keys.insert(k).second) {
+  // Ключ считаем до обрезки, чтобы длинные UID не давали ложных коллизий.
+  e.key = event_key(e);
+  // Обрезка длинных строк по границе UTF-8 (защита памяти/разметки).
+  e.summary = utf8_truncate(e.summary, 512);
+  e.start = utf8_truncate(e.start, 512);
+  e.uid = utf8_truncate(e.uid, 64);
+  e.recurrence_id = utf8_truncate(e.recurrence_id, 64);
+  e.source = utf8_truncate(e.source, 64);
+  if (!g_keys.insert(e.key).second) {
     g_stream.duplicates++;
     return false;
   }
@@ -228,9 +343,10 @@ inline bool event_visible(const Event &e, long now, int actual_s) {
 }
 
 // Представление списка: LIST_HOME — все, LIST_MIC — src=m, LIST_DICTOR — src=d.
-inline std::vector<int> filter_events(int list_id, long now, int actual_s) {
-  std::vector<int> vis;
-  vis.reserve(g_events.size());
+// filter_into переиспользует буфер вызывающего (без аллокации на каждом тике).
+inline void filter_into(int list_id, long now, int actual_s, std::vector<int> &vis) {
+  vis.clear();
+  if (vis.capacity() < g_events.size()) vis.reserve(g_events.size());
   for (int i = 0; i < (int) g_events.size(); i++) {
     const Event &e = g_events[i];
     if (list_id == LIST_MIC && e.source != "m") continue;
@@ -238,6 +354,11 @@ inline std::vector<int> filter_events(int list_id, long now, int actual_s) {
     if (!event_visible(e, now, actual_s)) continue;
     vis.push_back(i);
   }
+}
+
+inline std::vector<int> filter_events(int list_id, long now, int actual_s) {
+  std::vector<int> vis;
+  filter_into(list_id, now, actual_s, vis);
   return vis;
 }
 

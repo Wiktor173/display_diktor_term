@@ -522,27 +522,29 @@ script:
           id: modal_overlay
           hidden: false
 
-  - id: show_move_confirm         # Ф-018/Ф-020: шаг 2 переноса — вопрос с проверкой времени
+  - id: show_move_confirm         # Ф-018/Ф-020: шаг 2 переноса — вопрос (только будущие события)
     mode: restart
     then:
       - if:
           condition:
             lambda: |-
-              // Ф-020: перенос — только не ближе 15 минут (900 с) до начала события.
-              // start_datetime — ISO с поясом MSK (как TZ панели); берём локальную часть.
-              std::string s = id(selected_dictor_start);
-              int y = 0, mo = 0, d = 0, h = 0, mi = 0;
-              if (s.find('T') == std::string::npos ||
-                  sscanf(s.c_str(), "%d-%d-%dT%d:%d", &y, &mo, &d, &h, &mi) != 5) return false;
-              struct tm tmv = {};
-              tmv.tm_year = y - 1900; tmv.tm_mon = mo - 1; tmv.tm_mday = d;
-              tmv.tm_hour = h; tmv.tm_min = mi;
-              time_t t0 = mktime(&tmv);
-              return (t0 - id(ha_time).now().timestamp) >= 900;
+              // Ф-020/Ф-061: перенос разрешён только для будущих событий;
+              // идущие и прошедшие события не переносятся. Время старта
+              // разбирается строго (с секундами и проверкой даты), текущее
+              // время берётся из первого валидного источника HA→SNTP→RTC.
+              const std::string s = id(selected_dictor_start);
+              const long start_ts = panel_ui::iso_wall_ts(s);
+              auto t = id(ha_time).now();
+              if (!t.is_valid()) t = id(sntp_time).now();
+              if (!t.is_valid()) t = id(rtc_chip).now();
+              if (!t.is_valid()) return false;
+              const long now_ts = panel_ui::local_wall_ts(
+                  t.year, t.month, t.day_of_month, t.hour, t.minute, t.second);
+              return start_ts > 0 && now_ts > 0 && start_ts > now_ts;
           then:
             - lambda: |-
                 if (id(set_verbose_log).state)
-                  ESP_LOGW("banner", "show_move_confirm: ok, до события >= 15 мин (start=[%s])",
+                  ESP_LOGW("banner", "show_move_confirm: ok, событие в будущем (start=[%s])",
                            id(selected_dictor_start).c_str());
             - lambda: 'id(modal_action) = "move_dictor"; id(modal_opened_ms) = millis();'
             - lambda: 'lv_obj_set_x(id(btn_modal_cancel), 186);'   # пара кнопок «ОТМЕНА | ДА, ПЕРЕНЕСТИ»
@@ -583,12 +585,12 @@ script:
           else:
             - lambda: |-
                 if (id(set_verbose_log).state)
-                  ESP_LOGW("banner", "show_move_confirm: ОТКАЗ — до события < 15 мин (start=[%s])",
+                  ESP_LOGW("banner", "show_move_confirm: ОТКАЗ — событие уже началось или прошло (start=[%s])",
                            id(selected_dictor_start).c_str());
             - script.execute:
                 id: show_modal_info
                 title: "Перенос невозможен"
-                message: "Осталось меньше 15 минут, только удаление."
+                message: "Событие уже началось или прошло."
 
   # Ф-033: модалка события из очереди воспроизведения — полное описание и
   # кнопки «ОК | УДАЛИТЬ». Удаление разрешено до естественного окончания

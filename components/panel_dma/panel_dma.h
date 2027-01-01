@@ -24,6 +24,7 @@
 #include <esp_system.h>
 #include <esp_timer.h>
 #include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 
 #include <esp_private/dw_gdma.h>
 #include <hal/dw_gdma_ll.h>
@@ -42,8 +43,21 @@ static esp_lcd_panel_handle_t panel_handle = nullptr;
 static int panel_w = 0;
 static int panel_h = 0;
 
-static constexpr uint32_t HOLD_FAILED = 0x484F4C44;
-RTC_NOINIT_ATTR uint32_t hold_failed;
+// Ф-063: валидируемый RTC-флаг (магия + версия), чтобы случайное значение
+// после холодного старта не блокировало авто-перезагрузку навсегда.
+static constexpr uint32_t HOLD_FAILED_MAGIC = 0x484F4C44;
+static constexpr uint32_t HOLD_FAILED_VER = 1;
+RTC_NOINIT_ATTR uint32_t hold_failed_magic;
+RTC_NOINIT_ATTR uint32_t hold_failed_ver;
+
+static bool hold_failed_marked() {
+  return hold_failed_magic == HOLD_FAILED_MAGIC && hold_failed_ver == HOLD_FAILED_VER;
+}
+
+static void mark_hold_failed() {
+  hold_failed_magic = HOLD_FAILED_MAGIC;
+  hold_failed_ver = HOLD_FAILED_VER;
+}
 
 constexpr int64_t FRAME_WAIT_US = 100000;
 constexpr int64_t BLANKING_WAIT_US = 50000;
@@ -51,10 +65,11 @@ constexpr int64_t BLANKING_WAIT_US = 50000;
 static bool enabled(int ch) { return DW_GDMA.chen0.val & (1u << ch); }
 
 template<typename Done>
-static bool wait_for(Done done) {
+static bool wait_for(Done done, int64_t timeout_us = FRAME_WAIT_US) {
   const int64_t from = esp_timer_get_time();
-  while (!done())
-    if (esp_timer_get_time() - from > FRAME_WAIT_US) return false;
+  while (!done()) {
+    if (esp_timer_get_time() - from > timeout_us) return false;
+  }
   return true;
 }
 
@@ -74,6 +89,9 @@ static bool switch_to_reload(int ch, uint32_t base, size_t bytes) {
   const uint32_t signals = c.int_sig_ena0.val;
   dw_gdma_ll_channel_enable_intr_propagation(&DW_GDMA, ch, UINT32_MAX, false);
   // Interrupts are off only for the last tenth of the frame and the blanking.
+  // Ожидание остановки и запись регистров — в одной критической секции без
+  // vTaskDelay: окно вертикального гашения ~0,6 мс, пауза планировщика
+  // гарантированно его пропускает и возвращает вспышки (Ф-017).
   const bool near_end = wait_for([&]() { return sent() >= bytes * 9 / 10 || !enabled(ch); });
   static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
   bool stopped = false;
@@ -93,21 +111,23 @@ static bool switch_to_reload(int ch, uint32_t base, size_t bytes) {
     dw_gdma_ll_channel_set_block_markers(&DW_GDMA, ch, false, false, false);
     dw_gdma_ll_channel_enable(&DW_GDMA, ch, true);
   } else if (enabled(ch)) {
-    c.int_sig_ena0.val = signals;  // it never stopped: the driver goes on as before
+    // Не остановился/перезапустился — возвращаем штатному драйверу как было.
+    c.int_sig_ena0.val = signals;
   }
   portEXIT_CRITICAL(&lock);
   return stopped;
 }
 
 static bool keeps_running(int ch) {
-  esp_rom_delay_us(50000);
+  const TickType_t tick3 = pdMS_TO_TICKS(3) > 0 ? pdMS_TO_TICKS(3) : 1;
+  vTaskDelay(pdMS_TO_TICKS(50));
   const uint32_t first = DW_GDMA.ch[ch].sar0.sar0;
-  esp_rom_delay_us(3000);
+  vTaskDelay(tick3);
   return enabled(ch) && first != DW_GDMA.ch[ch].sar0.sar0;
 }
 
 bool hold_refresh(void *frame_buffer, size_t bytes) {
-  if (hold_failed == HOLD_FAILED) {
+  if (hold_failed_marked()) {
     ESP_LOGW(TAG, "panel DMA keeps driver restart: previous attempt failed");
     return false;
   }
@@ -126,7 +146,7 @@ bool hold_refresh(void *frame_buffer, size_t bytes) {
   const uint32_t base = reading - ((reading - (uint32_t) (uintptr_t) frame_buffer) & 0x0FFFFFFF);
   if (!switch_to_reload(ch, base, bytes)) return false;
   if (!keeps_running(ch)) {
-    hold_failed = HOLD_FAILED;
+    mark_hold_failed();
     ESP_LOGE(TAG, "panel DMA did not keep running on its own: restarting without it");
     esp_restart();
     return false;
@@ -137,13 +157,16 @@ bool hold_refresh(void *frame_buffer, size_t bytes) {
 
 // Called from a 50 ms interval; applies the fix once panel + channel exist.
 inline void tick() {
-  static bool attempted = false;
-  if (attempted) return;
+  static bool done = false;
+  static int64_t last_attempt_ms = 0;
+  if (done) return;
   if (!panel_channel || !panel_handle || panel_w <= 0 || panel_h <= 0) return;
+  const int64_t now = esp_timer_get_time() / 1000;
+  if (last_attempt_ms != 0 && now - last_attempt_ms < 1000) return;
   void *fb = nullptr;
   if (esp_lcd_dpi_panel_get_frame_buffer(panel_handle, 1, &fb) != ESP_OK || fb == nullptr) return;
-  attempted = true;
-  hold_refresh(fb, (size_t) panel_w * (size_t) panel_h * 2);
+  last_attempt_ms = now;
+  if (hold_refresh(fb, (size_t) panel_w * (size_t) panel_h * 2)) done = true;
 }
 
 }  // namespace panel_dma

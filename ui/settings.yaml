@@ -168,30 +168,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
+                    on_press:
+                      then:
+                        - lambda: 'panel_ui::stepper_press(id(set_brightness));'
                     on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
                       then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.decrement:
                             id: set_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_brightness).state - id(set_brightness).traits.get_step();
-                            if (v > id(set_brightness).traits.get_max_value()) v = id(set_brightness).traits.get_max_value();
-                            if (v < id(set_brightness).traits.get_min_value()) v = id(set_brightness).traits.get_min_value();
-                            if (v != id(set_brightness).state) { id(set_brightness).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_brightness), -1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_brightness).make_call().set_value(id(set_brightness).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_brightness));'
                 - label:
                     id: lbl_bri_val
                     x: 610
@@ -220,30 +210,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_brightness));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.increment:
                             id: set_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_brightness).state + id(set_brightness).traits.get_step();
-                            if (v > id(set_brightness).traits.get_max_value()) v = id(set_brightness).traits.get_max_value();
-                            if (v < id(set_brightness).traits.get_min_value()) v = id(set_brightness).traits.get_min_value();
-                            if (v != id(set_brightness).state) { id(set_brightness).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_brightness), 1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_brightness).make_call().set_value(id(set_brightness).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_brightness));'
                 - label:
                     x: 24
                     y: 132
@@ -312,30 +292,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_list_actual));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.decrement:
                             id: set_list_actual
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_list_actual).state - id(set_list_actual).traits.get_step();
-                            if (v > id(set_list_actual).traits.get_max_value()) v = id(set_list_actual).traits.get_max_value();
-                            if (v < id(set_list_actual).traits.get_min_value()) v = id(set_list_actual).traits.get_min_value();
-                            if (v != id(set_list_actual).state) { id(set_list_actual).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_list_actual), -1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_list_actual).make_call().set_value(id(set_list_actual).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_list_actual));'
                 - label:
                     id: lbl_list_actual_val
                     x: 610
@@ -364,30 +334,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_list_actual));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.increment:
                             id: set_list_actual
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_list_actual).state + id(set_list_actual).traits.get_step();
-                            if (v > id(set_list_actual).traits.get_max_value()) v = id(set_list_actual).traits.get_max_value();
-                            if (v < id(set_list_actual).traits.get_min_value()) v = id(set_list_actual).traits.get_min_value();
-                            if (v != id(set_list_actual).state) { id(set_list_actual).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_list_actual), 1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_list_actual).make_call().set_value(id(set_list_actual).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_list_actual));'
 
                 # Режим ожидания
                 - label:
@@ -471,30 +431,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_standby_brightness));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.decrement:
                             id: set_standby_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_standby_brightness).state - id(set_standby_brightness).traits.get_step();
-                            if (v > id(set_standby_brightness).traits.get_max_value()) v = id(set_standby_brightness).traits.get_max_value();
-                            if (v < id(set_standby_brightness).traits.get_min_value()) v = id(set_standby_brightness).traits.get_min_value();
-                            if (v != id(set_standby_brightness).state) { id(set_standby_brightness).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_standby_brightness), -1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_standby_brightness).make_call().set_value(id(set_standby_brightness).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_standby_brightness));'
                 - label:
                     id: lbl_standby_bri_val
                     x: 610
@@ -523,30 +473,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_standby_brightness));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.increment:
                             id: set_standby_brightness
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_standby_brightness).state + id(set_standby_brightness).traits.get_step();
-                            if (v > id(set_standby_brightness).traits.get_max_value()) v = id(set_standby_brightness).traits.get_max_value();
-                            if (v < id(set_standby_brightness).traits.get_min_value()) v = id(set_standby_brightness).traits.get_min_value();
-                            if (v != id(set_standby_brightness).state) { id(set_standby_brightness).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_standby_brightness), 1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_standby_brightness).make_call().set_value(id(set_standby_brightness).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_standby_brightness));'
 
                 # Навигация
                 - label:
@@ -699,30 +639,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_soon_volume_mic));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.decrement:
                             id: set_soon_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_soon_volume_mic).state - id(set_soon_volume_mic).traits.get_step();
-                            if (v > id(set_soon_volume_mic).traits.get_max_value()) v = id(set_soon_volume_mic).traits.get_max_value();
-                            if (v < id(set_soon_volume_mic).traits.get_min_value()) v = id(set_soon_volume_mic).traits.get_min_value();
-                            if (v != id(set_soon_volume_mic).state) { id(set_soon_volume_mic).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_soon_volume_mic), -1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_soon_volume_mic).make_call().set_value(id(set_soon_volume_mic).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_soon_volume_mic));'
                 - label:
                     id: lbl_soon_mic_val
                     x: 610
@@ -751,30 +681,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_soon_volume_mic));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.increment:
                             id: set_soon_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_soon_volume_mic).state + id(set_soon_volume_mic).traits.get_step();
-                            if (v > id(set_soon_volume_mic).traits.get_max_value()) v = id(set_soon_volume_mic).traits.get_max_value();
-                            if (v < id(set_soon_volume_mic).traits.get_min_value()) v = id(set_soon_volume_mic).traits.get_min_value();
-                            if (v != id(set_soon_volume_mic).state) { id(set_soon_volume_mic).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_soon_volume_mic), 1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_soon_volume_mic).make_call().set_value(id(set_soon_volume_mic).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_soon_volume_mic));'
                 - label:
                     x: 24
                     y: 240
@@ -873,30 +793,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_volume_mic));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.decrement:
                             id: set_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_volume_mic).state - id(set_volume_mic).traits.get_step();
-                            if (v > id(set_volume_mic).traits.get_max_value()) v = id(set_volume_mic).traits.get_max_value();
-                            if (v < id(set_volume_mic).traits.get_min_value()) v = id(set_volume_mic).traits.get_min_value();
-                            if (v != id(set_volume_mic).state) { id(set_volume_mic).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_volume_mic), -1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_volume_mic).make_call().set_value(id(set_volume_mic).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_volume_mic));'
                 - label:
                     id: lbl_vol_mic_val
                     x: 610
@@ -925,30 +835,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_volume_mic));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.increment:
                             id: set_volume_mic
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_volume_mic).state + id(set_volume_mic).traits.get_step();
-                            if (v > id(set_volume_mic).traits.get_max_value()) v = id(set_volume_mic).traits.get_max_value();
-                            if (v < id(set_volume_mic).traits.get_min_value()) v = id(set_volume_mic).traits.get_min_value();
-                            if (v != id(set_volume_mic).state) { id(set_volume_mic).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_volume_mic), 1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_volume_mic).make_call().set_value(id(set_volume_mic).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_volume_mic));'
                 - label:
                     x: 24
                     y: 544
@@ -1034,30 +934,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_soon_volume_dictor));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.decrement:
                             id: set_soon_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_soon_volume_dictor).state - id(set_soon_volume_dictor).traits.get_step();
-                            if (v > id(set_soon_volume_dictor).traits.get_max_value()) v = id(set_soon_volume_dictor).traits.get_max_value();
-                            if (v < id(set_soon_volume_dictor).traits.get_min_value()) v = id(set_soon_volume_dictor).traits.get_min_value();
-                            if (v != id(set_soon_volume_dictor).state) { id(set_soon_volume_dictor).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_soon_volume_dictor), -1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_soon_volume_dictor).make_call().set_value(id(set_soon_volume_dictor).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_soon_volume_dictor));'
                 - label:
                     id: lbl_soon_dictor_val
                     x: 610
@@ -1086,30 +976,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_soon_volume_dictor));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.increment:
                             id: set_soon_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_soon_volume_dictor).state + id(set_soon_volume_dictor).traits.get_step();
-                            if (v > id(set_soon_volume_dictor).traits.get_max_value()) v = id(set_soon_volume_dictor).traits.get_max_value();
-                            if (v < id(set_soon_volume_dictor).traits.get_min_value()) v = id(set_soon_volume_dictor).traits.get_min_value();
-                            if (v != id(set_soon_volume_dictor).state) { id(set_soon_volume_dictor).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_soon_volume_dictor), 1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_soon_volume_dictor).make_call().set_value(id(set_soon_volume_dictor).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_soon_volume_dictor));'
                 - label:
                     x: 24
                     y: 860
@@ -1208,30 +1088,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_volume_dictor));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.decrement:
                             id: set_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_volume_dictor).state - id(set_volume_dictor).traits.get_step();
-                            if (v > id(set_volume_dictor).traits.get_max_value()) v = id(set_volume_dictor).traits.get_max_value();
-                            if (v < id(set_volume_dictor).traits.get_min_value()) v = id(set_volume_dictor).traits.get_min_value();
-                            if (v != id(set_volume_dictor).state) { id(set_volume_dictor).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_volume_dictor), -1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_volume_dictor).make_call().set_value(id(set_volume_dictor).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_volume_dictor));'
                 - label:
                     id: lbl_vol_dictor_val
                     x: 610
@@ -1260,30 +1130,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_volume_dictor));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.increment:
                             id: set_volume_dictor
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_volume_dictor).state + id(set_volume_dictor).traits.get_step();
-                            if (v > id(set_volume_dictor).traits.get_max_value()) v = id(set_volume_dictor).traits.get_max_value();
-                            if (v < id(set_volume_dictor).traits.get_min_value()) v = id(set_volume_dictor).traits.get_min_value();
-                            if (v != id(set_volume_dictor).state) { id(set_volume_dictor).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_volume_dictor), 1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_volume_dictor).make_call().set_value(id(set_volume_dictor).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_volume_dictor));'
                 - label:
                     x: 24
                     y: 1164
@@ -1350,30 +1210,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_volume_file));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.decrement:
                             id: set_volume_file
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_volume_file).state - id(set_volume_file).traits.get_step();
-                            if (v > id(set_volume_file).traits.get_max_value()) v = id(set_volume_file).traits.get_max_value();
-                            if (v < id(set_volume_file).traits.get_min_value()) v = id(set_volume_file).traits.get_min_value();
-                            if (v != id(set_volume_file).state) { id(set_volume_file).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_volume_file), -1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_volume_file).make_call().set_value(id(set_volume_file).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_volume_file));'
                 - label:
                     id: lbl_vol_file_val
                     x: 610
@@ -1402,30 +1252,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_volume_file));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.increment:
                             id: set_volume_file
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_volume_file).state + id(set_volume_file).traits.get_step();
-                            if (v > id(set_volume_file).traits.get_max_value()) v = id(set_volume_file).traits.get_max_value();
-                            if (v < id(set_volume_file).traits.get_min_value()) v = id(set_volume_file).traits.get_min_value();
-                            if (v != id(set_volume_file).state) { id(set_volume_file).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_volume_file), 1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_volume_file).make_call().set_value(id(set_volume_file).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_volume_file));'
                 # --------------------------- ИНТЕРФЕЙС ----------------------------
                 - label:
                     id: lbl_tick_header
@@ -1481,30 +1321,20 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "-"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_tick_volume));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.decrement:
                             id: set_tick_volume
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_tick_volume).state - id(set_tick_volume).traits.get_step();
-                            if (v > id(set_tick_volume).traits.get_max_value()) v = id(set_tick_volume).traits.get_max_value();
-                            if (v < id(set_tick_volume).traits.get_min_value()) v = id(set_tick_volume).traits.get_min_value();
-                            if (v != id(set_tick_volume).state) { id(set_tick_volume).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_tick_volume), -1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_tick_volume).make_call().set_value(id(set_tick_volume).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_tick_volume));'
                 - label:
                     id: lbl_tick_vol_val
                     x: 610
@@ -1533,27 +1363,17 @@ lvgl:
                           styles: style_accent
                           text_align: center
                           text: "+"
-                    on_short_click:
+                    on_press:
                       then:
+                        - lambda: 'panel_ui::stepper_press(id(set_tick_volume));'
+                    on_short_click:         # Ф-041: тап — шаг; после удержания финального шага при
+                      then:                 # отпускании нет (SHORT_CLICKED не приходит после long-press)
                         - number.increment:
                             id: set_tick_volume
                             cycle: false
-                    on_long_press_repeat:      # удержание: автоповтор шага (~5/сек), без записи NVS
+                    on_long_press_repeat:      # Ф-063: автоповтор через общий хелпер (без NVS)
                       then:
-                        - lambda: |-
-                            static uint32_t last_ms = 0;
-                            const uint32_t now = millis();
-                            if (now - last_ms < 500) return;
-                            last_ms = now;
-                            float v = id(set_tick_volume).state + id(set_tick_volume).traits.get_step();
-                            if (v > id(set_tick_volume).traits.get_max_value()) v = id(set_tick_volume).traits.get_max_value();
-                            if (v < id(set_tick_volume).traits.get_min_value()) v = id(set_tick_volume).traits.get_min_value();
-                            if (v != id(set_tick_volume).state) { id(set_tick_volume).publish_state(v); id(step_dirty) = true; }
+                        - lambda: 'panel_ui::stepper_repeat(id(set_tick_volume), 1, millis());'
                     on_release:                # фиксация: одна запись NVS на жест удержания
                       then:
-                        - if:
-                            condition:
-                              lambda: 'return id(step_dirty);'
-                            then:
-                              - lambda: 'id(set_tick_volume).make_call().set_value(id(set_tick_volume).state).perform();'
-                              - lambda: 'id(step_dirty) = false;'
+                        - lambda: 'panel_ui::stepper_commit(id(set_tick_volume));'

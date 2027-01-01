@@ -30,14 +30,40 @@ number:
     on_value:                  # пересчёт текущей громкости пропорционально мастеру
       then:
         - lambda: |-
-            static float prev_master = -1.0f;
-            if (prev_master <= 0.0f) { prev_master = x; return; }
+            static bool inited = false;
+            static float prev_master = 0.0f;
+            static float last_good_volume = -1.0f;
+            static float last_good_master = 0.0f;
+            if (isnan(x)) return;
+            if (!inited) {
+              inited = true;
+              prev_master = x;
+              return;
+            }
             const auto st = id(media_out).state;
             if (st != media_player::MEDIA_PLAYER_STATE_PLAYING && st != media_player::MEDIA_PLAYER_STATE_ANNOUNCING) {
               prev_master = x;
               return;
             }
-            float v = (x == 0.0f) ? 0.0f : id(media_out).volume * x / prev_master;
+            const float cur = id(media_out).volume;
+            if (isnan(cur)) {
+              prev_master = x;
+              return;
+            }
+            float v = 0.0f;
+            if (prev_master > 0.0f) {
+              if (cur > 0.0f) {
+                last_good_volume = cur;
+                last_good_master = prev_master;
+              }
+              v = (x <= 0.0f) ? 0.0f : cur * x / prev_master;
+            } else if (x <= 0.0f) {
+              v = 0.0f;
+            } else if (last_good_master > 0.0f && last_good_volume > 0.0f) {
+              v = last_good_volume * x / last_good_master;
+            } else {
+              v = x / 100.0f;
+            }
             if (v < 0.0f) v = 0.0f;
             if (v > 1.0f) v = 1.0f;
             id(media_out).make_call().set_volume(v).perform();

@@ -8,9 +8,16 @@ interval:
           const uint32_t t0 = micros();
           ESPTime now;
           bool valid = false;
-          if (id(ha_time).now().is_valid()) { now = id(ha_time).now(); valid = true; }
-          else if (id(sntp_time).now().is_valid()) { now = id(sntp_time).now(); valid = true; }
-          else if (id(rtc_chip).now().is_valid()) { now = id(rtc_chip).now(); valid = true; }
+          ESPTime t = id(ha_time).now();
+          if (t.is_valid()) { now = t; valid = true; }
+          else {
+            t = id(sntp_time).now();
+            if (t.is_valid()) { now = t; valid = true; }
+            else {
+              t = id(rtc_chip).now();
+              if (t.is_valid()) { now = t; valid = true; }
+            }
+          }
           if (!valid) return;
           static const char *WEEKDAYS[] = {
               "Понедельник", "Вторник", "Среда", "Четверг",
@@ -51,27 +58,25 @@ interval:
             set_hidden(id(lbl_dictor_empty), !panel_ui::list_empty(panel_ui::LIST_DICTOR));
             id(home_mic_idx) = panel_ui::nearest_index("m", wall_now);
             id(home_dictor_idx) = panel_ui::nearest_index("d", wall_now);
-            auto mins_number = [&](int idx) -> std::string {
+            auto mins_text = [&](int idx, char *out, size_t n) {
               const panel_ui::Event *e = panel_ui::event_at(idx);
-              if (e == nullptr) return "—";
+              if (e == nullptr) { snprintf(out, n, "—"); return; }
               const long secs = e->wall_ts - wall_now;
-              if (secs <= 0) return std::string("0");
-              const long mins = (secs + 59) / 60;
-              char out[16];
-              snprintf(out, sizeof(out), "%ld", mins);
-              return std::string(out);
+              if (secs <= 0) { snprintf(out, n, "0"); return; }
+              snprintf(out, n, "%ld", (secs + 59) / 60);
             };
-            static std::string mic_txt, dict_txt;
-            std::string mt = mins_number(id(home_mic_idx));
-            if (mt != mic_txt) {
-              mic_txt = mt;
-              lv_label_set_text(id(lbl_home_mic_time), mt.c_str());
+            static char mic_txt[16] = "", dict_txt[16] = "";
+            char mt[16], dt[16];
+            mins_text(id(home_mic_idx), mt, sizeof(mt));
+            if (strcmp(mt, mic_txt) != 0) {
+              strlcpy(mic_txt, mt, sizeof(mic_txt));
+              lv_label_set_text(id(lbl_home_mic_time), mt);
             }
             set_hidden(id(lbl_home_mic_unit), panel_ui::event_at(id(home_mic_idx)) == nullptr);
-            std::string dt = mins_number(id(home_dictor_idx));
-            if (dt != dict_txt) {
-              dict_txt = dt;
-              lv_label_set_text(id(lbl_home_dictor_time), dt.c_str());
+            mins_text(id(home_dictor_idx), dt, sizeof(dt));
+            if (strcmp(dt, dict_txt) != 0) {
+              strlcpy(dict_txt, dt, sizeof(dict_txt));
+              lv_label_set_text(id(lbl_home_dictor_time), dt);
             }
             set_hidden(id(lbl_home_dictor_unit), panel_ui::event_at(id(home_dictor_idx)) == nullptr);
 

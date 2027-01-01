@@ -210,11 +210,25 @@ interval:
       - lambda: |-
           if (!id(ui_ready)) return;
 
-          // "30 секунд" / "5 минут" -> секунды
-          auto secs = [](const std::string &s) {
-            int v = atoi(s.c_str());
-            return (s.find("мин") != std::string::npos) ? v * 60 : v;
-          };
+          // "30 секунд" / "5 минут" -> секунды (Ф-063: безопасный разбор + кэш по опции)
+          static std::string standby_opt_cache, auto_opt_cache;
+          static int standby_delay_s = 60, auto_return_delay_s = 60;
+          {
+            const std::string cur = id(set_standby_delay).current_option();
+            if (cur != standby_opt_cache) {
+              standby_opt_cache = cur;
+              bool ok = false;
+              standby_delay_s = panel_ui::parse_secs(cur, 60, &ok);
+              if (!ok) ESP_LOGW("modes", "standby_delay: нераспознанная опция [%s] -> %d с", cur.c_str(), standby_delay_s);
+            }
+            const std::string cur2 = id(set_auto_return_delay).current_option();
+            if (cur2 != auto_opt_cache) {
+              auto_opt_cache = cur2;
+              bool ok = false;
+              auto_return_delay_s = panel_ui::parse_secs(cur2, 60, &ok);
+              if (!ok) ESP_LOGW("modes", "auto_return_delay: нераспознанная опция [%s] -> %d с", cur2.c_str(), auto_return_delay_s);
+            }
+          }
           // простой экрана: ms без касаний (ESPHome 2026.11 убрал LvglComponent::is_idle)
           auto idle_over = [](uint32_t ms) {
             lv_display_t *d = lv_display_get_default();
@@ -277,7 +291,7 @@ interval:
               id(set_standby_mode).turn_off();
             }
             const uint32_t until = millis() +
-                (uint32_t) secs(id(set_standby_delay).current_option()) * 1000u;
+                (uint32_t) standby_delay_s * 1000u;
             if ((int32_t) (until - id(event_awake_until)) > 0) id(event_awake_until) = until;   // Ф-046: wrap-safe
           }
           was_night = night_on;
@@ -289,7 +303,7 @@ interval:
 
           // в ожидание не уходим, пока событие держит экран разбужённым (wake_screen)
           const bool standby = id(set_standby_mode).state &&
-              (first_tick || idle_over((uint32_t) secs(id(set_standby_delay).current_option()) * 1000)) &&
+              (first_tick || idle_over((uint32_t) standby_delay_s * 1000)) &&
               (int32_t) (millis() - id(event_awake_until)) >= 0;   // Ф-046: wrap-safe дедлайн
           // blackout: сон при «Ночном режиме» или выключенном режиме работы
           // устройства (switch_power_music OFF) — подсветка гаснет полностью,
@@ -343,7 +357,7 @@ interval:
 
           // ---- авто-возврат на выбранную страницу ----
           if (id(set_auto_return).state &&
-              idle_over((uint32_t) secs(id(set_auto_return_delay).current_option()) * 1000) &&
+              idle_over((uint32_t) auto_return_delay_s * 1000) &&
               id(modal_action).empty() && !standby) {
             const std::string ret = id(set_auto_return_page).current_option();
             const std::string target = ret == "Микрофон" ? "microphone"

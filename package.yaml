@@ -1,6 +1,6 @@
 # Общая конфигурация прошивки: substitutions по умолчанию, Wi-Fi, panel_dma и пакеты.
 # Entry-файлы (panel-admin.yaml / panel-admin_r3.yaml) переопределяют board, name,
-# friendly_name, version, ha_url, ap_ssid, reboot_timeout.
+# friendly_name, version, ha_url, reboot_timeout. AP SSID = ${name}.
 
 substitutions:
   timezone: "MSK-3"          # POSIX-имя часового пояса, напр. MSK-3 (Москва)
@@ -43,7 +43,7 @@ wifi:
   power_save_mode: none
   reboot_timeout: ${reboot_timeout}   # тихий ребут при потере Wi-Fi
   ap:                        # резервная точка доступа, если Wi-Fi недоступен
-    ssid: ${ap_ssid}
+    ssid: ${name}
     password: !secret wifi_password
     ap_timeout: 90s
     ap_mode: FALLBACK

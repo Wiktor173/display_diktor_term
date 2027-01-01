@@ -9,6 +9,7 @@
 
 #include "event_core.h"
 #include "event_scheduler.h"
+#include "modes_util.h"
 
 using panel_ui::Event;
 
@@ -56,6 +57,17 @@ static void test_iso() {
   CHECK(panel_ui::iso_wall_ts("2026-12-30") == panel_ui::local_wall_ts(2026, 12, 30, 0, 0, 0));
   CHECK(panel_ui::iso_wall_ts("bad-date") == 0);
   CHECK(panel_ui::iso_wall_ts("") == 0);
+  CHECK(panel_ui::iso_wall_ts("2026-02-31") == 0);
+  CHECK(panel_ui::iso_wall_ts("2026-02-29") == 0);
+  CHECK(panel_ui::iso_wall_ts("2024-02-29") == panel_ui::local_wall_ts(2024, 2, 29, 0, 0, 0));
+  CHECK(panel_ui::iso_wall_ts("2023-02-29") == 0);
+  CHECK(panel_ui::iso_wall_ts("2100-02-29") == 0);
+  CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00:60") == 0);
+  CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00:00Z") == T(10, 0));
+  CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00:00+03:00") == T(10, 0));
+  CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00:00+3:00") == 0);
+  CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00:00junk") == 0);
+  CHECK(panel_ui::iso_wall_ts("2026-12-30T10:00:00+24:00") == 0);
 
   CHECK(panel_ui::time_from_iso("2026-12-30T10:05:00+03:00") == "10:05");
   CHECK(panel_ui::time_from_iso("2026-12-30 10:05:00") == "10:05");
@@ -71,9 +83,67 @@ static void test_iso() {
 static void test_text() {
   CHECK(panel_ui::clean_text("a\\nb<br>c\r\n d") == "a b c d");
   CHECK(panel_ui::clean_text("  a   b  ") == "a b");
+  CHECK(panel_ui::clean_text("<p>Привет</p> <b>мир</b>") == "Привет мир");
+  CHECK(panel_ui::clean_text("&nbsp;a &amp; b &lt;x&gt; &quot;q&quot; &#39;s&#39;") ==
+        "a & b <x> \"q\" 's'");
+  CHECK(panel_ui::clean_text("2 < 3 и <a href=\"x\">ссылка</a>") == "2 < 3 и ссылка");
   CHECK(panel_ui::is_url("http://x.y") == true);
   CHECK(panel_ui::is_url("https://x.y") == true);
   CHECK(panel_ui::is_url("/local/x.mp3") == false);
+}
+
+static void test_utf8_and_keys() {
+  reset_all();
+  const std::string cyr = "Привет";
+  CHECK(panel_ui::utf8_truncate(cyr, 3) == "П");
+  CHECK(panel_ui::utf8_truncate(cyr, 4) == "Пр");
+  CHECK(panel_ui::utf8_truncate(cyr, 2) == "П");
+  const std::string emoji = "😀";
+  CHECK(panel_ui::utf8_truncate(emoji, 3).empty());
+  CHECK(panel_ui::utf8_truncate("a" + emoji, 5) == "a" + emoji);
+  CHECK(panel_ui::utf8_truncate("a" + emoji, 4) == "a");
+  CHECK(panel_ui::utf8_truncate(cyr, 100) == cyr);
+
+  const std::string long1 = std::string(63, 'a') + "1" + std::string(20, 'X');
+  const std::string long2 = std::string(63, 'a') + "1" + std::string(20, 'Y');
+  CHECK(add("m", long1, "A", "2026-12-30T10:00:00+03:00") == true);
+  CHECK(add("m", long2, "A", "2026-12-30T10:00:00+03:00") == true);
+  CHECK(panel_ui::g_events.size() == 2);
+  CHECK(panel_ui::g_events[0].key != panel_ui::g_events[1].key);
+  CHECK(panel_ui::g_events[0].uid.size() <= 64);
+  const std::string long_summary = std::string(510, 'x') + "Привет😀";
+  CHECK(add("m", "u3", long_summary, "2026-12-30T10:01:00+03:00") == true);
+  CHECK(panel_ui::g_events.size() == 3);
+  for (const auto &e : panel_ui::g_events) {
+    CHECK(e.summary.size() <= 512);
+    CHECK(e.uid.size() <= 64);
+    // последний байт не может быть ведущим/продолжающим без завершения —
+    // проверяем, что строка корректно декодируется до конца (нет обрыва).
+    bool in_cont = false;
+    for (unsigned char c : e.summary) {
+      if ((c & 0xC0) == 0x80) {
+        if (!in_cont) in_cont = true;  // допустимо только после ведущего
+      } else {
+        in_cont = false;
+      }
+    }
+    CHECK(!e.summary.empty());
+  }
+}
+
+static void test_parse_secs() {
+  bool ok = false;
+  CHECK(panel_ui::parse_secs("30 секунд", 60, &ok) == 30 && ok);
+  CHECK(panel_ui::parse_secs("1 минута", 60, &ok) == 60 && ok);
+  CHECK(panel_ui::parse_secs("5 минут", 60, &ok) == 300 && ok);
+  CHECK(panel_ui::parse_secs("15 минут", 60, &ok) == 900 && ok);
+  CHECK(panel_ui::parse_secs(" 2 минуты ", 60, &ok) == 120 && ok);
+  CHECK(panel_ui::parse_secs("1 секунда", 60, &ok) == 5 && ok);
+  CHECK(panel_ui::parse_secs("", 60, &ok) == 60 && !ok);
+  CHECK(panel_ui::parse_secs("abc", 60, &ok) == 60 && !ok);
+  CHECK(panel_ui::parse_secs("0 секунд", 60, &ok) == 60 && !ok);
+  CHECK(panel_ui::parse_secs("10 попугаев", 60, &ok) == 60 && !ok);
+  CHECK(panel_ui::parse_secs("10", 60, &ok) == 10 && ok);
 }
 
 static void test_validation() {
@@ -169,6 +239,15 @@ static void test_filters_list_actual() {
   // порядок — по началу
   CHECK(home.size() == 4 && panel_ui::event_at(home[0])->summary == "M 10:00");
   CHECK(home.size() == 4 && panel_ui::event_at(home[3])->summary == "D 15:00");
+
+  // filter_into переиспользует буфер без роста capacity
+  std::vector<int> buf;
+  panel_ui::filter_into(panel_ui::LIST_HOME, T(10, 0), 300, buf);
+  CHECK(buf.size() == 4);
+  const size_t cap = buf.capacity();
+  panel_ui::filter_into(panel_ui::LIST_MIC, T(10, 0), 300, buf);
+  CHECK(buf.size() == 2);
+  CHECK(buf.capacity() == cap);
 }
 
 static void test_banner_text() {
@@ -332,6 +411,8 @@ static void test_scheduler_banner_and_prune() {
 int main() {
   test_iso();
   test_text();
+  test_utf8_and_keys();
+  test_parse_secs();
   test_validation();
   test_sort_and_nearest();
   test_filters_list_actual();

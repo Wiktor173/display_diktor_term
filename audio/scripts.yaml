@@ -1,6 +1,63 @@
 # Скрипты проигрывания звуков
 
+# Ф-063: сторож прослушивания файла события. Если файл не стартовал/оборвался
+# без on_idle (ошибка HTTP/декодера), через 5 с без PLAYING/ANNOUNCING
+# освобождаем владельца и возвращаем кнопку.
+interval:
+  - interval: 3s
+    then:
+      - lambda: |-
+          if (!id(listening)) return;
+          const auto st = id(media_out).state;
+          if (st == media_player::MEDIA_PLAYER_STATE_PLAYING ||
+              st == media_player::MEDIA_PLAYER_STATE_ANNOUNCING) {
+            id(listening_last_ms) = millis();
+          }
+      - if:
+          condition:
+            lambda: |-
+              if (!id(listening)) return false;
+              const auto st = id(media_out).state;
+              if (st == media_player::MEDIA_PLAYER_STATE_PLAYING ||
+                  st == media_player::MEDIA_PLAYER_STATE_ANNOUNCING) return false;
+              return (uint32_t) (millis() - id(listening_last_ms)) >= 5000;
+          then:
+            - lambda: 'ESP_LOGW("audio", "listening watchdog: playback stalled, releasing");'
+            - script.execute:
+                id: release_listening
+                stop_audio: true
+                turn_off_pa: true
+
 script:
+  # Ф-063: единый выход из режима прослушивания (on_idle, СТОП, перехват,
+  # сторож). stop_audio — остановить файл, если владельцем был listening;
+  # turn_off_pa — выключить усилитель (не вызывать после включения нового звука).
+  - id: release_listening
+    mode: restart
+    parameters:
+      stop_audio: bool
+      turn_off_pa: bool
+    then:
+      - if:
+          condition:
+            lambda: 'return stop_audio && id(listening);'
+          then:
+            - media_player.stop:
+                id: media_out
+      - lambda: 'id(listening) = false;'
+      - if:
+          condition:
+            lambda: 'return id(ui_ready);'
+          then:
+            - lvgl.label.update:
+                id: lbl_modal_listen
+                text: "ПРОСЛУШАТЬ"
+      - if:
+          condition:
+            lambda: 'return turn_off_pa;'
+          then:
+            - output.turn_off: pa_ctrl
+
   # Воспроизведение без программного гашения/фейдов: громкость задаёт только media_player
   # (on_volume → ES8311). Плавные фейды и «окно тишины» убраны — они и давали щелчки.
   # Предсигнал: громкость и выбранный звук приходят параметрами.
@@ -10,7 +67,10 @@ script:
       volume: float
       choice: string
     then:
-      - lambda: 'id(listening) = false;'   # перехват пайплайна сбрасывает владельца
+      - script.execute:               # Ф-063: перехват пайплайна + согласованный UI
+          id: release_listening
+          stop_audio: true
+          turn_off_pa: true
       - wait_until:
           condition:
             lambda: 'return id(ui_ready);'
@@ -122,7 +182,10 @@ script:
     parameters:
       option: string
     then:
-      - lambda: 'id(listening) = false;'   # мелодия перехватывает пайплайн
+      - script.execute:               # Ф-063: мелодия перехватывает пайплайн
+          id: release_listening
+          stop_audio: true
+          turn_off_pa: true
       - if:
           condition:
             lambda: "return id(ui_ready);"   # до готовности LVGL играть нельзя — упадёт
@@ -230,8 +293,8 @@ script:
           id: play_melody
           option: !lambda 'return id(set_dictor_melody).current_option();'
 
-  # Ф-032: пока идёт воспроизведение — каждые 400 мс поддерживать громкость DAC
-  # (ES8311 сбрасывает громность в минимум при конфигурации потока).
+  # Ф-032/Ф-063: пока идёт воспроизведение — каждые 400 мс писать громкость DAC
+  # (ES8311 сбрасывает громкость в минимум при конфигурации потока).
   - id: dac_volume_watch
     mode: restart
     then:
@@ -243,21 +306,10 @@ script:
           then:
             - lambda: |-
                 const float x = id(media_out).volume;
-                const float db = x <= 0.0001f ? -96.0f : -48.0f * (1.0f - x) - 6.0f * x;
-                float reg = (95.5f + db) / 95.5f;
-                if (reg < 0.0f) reg = 0.0f;
-                const float target = 0.75f * reg;
-                static float last_sent = -1.0f;
-                static uint32_t last_ms = 0;
-                const uint32_t now = millis();
-                if (now - last_ms > 500) last_sent = -1.0f;   // новый сеанс — вернуть громкость DAC
-                last_ms = now;
-                if (fabsf(target - last_sent) > 0.001f) {
-                  id(dac_out).set_volume(target);
-                  last_sent = target;
-                }
+                const float target = panel_audio::dac_volume(x);
+                id(dac_out).set_volume(target);
                 if (id(set_verbose_log).state)
-                  ESP_LOGW("audio", "dac_volume_watch: x=%.2f reg=%.3f", x, reg);
+                  ESP_LOGW("audio", "dac_volume_watch: x=%.2f target=%.3f", x, target);
             - delay: 400ms
 
   - id: amp_off_soon           # выключить усилитель спустя ms после начала звука
@@ -309,7 +361,7 @@ script:
                   size_t p = u.find("/local/");
                   if (p == std::string::npos) return std::string("");
                   return std::string("${ha_url}") + u.substr(p);
-            - lambda: 'id(listening) = true;'
+            - lambda: 'id(listening_last_ms) = millis(); id(listening) = true;'
             - lvgl.label.update:
                 id: lbl_modal_listen
                 text: "СТОП"
@@ -333,13 +385,10 @@ script:
             - lambda: |-
                 if (id(set_verbose_log).state)
                   ESP_LOGW("audio", "stop_event_file: loc=[%s]", id(selected_dictor_location).c_str());
-            - media_player.stop:
-                id: media_out
-            - output.turn_off: pa_ctrl
-            - lambda: 'id(listening) = false;'
-            - lvgl.label.update:
-                id: lbl_modal_listen
-                text: "ПРОСЛУШАТЬ"
+            - script.execute:
+                id: release_listening
+                stop_audio: true
+                turn_off_pa: true
 
 # -----------------------------------------------------------------------------
 # Настройки: см. device/settings.yaml — громкости, яркость, мелодии

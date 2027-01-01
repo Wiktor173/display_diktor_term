@@ -51,15 +51,15 @@ globals:
     type: bool
     initial_value: "false"
     restore_value: yes
-  # Флаг «степпер изменён, ждём фиксации» (ui/settings.yaml)
-  - id: step_dirty
-    type: bool
-    initial_value: "false"
-    restore_value: no
   # Флаг «идёт прослушивание файла события» (ui/banner.yaml)
   - id: listening
     type: bool
     initial_value: "false"
+    restore_value: no
+  # Ф-063: момент последней активности аудио для сторожа прослушивания
+  - id: listening_last_ms
+    type: uint32_t
+    initial_value: '0'
     restore_value: no
   # Активное действие и выбранное событие для модальных подтверждений.
   - id: modal_action
