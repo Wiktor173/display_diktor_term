@@ -35,6 +35,11 @@ globals:
     type: uint32_t
     initial_value: '0'
     restore_value: no
+  # Флаг активного окна wake_screen (не путать с истёкшим дедлайном)
+  - id: event_awake_active
+    type: bool
+    initial_value: "false"
+    restore_value: no
   # Яркость вне ожидания — чтобы выйти из ожидания сразу, не ждать тика логики
   - id: awake_brightness
     type: float

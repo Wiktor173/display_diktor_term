@@ -3,9 +3,57 @@
 // Чистая логика без ESPHome/LVGL: используется modes.yaml и host-тестами.
 
 #include <cctype>
+#include <cstdint>
 #include <string>
 
 namespace panel_ui {
+
+// Окно пробуждения (wake_screen / выход из ночного режима). Дедлайн хранится
+// в uint32_t millis() и может жить только ограниченное время: явный флаг
+// активности отделяет «окно не задано/истекло» от 32-битных сравнений.
+constexpr uint32_t AWAKE_MAX_WINDOW_MS = 24u * 60u * 60u * 1000u;
+
+struct AwakeWindow {
+  bool active = false;
+  uint32_t deadline = 0;
+};
+
+// Активно ли окно: флаг взведён, дедлайн в будущем и остаток не больше
+// максимального окна (защита от устаревшего дедлайна после переполнения millis).
+inline bool awake_window_active(const AwakeWindow &w, uint32_t now,
+                                uint32_t max_window_ms = AWAKE_MAX_WINDOW_MS) {
+  if (!w.active) return false;
+  const int32_t remaining = static_cast<int32_t>(w.deadline - now);
+  if (remaining <= 0) return false;
+  return static_cast<uint32_t>(remaining) <= max_window_ms;
+}
+
+// Сбросить истёкшее/невалидное окно (вызывается на каждом тике modes).
+inline void awake_window_tick(AwakeWindow &w, uint32_t now,
+                              uint32_t max_window_ms = AWAKE_MAX_WINDOW_MS) {
+  if (!awake_window_active(w, now, max_window_ms)) {
+    w.active = false;
+    w.deadline = 0;
+  }
+}
+
+// Продлить окно, не сокращая уже активное. Новое окно задаётся от now;
+// duration_ms == 0 не активирует окно. Истёкший/устаревший дедлайн заменяется.
+inline void awake_window_extend(AwakeWindow &w, uint32_t now, uint32_t duration_ms,
+                                uint32_t max_window_ms = AWAKE_MAX_WINDOW_MS) {
+  awake_window_tick(w, now, max_window_ms);
+  if (duration_ms == 0) return;
+  if (duration_ms > max_window_ms) duration_ms = max_window_ms;
+  const uint32_t until = now + duration_ms;
+  if (!w.active) {
+    w.active = true;
+    w.deadline = until;
+    return;
+  }
+  const int32_t cur_remaining = static_cast<int32_t>(w.deadline - now);
+  const int32_t new_remaining = static_cast<int32_t>(until - now);
+  if (new_remaining > cur_remaining) w.deadline = until;
+}
 
 // "30 секунд" / "1 минута" / "5 минут" -> секунды.
 // Пустая/нераспознанная строка или значение <= 0 -> fallback; результат

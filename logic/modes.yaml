@@ -188,10 +188,12 @@ script:
           if (id(set_verbose_log).state) ESP_LOGW("ui", "wake_screen(%d): standby=%d", seconds, (int) id(standby_active));
           // выйти из lvgl.pause (blackout) до обновления UI/активности
           if (id(lvgl_ui).is_paused()) id(lvgl_ui).set_paused(false, false);
-          // не сокращаем уже открытое окно (баннер 30 с + короткий бип 10 с)
-          const uint32_t until = millis() + (uint32_t) seconds * 1000u;
-          // Ф-046: сравнение через знаковую дельту — корректно при переполнении millis() (49,7 сут)
-          if ((int32_t) (until - id(event_awake_until)) > 0) id(event_awake_until) = until;
+          // не сокращаем уже открытое окно (баннер 30 с + короткий бип 10 с);
+          // явный флаг отличает активное окно от истёкшего/старого дедлайна
+          panel_ui::AwakeWindow awake{id(event_awake_active), id(event_awake_until)};
+          panel_ui::awake_window_extend(awake, millis(), (uint32_t) seconds * 1000u);
+          id(event_awake_active) = awake.active;
+          id(event_awake_until) = awake.deadline;
           // сбросить счётчик бездействия LVGL — сразу работают и авто-возврат, и касания
           if (lv_display_t *d = lv_display_get_default()) lv_display_trigger_activity(d);
       - if:
@@ -290,9 +292,10 @@ interval:
               id(night_forced_sleep) = false;
               id(set_standby_mode).turn_off();
             }
-            const uint32_t until = millis() +
-                (uint32_t) standby_delay_s * 1000u;
-            if ((int32_t) (until - id(event_awake_until)) > 0) id(event_awake_until) = until;   // Ф-046: wrap-safe
+            panel_ui::AwakeWindow awake{id(event_awake_active), id(event_awake_until)};
+            panel_ui::awake_window_extend(awake, millis(), (uint32_t) standby_delay_s * 1000u);
+            id(event_awake_active) = awake.active;
+            id(event_awake_until) = awake.deadline;
           }
           was_night = night_on;
 
@@ -301,10 +304,15 @@ interval:
 
           id(awake_brightness) = desired;   // норма до применения затемнения ожидания
 
-          // в ожидание не уходим, пока событие держит экран разбужённым (wake_screen)
+          // в ожидание не уходим, пока событие держит экран разбужённым (wake_screen);
+          // тик сбрасывает истёкшее/устаревшее окно, чтобы оно не блокировало standby
+          panel_ui::AwakeWindow awake{id(event_awake_active), id(event_awake_until)};
+          panel_ui::awake_window_tick(awake, millis());
+          id(event_awake_active) = awake.active;
+          id(event_awake_until) = awake.deadline;
           const bool standby = id(set_standby_mode).state &&
               (first_tick || idle_over((uint32_t) standby_delay_s * 1000)) &&
-              (int32_t) (millis() - id(event_awake_until)) >= 0;   // Ф-046: wrap-safe дедлайн
+              !awake.active;
           // blackout: сон при «Ночном режиме» или выключенном режиме работы
           // устройства (switch_power_music OFF) — подсветка гаснет полностью,
           // тап/событие будят на «Яркость». Иначе в сне — «Яркость ожидания».

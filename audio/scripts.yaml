@@ -352,6 +352,12 @@ script:
             - media_player.volume_set:   # итог = мастер × «Громкость файла»
                 id: media_out
                 volume: !lambda 'return id(set_volume_file).state * (isnan(id(max_volume).state) ? 100.0f : id(max_volume).state) / 10000.0f;'
+            # Флаг и подпись — до play_media: синхронный on_idle/on_play
+            # должен видеть listening=true, а сторожа — метку попытки.
+            - lambda: 'id(listening_last_ms) = millis(); id(listening) = true;'
+            - lvgl.label.update:
+                id: lbl_modal_listen
+                text: "СТОП"
             - media_player.play_media:
                 id: media_out
                 announcement: true   # Ф-032: файл диктора — «анонс», иначе
@@ -361,10 +367,6 @@ script:
                   size_t p = u.find("/local/");
                   if (p == std::string::npos) return std::string("");
                   return std::string("${ha_url}") + u.substr(p);
-            - lambda: 'id(listening_last_ms) = millis(); id(listening) = true;'
-            - lvgl.label.update:
-                id: lbl_modal_listen
-                text: "СТОП"
           else:
             - lambda: |-
                 if (id(set_verbose_log).state)

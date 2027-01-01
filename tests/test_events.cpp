@@ -3,10 +3,13 @@
 // Проверяют: разбор ISO/времени, валидацию потока (v1/дубли/битые st),
 // фильтр List Actual, ближайшие события, предсигналы, старт, баннер, дедуп/prune.
 
+#include <cmath>
 #include <cstdio>
+#include <limits>
 #include <string>
 #include <vector>
 
+#include "audio_volume.h"
 #include "event_core.h"
 #include "event_scheduler.h"
 #include "modes_util.h"
@@ -144,6 +147,115 @@ static void test_parse_secs() {
   CHECK(panel_ui::parse_secs("0 секунд", 60, &ok) == 60 && !ok);
   CHECK(panel_ui::parse_secs("10 попугаев", 60, &ok) == 60 && !ok);
   CHECK(panel_ui::parse_secs("10", 60, &ok) == 10 && ok);
+}
+
+static void test_awake_window() {
+  using panel_ui::AwakeWindow;
+  using panel_ui::AWAKE_MAX_WINDOW_MS;
+
+  // Неактивный флаг: никакие now/дедлайны (включая 2^31 и край uint32) не активны.
+  AwakeWindow w{false, 0};
+  CHECK(!panel_ui::awake_window_active(w, 0));
+  CHECK(!panel_ui::awake_window_active(w, (1u << 31) + 1u));
+  CHECK(!panel_ui::awake_window_active(w, 0xFFFFFFFFu));
+  w = AwakeWindow{false, 1000};
+  panel_ui::awake_window_tick(w, 0xFFFFFFFFu);
+  CHECK(!w.active && w.deadline == 0);
+
+  // Граница: deadline-1 — активно, now == deadline — уже истекло.
+  w = AwakeWindow{true, 1000};
+  CHECK(panel_ui::awake_window_active(w, 999));
+  CHECK(!panel_ui::awake_window_active(w, 1000));
+  CHECK(!panel_ui::awake_window_active(w, 1001));
+  panel_ui::awake_window_tick(w, 1000);
+  CHECK(!w.active && w.deadline == 0);
+
+  // Продление не сокращает активное окно; большее — обновляет.
+  w = AwakeWindow{true, 5000};
+  panel_ui::awake_window_extend(w, 1000, 1000);
+  CHECK(w.active && w.deadline == 5000);
+  panel_ui::awake_window_extend(w, 1000, 8000);
+  CHECK(w.active && w.deadline == 9000);
+  // Нулевая длительность не активирует и не продлевает.
+  w = AwakeWindow{false, 0};
+  panel_ui::awake_window_extend(w, 1000, 0);
+  CHECK(!w.active && w.deadline == 0);
+
+  // Устаревший дедлайн (>2^31 мс назад) не считается активным и заменяется.
+  const uint32_t now = 0xF0000000u;
+  const uint32_t stale = now - 3000000000u;
+  w = AwakeWindow{true, stale};
+  CHECK(!panel_ui::awake_window_active(w, now));
+  panel_ui::awake_window_extend(w, now, 60000);
+  CHECK(w.active && (int32_t) (w.deadline - now) == 60000);
+  // Недавно истёкшее окно тоже заменяется.
+  w = AwakeWindow{true, 1000};
+  panel_ui::awake_window_extend(w, 1100, 5000);
+  CHECK(w.active && w.deadline == 6100);
+  // Невалидный «слишком дальний» дедлайн отсекается максимальным окном.
+  w = AwakeWindow{true, 1000 + AWAKE_MAX_WINDOW_MS + 1};
+  CHECK(!panel_ui::awake_window_active(w, 1000));
+  panel_ui::awake_window_tick(w, 1000);
+  CHECK(!w.active && w.deadline == 0);
+  // Чрезмерная длительность продления ограничивается максимальным окном.
+  AwakeWindow clamped{false, 0};
+  panel_ui::awake_window_extend(clamped, 1000, AWAKE_MAX_WINDOW_MS + 1000);
+  CHECK(clamped.active && (int32_t) (clamped.deadline - 1000) == (int32_t) AWAKE_MAX_WINDOW_MS);
+
+  // Переполнение millis() (49,7 сут): окно через границу uint32.
+  w = AwakeWindow{true, 0x00000100u};
+  CHECK(panel_ui::awake_window_active(w, 0xFFFFFF00u));
+  CHECK(panel_ui::awake_window_active(w, 0u));
+  CHECK(panel_ui::awake_window_active(w, 0xFFu));
+  CHECK(!panel_ui::awake_window_active(w, 0x100u));
+  AwakeWindow wrap{false, 0};
+  panel_ui::awake_window_extend(wrap, 0xFFFFFF00u, 0x200u);
+  CHECK(wrap.active && wrap.deadline == 0x00000100u);
+  panel_ui::awake_window_extend(wrap, 0xFFFFFF80u, 0x100u);
+  CHECK(wrap.active && wrap.deadline == 0x00000100u);   // меньшее окно не сокращает
+  panel_ui::awake_window_tick(wrap, 0x00000100u);
+  CHECK(!wrap.active && wrap.deadline == 0);
+
+  // Сценарий >24,8 сут без wake_screen: флаг не активен, standby разрешён;
+  // новое пробуждение снова открывает окно.
+  AwakeWindow long_idle{false, 0};
+  const uint32_t day25_ms = 25u * 24u * 3600u * 1000u;
+  CHECK(!panel_ui::awake_window_active(long_idle, day25_ms));
+  panel_ui::awake_window_extend(long_idle, day25_ms, 300000);
+  CHECK(panel_ui::awake_window_active(long_idle, day25_ms));
+  CHECK(!panel_ui::awake_window_active(long_idle, day25_ms + 300000));
+}
+
+static void test_dac_volume() {
+  using panel_audio::dac_volume;
+  auto approx = [](float a, float b, float eps) {
+    return std::fabs(a - b) <= eps;
+  };
+
+  CHECK(dac_volume(std::numeric_limits<float>::quiet_NaN()) == 0.0f);
+  CHECK(dac_volume(-1.0f) == 0.0f);
+  CHECK(dac_volume(0.0f) == 0.0f);
+  CHECK(dac_volume(0.0001f) == 0.0f);
+  const float just_above = dac_volume(0.00011f);
+  CHECK(just_above > 0.3f && just_above < 0.45f);
+  CHECK(approx(dac_volume(0.01f), 0.376f, 0.002f));
+  CHECK(approx(dac_volume(0.5f), 0.538f, 0.002f));
+  CHECK(approx(dac_volume(1.0f), 0.703f, 0.002f));
+  CHECK(dac_volume(1.5f) == dac_volume(1.0f));   // ограничение сверху
+  CHECK(dac_volume(-5.0f) == dac_volume(0.0f));
+
+  const float points[] = {0.0f, 0.0001f, 0.0002f, 0.01f, 0.1f, 0.25f, 0.5f, 0.75f, 1.0f};
+  float prev = -1.0f;
+  bool monotonic = true;
+  bool in_range = true;
+  for (float x : points) {
+    const float v = dac_volume(x);
+    if (v < prev) monotonic = false;
+    if (v < 0.0f || v > 0.75f) in_range = false;
+    prev = v;
+  }
+  CHECK(monotonic);
+  CHECK(in_range);
 }
 
 static void test_validation() {
@@ -413,6 +525,8 @@ int main() {
   test_text();
   test_utf8_and_keys();
   test_parse_secs();
+  test_awake_window();
+  test_dac_volume();
   test_validation();
   test_sort_and_nearest();
   test_filters_list_actual();

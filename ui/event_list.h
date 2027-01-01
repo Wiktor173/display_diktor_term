@@ -109,8 +109,13 @@ inline void list_render(int list_id) {
       L.rendered[i].clear();
       continue;
     }
-    const Event &d = g_events[L.visible[i]];
-    std::string text = time_from_iso(d.start) + "  " + d.summary;
+    const Event *d = event_at(L.visible[i]);
+    if (d == nullptr) {
+      if (!lv_obj_is_hidden(L.rows[i])) lv_obj_set_hidden(L.rows[i], true);
+      L.rendered[i].clear();
+      continue;
+    }
+    std::string text = time_from_iso(d->start) + "  " + d->summary;
     if (text != L.rendered[i]) {
       lv_label_set_text(L.labels[i], text.c_str());
       L.rendered[i] = text;
