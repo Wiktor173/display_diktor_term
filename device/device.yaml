@@ -16,6 +16,8 @@ esphome:
     - logic/audio_volume.h   # формула громкости DAC ES8311 (Ф-063)
     - logic/stepper_helpers.h # кнопки-степперы настроек (Ф-063)
     - logic/modes_util.h     # безопасный разбор задержек режимов (Ф-063)
+    - logic/button_registry.h # реестр кнопок UI для самотестов (Ф-066)
+    - logic/ui_snapshot.h    # экранирование JSON-снимка интерфейса (Ф-066)
   on_boot:
     # Ф-057: GSL3670 (тачскрин JC8012P4A1 V2/V3) после тёплой перезагрузки иногда
     # не отвечает по I2C (0x40) и не проходит штатный reset драйвера. Приоритет
@@ -174,6 +176,19 @@ api:                         # API с шифрованием (ключ в secret
             end_time: !lambda 'return end_time;'
             uid: !lambda 'return uid;'
             recurrence_id: !lambda 'return recurrence_id;'
+    # Ф-066: имитация нажатия кнопки UI (полный самотест всех кнопок).
+    # Имя кнопки — из реестра logic/button_registry.h; после нажатия
+    # обновляется снимок sensor.panel_admin_ui_state (JSON; ESPHome text_sensor,
+    # HA domain sensor).
+    - action: press_button
+      variables:
+        button_name: string
+      then:
+        - script.execute:
+            id: simulate_press
+            button: !lambda 'return button_name;'
+        - delay: 150ms
+        - script.execute: update_ui_state
   # Реагируем только на клиента Home Assistant ("Home Assistant <версия>").
   # Иначе любой сторонний API-клиент (например, `esphome logs`) рисует ложное предупреждение.
   # Значок связи HA на «Главной» обновляется по флагу ha_connected (logic/clock.yaml).

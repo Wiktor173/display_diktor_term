@@ -10,9 +10,11 @@
 #include <vector>
 
 #include "audio_volume.h"
+#include "button_registry.h"
 #include "event_core.h"
 #include "event_scheduler.h"
 #include "modes_util.h"
+#include "ui_snapshot.h"
 
 using panel_ui::Event;
 
@@ -607,6 +609,59 @@ static void test_all_day_workday() {
   CHECK(event_sched::take_due_soon(T(8, 59, 30), "d", 30).size() == 1);
 }
 
+// Ф-066: реестр кнопок UI (полнота, уникальность, последовательности
+// событий) и экранирование JSON для снимка интерфейса.
+static void test_button_registry_and_snapshot() {
+  CHECK(panel_ui::kButtonCount == 51);
+  CHECK(panel_ui::find_button("btn_tab_home") != nullptr);
+  CHECK(panel_ui::find_button("btn_tab_home")->kind == panel_ui::ButtonKind::Click);
+  CHECK(panel_ui::find_button("btn_bri_plus") != nullptr);
+  CHECK(panel_ui::find_button("btn_bri_plus")->kind == panel_ui::ButtonKind::Stepper);
+  CHECK(panel_ui::find_button("air_row_4") != nullptr);
+  CHECK(panel_ui::find_button("list_dictor_0") != nullptr);
+  CHECK(panel_ui::find_button("list_dictor_0")->kind == panel_ui::ButtonKind::ListRow);
+  CHECK(panel_ui::find_button("") == nullptr);
+  CHECK(panel_ui::find_button("no_such_button") == nullptr);
+  CHECK(panel_ui::find_button(nullptr) == nullptr);
+  // Уникальность имён.
+  for (size_t i = 0; i < panel_ui::kButtonCount; i++) {
+    for (size_t k = i + 1; k < panel_ui::kButtonCount; k++) {
+      CHECK(std::string(panel_ui::kButtons[i].name) != panel_ui::kButtons[k].name);
+    }
+  }
+  panel_ui::ButtonEvent seq[4];
+  CHECK(panel_ui::button_sequence(panel_ui::ButtonKind::Click, seq) == 1);
+  CHECK(seq[0] == panel_ui::ButtonEvent::Clicked);
+  CHECK(panel_ui::button_sequence(panel_ui::ButtonKind::Stepper, seq) == 3);
+  CHECK(seq[0] == panel_ui::ButtonEvent::Pressed);
+  CHECK(seq[1] == panel_ui::ButtonEvent::ShortClicked);
+  CHECK(seq[2] == panel_ui::ButtonEvent::Released);
+  CHECK(panel_ui::button_sequence(panel_ui::ButtonKind::ListRow, seq) == 1);
+  CHECK(seq[0] == panel_ui::ButtonEvent::Clicked);
+
+  CHECK(panel_ui::json_escape("plain") == "plain");
+  CHECK(panel_ui::json_escape("a\"b\\c") == "a\\\"b\\\\c");
+  CHECK(panel_ui::json_escape("a\nb\r\tc") == "a\\nb\\r\\tc");
+  CHECK(panel_ui::json_escape(std::string("x") + char(1) + "y") == "x\\u0001y");
+  CHECK(panel_ui::json_escape("Привет") == "Привет");
+  CHECK(panel_ui::json_escape_truncated("abcdef", 3) == "abc");
+  CHECK(panel_ui::json_escape_truncated("abcdef", 0) == "");
+  CHECK(panel_ui::json_escape_truncated("\"abc\"", 2) == "\\\"");
+  CHECK(panel_ui::json_escape_truncated("a\nb", 3) == "a\\n");
+  CHECK(panel_ui::json_escape_truncated("a\nb", 2) == "a");
+  CHECK(panel_ui::json_escape_truncated("Привет", 4) == "Пр");
+  CHECK(panel_ui::json_escape_truncated("Привет", 3) == "П");
+  CHECK(panel_ui::utf8_truncate("abcdef", 3) == "abc");
+  CHECK(panel_ui::utf8_truncate("abc", 5) == "abc");
+  CHECK(panel_ui::utf8_truncate("", 3) == "");
+  CHECK(panel_ui::utf8_truncate("abc", 0) == "");
+  // «Привет» — по 2 байта на кириллическую букву; режем по границе.
+  CHECK(panel_ui::utf8_truncate("Привет", 4) == "Пр");
+  CHECK(panel_ui::utf8_truncate("Привет", 3) == "П");
+  CHECK(panel_ui::utf8_truncate("Привет", 1) == "");
+  CHECK(panel_ui::json_escape(panel_ui::utf8_truncate("Привет", 3)) == "П");
+}
+
 int main() {
   test_iso();
   test_text();
@@ -623,6 +678,7 @@ int main() {
   test_scheduler_main_and_priority();
   test_scheduler_banner_and_prune();
   test_all_day_workday();
+  test_button_registry_and_snapshot();
 
   std::printf("HOST_TESTS ok=%d fail=%d\n", g_ok, g_fail);
   return g_fail == 0 ? 0 : 1;

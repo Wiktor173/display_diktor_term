@@ -58,6 +58,7 @@ script:
                id(btn_zone_baths), id(btn_zone_ok)})
             lv_obj_add_event_cb(b, tick_cb, LV_EVENT_PRESSED, nullptr);
       - script.execute: show_tab_home
+      - script.execute: update_ui_state
 
   # Единый поток событий из HA (sensor.panel_admin_events): разбор JSON в
   # локальную модель panel_ui и перестройка трёх списков.
@@ -168,6 +169,7 @@ script:
           lv_obj_set_hidden(id(lbl_home_empty), !panel_ui::list_empty(panel_ui::LIST_HOME));
           lv_obj_set_hidden(id(lbl_microphone_empty), !panel_ui::list_empty(panel_ui::LIST_MIC));
           lv_obj_set_hidden(id(lbl_dictor_empty), !panel_ui::list_empty(panel_ui::LIST_DICTOR));
+      - script.execute: update_ui_state
 
   # Тап по баннеру ближайшего микрофона/диктора на «Главной» — открыть
   # описание выбранного события через общий запрос деталей.
@@ -262,8 +264,10 @@ script:
       recurrence_id: string
     then:
       - lambda: |-
-          if (request_id != (int) id(detail_req_id)) return;   // устаревший ответ
-          if (id(modal_action) != "loading") return;           // окно закрыто/заменено
+          // Ф-066: request_id=0 — служебный вход самотеста (прямой вызов
+          // esphome.<node>_show_event_details без request_event_details).
+          if (request_id != (int) id(detail_req_id) && request_id != 0) return;
+          if (id(modal_action) != "loading" && request_id != 0) return;
           const std::string title = summary.empty() ? "Событие" : summary;
           if (source == "dictor") {
             id(selected_dictor_uid) = uid;
@@ -339,3 +343,190 @@ script:
       - lvgl.widget.update:
           id: modal_overlay
           hidden: false
+
+  # -------------------------------------------------------------------------
+  # Ф-066: имитация нажатия кнопки UI для полного самотеста.
+  # Имя кнопки проверяется по реестру logic/button_registry.h; для степперов
+  # отправляется короткий тап (PRESSED/SHORT_CLICKED/RELEASED), для Click/ListRow
+  # — только CLICKED (без PRESSED, чтобы не запускать tick_cb и не гасить listening
+  # on_idle от короткого тика). Динамические строки списков доступны как
+  # list_home_0/list_mic_0/list_dictor_0 (первая видимая строка).
+  - id: simulate_press
+    mode: restart
+    parameters:
+      button: string
+    then:
+      - lambda: |-
+          const auto *spec = panel_ui::find_button(button.c_str());
+          if (spec == nullptr) {
+            ESP_LOGW("selftest", "press_button: неизвестная кнопка [%s]", button.c_str());
+            return;
+          }
+          lv_obj_t *obj = nullptr;
+          if (button == "list_home_0") {
+            auto &L = panel_ui::g_lists[panel_ui::LIST_HOME];
+            if (!L.rows.empty()) obj = L.rows[0];
+          } else if (button == "list_mic_0") {
+            auto &L = panel_ui::g_lists[panel_ui::LIST_MIC];
+            if (!L.rows.empty()) obj = L.rows[0];
+          } else if (button == "list_dictor_0") {
+            auto &L = panel_ui::g_lists[panel_ui::LIST_DICTOR];
+            if (!L.rows.empty()) obj = L.rows[0];
+          } else {
+            static const struct { const char *name; lv_obj_t *obj; } map[] = {
+                {"btn_tab_home", id(btn_tab_home)},
+                {"btn_tab_microphone", id(btn_tab_microphone)},
+                {"btn_tab_dictor", id(btn_tab_dictor)},
+                {"btn_tab_settings", id(btn_tab_settings)},
+                {"btn_tab_service", id(btn_tab_service)},
+                {"btn_sub_sound", id(btn_sub_sound)},
+                {"btn_sub_screen", id(btn_sub_screen)},
+                {"btn_sub_diag", id(btn_sub_diag)},
+                {"btn_sub_service_tv", id(btn_sub_service_tv)},
+                {"btn_sub_service_music", id(btn_sub_service_music)},
+                {"btn_bri_minus", id(btn_bri_minus)},
+                {"btn_bri_plus", id(btn_bri_plus)},
+                {"btn_standby_bri_minus", id(btn_standby_bri_minus)},
+                {"btn_standby_bri_plus", id(btn_standby_bri_plus)},
+                {"btn_soon_mic_minus", id(btn_soon_mic_minus)},
+                {"btn_soon_mic_plus", id(btn_soon_mic_plus)},
+                {"btn_vol_mic_minus", id(btn_vol_mic_minus)},
+                {"btn_vol_mic_plus", id(btn_vol_mic_plus)},
+                {"btn_soon_dictor_minus", id(btn_soon_dictor_minus)},
+                {"btn_soon_dictor_plus", id(btn_soon_dictor_plus)},
+                {"btn_vol_dictor_minus", id(btn_vol_dictor_minus)},
+                {"btn_vol_dictor_plus", id(btn_vol_dictor_plus)},
+                {"btn_vol_file_minus", id(btn_vol_file_minus)},
+                {"btn_vol_file_plus", id(btn_vol_file_plus)},
+                {"btn_tick_vol_minus", id(btn_tick_vol_minus)},
+                {"btn_tick_vol_plus", id(btn_tick_vol_plus)},
+                {"btn_list_actual_minus", id(btn_list_actual_minus)},
+                {"btn_list_actual_plus", id(btn_list_actual_plus)},
+                {"btn_restart_request", id(btn_restart_request)},
+                {"btn_modal_ok", id(btn_modal_ok)},
+                {"btn_modal_cancel", id(btn_modal_cancel)},
+                {"btn_modal_confirm", id(btn_modal_confirm)},
+                {"btn_modal_delete", id(btn_modal_delete)},
+                {"btn_modal_listen", id(btn_modal_listen)},
+                {"btn_modal_move", id(btn_modal_move)},
+                {"btn_zone_all", id(btn_zone_all)},
+                {"btn_zone_hall", id(btn_zone_hall)},
+                {"btn_zone_changing", id(btn_zone_changing)},
+                {"btn_zone_baths", id(btn_zone_baths)},
+                {"btn_zone_ok", id(btn_zone_ok)},
+                {"btn_home_mic", id(btn_home_mic)},
+                {"home_mic_card", id(home_mic_card)},
+                {"home_dictor_card", id(home_dictor_card)},
+                {"air_row_0", id(air_row_0)},
+                {"air_row_1", id(air_row_1)},
+                {"air_row_2", id(air_row_2)},
+                {"air_row_3", id(air_row_3)},
+                {"air_row_4", id(air_row_4)},
+            };
+            for (const auto &e : map) {
+              if (button == e.name) { obj = e.obj; break; }
+            }
+          }
+          if (obj == nullptr) {
+            ESP_LOGW("selftest", "press_button: элемент [%s] недоступен", button.c_str());
+            return;
+          }
+          panel_ui::ButtonEvent seq[4];
+          const int n = panel_ui::button_sequence(spec->kind, seq);
+          for (int i = 0; i < n; i++) {
+            lv_event_code_t code = LV_EVENT_CLICKED;
+            if (seq[i] == panel_ui::ButtonEvent::Pressed) code = LV_EVENT_PRESSED;
+            else if (seq[i] == panel_ui::ButtonEvent::Released) code = LV_EVENT_RELEASED;
+            else if (seq[i] == panel_ui::ButtonEvent::ShortClicked) code = LV_EVENT_SHORT_CLICKED;
+            lv_obj_send_event(obj, code, nullptr);
+          }
+          if (id(set_verbose_log).state)
+            ESP_LOGW("selftest", "press_button: [%s]", button.c_str());
+
+  # Ф-066: публикация JSON-снимка состояния интерфейса
+  # в sensor.panel_admin_ui_state (ESPHome text_sensor, HA domain sensor; для самотеста кнопок).
+  - id: update_ui_state
+    mode: restart
+    then:
+      - lambda: |-
+          // Ф-066: компактный JSON-снимок (<=255 символов — лимит состояния
+          // сущности HA). Ключи:
+          //   t — active_tab; m — modal_action; s — subtab;
+          //   f — 17 флагов строкой 0/1: modal_visible, zone_visible,
+          //       modal_ok, cancel, confirm, delete, listen, move, listening,
+          //       standby_active, ha_connected, night_forced_sleep, debug,
+          //       verbose_log, play_run, queue_active, power_music;
+          //   v — 17 чисел: brightness, standby_brightness, vol_mic,
+          //       vol_dictor, vol_file, tick_vol, soon_vol_mic, soon_vol_dictor,
+          //       list_actual, panel_no, home_mic_idx, home_dictor_idx,
+          //       selected_air_index, air_count, list_home_count,
+          //       list_mic_count, list_dictor_count;
+          //   aid — selected_air_id.
+          if (!id(ui_ready)) return;
+          auto hidden = [](lv_obj_t *o) {
+            if (o == nullptr) return true;
+            while (o != nullptr) {
+              if (lv_obj_is_hidden(o)) return true;
+              o = lv_obj_get_parent(o);
+            }
+            return false;
+          };
+          std::string sub;
+          if (!hidden(id(cont_set_sound))) sub = "sound";
+          else if (!hidden(id(cont_set_screen))) sub = "screen";
+          else if (!hidden(id(cont_diag))) sub = "diag";
+          else if (!hidden(id(cont_service_tv))) sub = "service_tv";
+          else if (!hidden(id(cont_service_music))) sub = "service_music";
+          const bool fl[17] = {
+              !hidden(id(modal_overlay)), !hidden(id(zone_overlay)),
+              !hidden(id(btn_modal_ok)), !hidden(id(btn_modal_cancel)),
+              !hidden(id(btn_modal_confirm)), !hidden(id(btn_modal_delete)),
+              !hidden(id(btn_modal_listen)), !hidden(id(btn_modal_move)),
+              id(listening), id(standby_active), id(ha_connected),
+              id(night_forced_sleep), id(set_debug).state,
+              id(set_verbose_log).state, id(bs_dictor_play_run).state,
+              id(bs_dictor_queue_active).state, id(bs_ha_power_music).state};
+          std::string flags;
+          flags.reserve(17);
+          for (bool b : fl) flags.push_back(b ? '1' : '0');
+          const int nums[17] = {
+              (int) id(set_brightness).state,
+              (int) id(set_standby_brightness).state,
+              (int) id(set_volume_mic).state,
+              (int) id(set_volume_dictor).state,
+              (int) id(set_volume_file).state,
+              (int) id(set_tick_volume).state,
+              (int) id(set_soon_volume_mic).state,
+              (int) id(set_soon_volume_dictor).state,
+              (int) id(set_list_actual).state,
+              (int) id(set_panel_no).state,
+              id(home_mic_idx), id(home_dictor_idx), id(selected_air_index),
+              airq::g_count,
+              (int) panel_ui::g_lists[panel_ui::LIST_HOME].visible.size(),
+              (int) panel_ui::g_lists[panel_ui::LIST_MIC].visible.size(),
+              (int) panel_ui::g_lists[panel_ui::LIST_DICTOR].visible.size()};
+          std::string j = "{\"t\":\"";
+          j += panel_ui::json_escape(id(active_tab));
+          j += "\",\"m\":\"";
+          j += panel_ui::json_escape(id(modal_action));
+          j += "\",\"s\":\"";
+          j += panel_ui::json_escape(sub);
+          j += "\",\"f\":\"";
+          j += flags;
+          j += "\",\"v\":[";
+          for (int i = 0; i < 17; i++) {
+            if (i) j += ",";
+            j += std::to_string(nums[i]);
+          }
+          j += "],\"aid\":\"";
+          // Ф-066: id строки очереди не ограничен (Ф-062) — экранируем в
+          // пределах остатка лимита 255 с учётом роста escape-последовательно-
+          // стей и без разрезания UTF-8/escape; состояние гарантированно <=255.
+          const int aid_budget = 255 - static_cast<int>(j.size()) - 2;
+          if (aid_budget > 0)
+            j += panel_ui::json_escape_truncated(
+                id(selected_air_id), static_cast<size_t>(aid_budget));
+          j += "\"}";
+          id(ui_state).publish_state(j);
+          if (id(set_verbose_log).state)
+            ESP_LOGW("selftest", "ui_state: %s", j.c_str());

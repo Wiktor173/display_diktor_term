@@ -155,6 +155,19 @@ text_sensor:
     id: work_mode
     icon: "mdi:briefcase-check-outline"
     update_interval: never
+  # Ф-066: снимок состояния интерфейса для приёмочных самотестов кнопок.
+  # JSON-строка; публикуется скриптом update_ui_state (ui/bindings.yaml)
+  # после каждого press_button и при инициализации.
+  # name русский → HA при первой регистрации делает авто-ID транслитом
+  # (sensor.panel_administratora_sostoianie_interfeisa / kholl_..._test_...);
+  # закрепить sensor.panel_admin_ui_state / sensor.panel_admin_test_ui_state
+  # в реестре сущностей HA (config/entity_registry/update) — см. TZ_LLM §38.
+  - platform: template
+    name: "Состояние интерфейса"
+    id: ui_state
+    icon: "mdi:cellphone-information"
+    entity_category: diagnostic
+    update_interval: never
   - platform: wifi_info
     ip_address:
       name: "IP Address"

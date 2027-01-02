@@ -685,7 +685,7 @@ script:
       - lvgl.widget.update:
           id: modal_overlay
           hidden: true
-      - lambda: 'id(modal_action).clear();'
+      - lambda: 'id(modal_action).clear(); id(selected_air_index) = -1; id(selected_air_id).clear();'
       - script.execute: air_airing_update
 
   - id: show_zone_modal

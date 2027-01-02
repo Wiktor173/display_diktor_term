@@ -71,6 +71,7 @@ script:
             ESP_LOGW("air", "queue updated: %d item(s)", airq::g_count);
       - script.execute: air_queue_render
       - script.execute: air_airing_update    # Ф-043: окно эфира по голове очереди
+      - script.execute: update_ui_state      # Ф-066: снимок UI для самотеста
 
   # Тап по строке: описание и кнопки «ОК»/«УДАЛИТЬ».
   - id: air_row_tap

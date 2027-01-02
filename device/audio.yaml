@@ -27,7 +27,10 @@ media_player:
             if (id(set_verbose_log).state) ESP_LOGW("audio", "media idle");
         - if:                  # Ф-019: прослушивание файла завершено — вернуть кнопку
             condition:
-              lambda: 'return id(listening);'
+              # Ф-066: первый play_media может прислать транзиентный on_idle
+              # (~30 мс) до реального старта файла; не сбрасывать listening
+              # раньше grace 1000 мс. Реальный сбой/зависание добьёт watchdog 5 с.
+              lambda: 'return id(listening) && (uint32_t)(millis() - id(listening_last_ms)) >= 1000;'
             then:
               - lambda: |-
                   if (id(set_verbose_log).state)

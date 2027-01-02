@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Host-тесты чистой логики событий (этап 2 плана, Ф-058).
+"""Host-тесты чистой логики проекта (Ф-058, Ф-066).
 
-Компилирует esphome/tests/test_events.cpp на ПК и запускает.
+1. Python golden-тесты ядра очереди диктора (tests/test_panel_admin_dictor.py).
+2. Компиляция esphome/tests/test_events.cpp на ПК и запуск (C++17).
 Компилятор ищется в порядке: переменная CXX -> g++ -> clang++ -> ziglang
 (LLVM/Clang из pip-пакета ziglang: `python -m ziglang c++`).
 
@@ -23,6 +24,7 @@ from pathlib import Path
 
 TESTS_DIR = Path(__file__).resolve().parent
 ESPHOME_DIR = TESTS_DIR.parent
+ROOT_DIR = ESPHOME_DIR.parent
 SRC = TESTS_DIR / "test_events.cpp"
 
 
@@ -50,8 +52,35 @@ def find_compiler(verbose: bool = False) -> list[str] | None:
     return None
 
 
+def run_python_tests(verbose: bool) -> bool:
+    """Golden-тесты чистого Python-ядра очереди диктора (Ф-066)."""
+    test_dir = ROOT_DIR / "tests"
+    if not test_dir.is_dir():
+        print("PY TESTS: SKIP (нет каталога tests)")
+        return True
+    cmd = [
+        sys.executable, "-m", "unittest", "discover",
+        "-s", str(test_dir), "-p", "test_*.py", "-v" if verbose else "-q",
+    ]
+    rc = subprocess.run(
+        cmd, cwd=str(ROOT_DIR), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding="utf-8", errors="replace", timeout=60,
+    )
+    out = (rc.stdout or "").strip()
+    if rc.returncode != 0:
+        print("PY TESTS: FAIL")
+        print(out[-4000:])
+        return False
+    if verbose and out:
+        print(out)
+    print("PY TESTS: PASS")
+    return True
+
+
 def main() -> int:
     verbose = "--verbose" in sys.argv[1:]
+    if not run_python_tests(verbose):
+        return 1
     compiler = find_compiler(verbose)
     if compiler is None:
         print("HOST TESTS: FAIL (не найден компилятор C++: установите g++/clang++ или pip install ziglang)")
