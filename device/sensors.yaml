@@ -161,7 +161,8 @@ text_sensor:
   # name русский → HA при первой регистрации делает авто-ID транслитом
   # (sensor.panel_administratora_sostoianie_interfeisa / kholl_..._test_...);
   # закрепить sensor.panel_admin_ui_state / sensor.panel_admin_test_ui_state
-  # в реестре сущностей HA (config/entity_registry/update) — см. TZ_LLM §38.
+  # в реестре сущностей HA: scripts/fix_ui_state_entities.py --fix (с бэкапом
+  # .storage) или config/entity_registry/update — см. TZ_LLM §8.1.
   - platform: template
     name: "Состояние интерфейса"
     id: ui_state

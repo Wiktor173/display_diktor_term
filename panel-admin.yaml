@@ -9,7 +9,7 @@ substitutions:
   board: esp32-p4
   name: panel-admin
   friendly_name: Панель администратора
-  version: "2.2.48"
+  version: "2.2.49"
   ha_url: "http://192.168.3.58:8123"
   reboot_timeout: "15min"
 
